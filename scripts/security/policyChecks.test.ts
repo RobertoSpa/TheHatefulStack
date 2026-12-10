@@ -111,7 +111,7 @@ describe('dependabotProblems', () => {
   const dependabot = (days: number | undefined) => ({
     updates: [
       {
-        cooldown: days === undefined ? undefined : { 'default-days': days },
+        ...(days === undefined ? {} : { cooldown: { 'default-days': days } }),
         'package-ecosystem': 'npm',
       },
       {
@@ -153,24 +153,25 @@ describe('acceptedVulnerabilityProblems', () => {
 
   it.each([
     [
-      { ignoreUntil: '2026-10-01' },
+      { ...accepted(), ignoreUntil: '2026-10-01' },
       'GHSA-xxxx-yyyy-zzzz: expiry 2026-10-01 is past the S3 deadline of 10 days. Rule VULN-01.',
     ],
     [
-      { ignoreUntil: '2026-09-19' },
+      { ...accepted(), ignoreUntil: '2026-09-19' },
       'GHSA-xxxx-yyyy-zzzz: expired on 2026-09-19. Rule VULN-01.',
     ],
     [
-      { ignoreUntil: undefined },
+      {
+        id: 'GHSA-xxxx-yyyy-zzzz',
+        reason: 'S3: the vulnerable function is not reachable from a browser',
+      },
       'GHSA-xxxx-yyyy-zzzz: ignoreUntil is missing. Rule VULN-04.',
     ],
     [
-      { reason: 'not reachable' },
+      { ...accepted(), reason: 'not reachable' },
       'GHSA-xxxx-yyyy-zzzz: reason does not start with S1, S2, S3, or S4. Rule VULN-04.',
     ],
-  ])('refuses %o', (change, problem) => {
-    const entry = { ...accepted(), ...change }
-
+  ])('refuses %o', (entry, problem) => {
     expect(
       acceptedVulnerabilityProblems(policy(), [entry], today),
     ).toStrictEqual([problem])

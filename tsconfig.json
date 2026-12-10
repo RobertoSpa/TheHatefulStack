@@ -18,6 +18,8 @@
     "skipLibCheck": true,
     "sourceMap": true,
     "strict": true,
+    "noUncheckedIndexedAccess": true,
+    "exactOptionalPropertyTypes": true,
     "noEmit": true
   },
   "include": ["src", "scripts", "e2e", "*.ts"]

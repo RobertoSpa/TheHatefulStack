@@ -36,7 +36,7 @@ describe('collisionProblems', () => {
   })
 
   it('passes identifiers that one rule file holds each', () => {
-    expect(collisionProblems([SOURCES[1]], 'DOC-03')).toStrictEqual([])
+    expect(collisionProblems(SOURCES.slice(1, 2), 'DOC-03')).toStrictEqual([])
   })
 })
 
@@ -134,11 +134,11 @@ describe('parseRules', () => {
   })
 
   it('gives no criterion for a third field that names no criterion', () => {
-    expect(parseRules(rulesText)[1].criteria).toStrictEqual([])
+    expect(parseRules(rulesText)[1]?.criteria).toStrictEqual([])
   })
 
   it('gives each criterion of the third field', () => {
-    expect(parseRules(rulesText)[2].criteria).toStrictEqual(['1.4.3', '1.4.6'])
+    expect(parseRules(rulesText)[2]?.criteria).toStrictEqual(['1.4.3', '1.4.6'])
   })
 
   it('gives the category and the layer of each rule', () => {

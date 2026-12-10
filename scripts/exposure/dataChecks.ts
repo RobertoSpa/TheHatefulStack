@@ -32,14 +32,14 @@ const nameOf = (raw: string): string => {
 
   assert(segments.length <= 3)
 
-  return segments[segments.length - 1]
+  return segments.at(-1) ?? ''
 }
 
 const tablesOf = (text: string): string[] => {
   assert(typeof text === 'string')
 
   const names = [...text.matchAll(CREATE_TABLE)].map((match) =>
-    nameOf(match[1]),
+    nameOf(match[1] ?? ''),
   )
 
   assert(names.length <= TABLES_MAX)
@@ -106,8 +106,8 @@ const grantProblems = (
   const normalized = text.replaceAll(/\s+/gu, ' ')
 
   return [...normalized.matchAll(GRANT_ANON)].flatMap((match) => {
-    const privileges = match[1].trim().toLowerCase()
-    const table = nameOf(match[2])
+    const privileges = (match[1] ?? '').trim().toLowerCase()
+    const table = nameOf(match[2] ?? '')
     const allowed = privileges === 'select' && anonReadable.includes(table)
 
     return allowed

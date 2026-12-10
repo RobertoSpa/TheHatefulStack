@@ -12,6 +12,15 @@ import assert from 'node:assert'
 
 const FILES_MAX = 10_000
 
+const wireOf = (files: Record<string, Count>, name: string): number => {
+  const count = files[name]
+
+  assert(count !== undefined, `${name} has no count`)
+  assert(count.wire >= 0)
+
+  return count.wire
+}
+
 export const budgetOf = (
   names: string[],
   loadedNames: string[],
@@ -23,11 +32,11 @@ export const budgetOf = (
   const budget = { css: 0, js: 0, loaded: 0, total: 0 }
 
   for (const name of loadedNames) {
-    budget.loaded += files[name].wire
+    budget.loaded += wireOf(files, name)
   }
 
   for (const name of names) {
-    const { wire } = files[name]
+    const wire = wireOf(files, name)
 
     budget.total += wire
 
@@ -99,11 +108,15 @@ export const fileLimitProblems = (
   return Object.entries(files).flatMap(([name, count]) => {
     const group = groupOf[name]
 
-    assert(groups[group] !== undefined, `${name} has no group`)
+    assert(group !== undefined, `${name} has no group`)
 
-    return deviates(deviations, groups[group].rule, name)
+    const fileGroup = groups[group]
+
+    assert(fileGroup !== undefined, `${name} has no group`)
+
+    return deviates(deviations, fileGroup.rule, name)
       ? []
-      : fileProblems(name, count, group, groups[group])
+      : fileProblems(name, count, group, fileGroup)
   })
 }
 

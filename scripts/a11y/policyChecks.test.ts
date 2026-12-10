@@ -35,11 +35,14 @@ describe('parseRules', () => {
   })
 
   it('gives a rule of the project no criteria', () => {
-    expect(parseRules(RULES_TEXT)[0].criteria).toStrictEqual([])
+    expect(parseRules(RULES_TEXT)[0]?.criteria).toStrictEqual([])
   })
 
   it('reads two criteria from one rule', () => {
-    expect(parseRules(RULES_TEXT)[2].criteria).toStrictEqual(['1.4.6', '4.1.2'])
+    expect(parseRules(RULES_TEXT)[2]?.criteria).toStrictEqual([
+      '1.4.6',
+      '4.1.2',
+    ])
   })
 })
 

@@ -47,10 +47,6 @@ describe('actionsWorkflowProblems', () => {
       'ci.yml: permissions at the top is not {}. Rule CI-02.',
     ],
     [
-      { permissions: undefined },
-      'ci.yml: permissions at the top is not {}. Rule CI-02.',
-    ],
-    [
       { on: { pull_request_target: null } },
       'ci.yml: uses the trigger pull_request_target. Rule CI-03.',
     ],
@@ -58,6 +54,16 @@ describe('actionsWorkflowProblems', () => {
     expect(
       actionsWorkflowProblems(policy, 'ci.yml', { ...workflow(), ...change }),
     ).toStrictEqual([problem])
+  })
+
+  it('refuses a workflow with no permissions at the top', () => {
+    const noPermissions = workflow()
+
+    delete noPermissions.permissions
+
+    expect(
+      actionsWorkflowProblems(policy, 'ci.yml', noPermissions),
+    ).toStrictEqual(['ci.yml: permissions at the top is not {}. Rule CI-02.'])
   })
 
   it.each([

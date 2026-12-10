@@ -147,7 +147,7 @@ const secretProblems = (path: string, text: string): string[] => {
   )
 
   for (const match of text.matchAll(JWT)) {
-    const payload = Buffer.from(match[1], 'base64url').toString('utf8')
+    const payload = Buffer.from(match[1] ?? '', 'base64url').toString('utf8')
 
     if (payload.includes('"service_role"')) {
       problems.push(
@@ -238,7 +238,7 @@ export const indexProblems = (
     const text = decoder.decode(found.bytes)
 
     return [...text.matchAll(pattern)]
-      .map((match) => match[1])
+      .map((match) => match[1] ?? '')
       .filter((value) => nonPublicPaths.some((path) => value.endsWith(path)))
       .map((value) =>
         problem(

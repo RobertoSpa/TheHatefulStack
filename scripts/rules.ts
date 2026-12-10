@@ -75,7 +75,7 @@ export const identifiersOf = (sources: RuleSource[]): Set<string> => {
 
   for (const source of sources) {
     for (const match of source.text.matchAll(RULE_LINE)) {
-      identifiers.add(match[1])
+      identifiers.add(match[1] ?? '')
     }
   }
 
@@ -116,7 +116,7 @@ const ruleOf = (id: string, fields: string[]): Rule | undefined => {
   assert(id.length > 0)
   assert(fields.length > 0)
 
-  const category = fields[0]
+  const category = fields[0] ?? ''
   const layer = fields[1] ?? ''
 
   if (!CATEGORY.test(category)) {
@@ -144,7 +144,7 @@ export const parseRules = (rulesText: string): Rule[] => {
   const rules: Rule[] = []
 
   for (const match of rulesText.matchAll(RULE_FIELDS)) {
-    const rule = ruleOf(match[1], match[2].split(FIELD_SEPARATOR))
+    const rule = ruleOf(match[1] ?? '', (match[2] ?? '').split(FIELD_SEPARATOR))
 
     if (rule !== undefined) {
       rules.push(rule)
@@ -196,7 +196,7 @@ const sourceCitationProblems = (
 
   for (const [index, line] of lines.entries()) {
     const stale = [...line.matchAll(CITATION)]
-      .map((match) => match[1])
+      .map((match) => match[1] ?? '')
       .filter((id) => !known.has(id))
 
     for (const id of stale) {

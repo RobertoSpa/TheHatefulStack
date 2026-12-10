@@ -18,7 +18,9 @@ export const styleHashProblems = (
 
   const hashes = [...text.matchAll(STYLE_TAG)].map(
     (match) =>
-      `'sha256-${createHash('sha256').update(match[1]).digest('base64')}'`,
+      `'sha256-${createHash('sha256')
+        .update(match[1] ?? '')
+        .digest('base64')}'`,
   )
   const listed = styleSources.filter((source) => HASH_SOURCE.test(source))
 

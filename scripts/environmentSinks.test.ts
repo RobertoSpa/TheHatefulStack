@@ -23,9 +23,10 @@ const eslint = new ESLint({
 })
 
 const messagesOf = async (source: string, filePath: string) => {
-  const [result] = await eslint.lintText(source, { filePath })
+  const results = await eslint.lintText(source, { filePath })
 
-  return result.messages
+  return results
+    .flatMap((result) => result.messages)
     .filter((message) => message.ruleId === RULE)
     .map((message) => message.message)
 }

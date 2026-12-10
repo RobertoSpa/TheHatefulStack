@@ -141,7 +141,9 @@ export const policyDirectionProblems = (
   assert(base.routes.length > 0)
 
   const fixed = fixedKeyProblems(now, base).filter((problem) => {
-    const key = problem.split(' ')[0]
+    const [key] = problem.split(' ')
+
+    assert(key !== undefined)
 
     return !deviates(deviations, 'BSOT-04', key)
   })
@@ -175,7 +177,7 @@ const withoutPermittedOf = (
           {
             ...route,
             budget: before.budget,
-            page: before.page,
+            page: before.page ?? '',
             stage: before.stage,
           },
         ]

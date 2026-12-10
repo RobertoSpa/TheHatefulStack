@@ -206,13 +206,17 @@ export const routeFilesOf = (
     }
   }
 
+  const [entry] = keys
+
+  assert(entry !== undefined)
+
   const folder = `${PAGES}${page}/`
   const otherPage = (key: string) =>
     key.startsWith(PAGES) && !key.startsWith(folder)
 
   return {
-    loaded: [HTML, ...treeOf(manifest, [HTML, keys[0]], true, otherPage)],
-    names: [HTML, ...staticFilesOf(manifest, [HTML, keys[0]])],
+    loaded: [HTML, ...treeOf(manifest, [HTML, entry], true, otherPage)],
+    names: [HTML, ...staticFilesOf(manifest, [HTML, entry])],
     problems: [],
   }
 }
@@ -221,11 +225,11 @@ const nameAfterModules = (id: string): string => {
   assert(id.includes(MODULES))
 
   const rest = id.slice(id.lastIndexOf(MODULES) + MODULES.length)
-  const parts = rest.split('/')
+  const [scope = '', name = ''] = rest.split('/')
 
-  assert(parts.length > 0)
+  assert(!scope.includes('/'))
 
-  return rest.startsWith('@') ? `${parts[0]}/${parts[1]}` : parts[0]
+  return rest.startsWith('@') ? `${scope}/${name}` : scope
 }
 
 export const packageOf = (id: string): Package | undefined => {
