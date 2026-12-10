@@ -1,6 +1,8 @@
 name: Mutation
 
 on:
+  push:
+    branches: [main]
   pull_request:
   workflow_dispatch:
   schedule:
@@ -9,7 +11,7 @@ on:
 permissions: {}
 
 concurrency:
-  group: mutation-${{ github.ref }}
+  group: mutation-${{ github.ref }}-${{ github.event_name }}
   cancel-in-progress: true
 
 env:
@@ -66,7 +68,7 @@ jobs:
             exit 0
           fi
           rebuild=''
-          if [ "$EVENT" != 'pull_request' ]; then
+          if [ "$EVENT" = 'schedule' ] || [ "$EVENT" = 'workflow_dispatch' ]; then
             rebuild='--force'
           fi
           pnpm test:mutation \
