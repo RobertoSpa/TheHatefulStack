@@ -43,9 +43,9 @@ const lcpOf = (page: Page): Promise<null | number> =>
 
     observer.disconnect()
 
-    return entries.length === 0
-      ? null
-      : Math.round(entries[entries.length - 1].startTime)
+    const last = entries.at(-1)
+
+    return last === undefined ? null : Math.round(last.startTime)
   })
 
 const observeInteractions = (

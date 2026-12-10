@@ -68,7 +68,9 @@ export const safeDirectionProblems = (
   ]
 
   return problems.filter((problem) => {
-    const key = problem.split(' ')[0]
+    const [key] = problem.split(' ')
+
+    assert(key !== undefined)
 
     return !deviates(deviations, rule, key)
   })

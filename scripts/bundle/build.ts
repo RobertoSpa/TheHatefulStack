@@ -112,10 +112,14 @@ export const buildTwice = (
     rmSync(root, { force: true, recursive: true })
   }
 
+  const [first, second] = outputs
+
   assert(outputs.length === RUNS)
+  assert(first !== undefined)
+  assert(second !== undefined)
 
   return {
-    output: outputs[0],
-    problems: sameOutputProblems(outputs[0], outputs[1]),
+    output: first,
+    problems: sameOutputProblems(first, second),
   }
 }

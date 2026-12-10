@@ -102,13 +102,21 @@ const countFiles = (
       continue
     }
 
-    counted.groupOf[plain] = groups[0]
+    const [group] = groups
+
+    assert(group !== undefined)
+
+    const fileGroup = policy.files[group]
+
+    assert(fileGroup !== undefined)
+
+    counted.groupOf[plain] = group
     counted.hashless.set(name, plain)
     counted.countOf.set(
       name,
       countOf(
         output.get(name) ?? new Uint8Array(),
-        policy.files[groups[0]].compress,
+        fileGroup.compress,
         policy.measure.brotli_quality,
       ),
     )
@@ -137,10 +145,10 @@ const measureOutput = (output: Output, policy: Policy): Measurement => {
   }
 
   const manifest = JSON.parse(
-    textsOf(output, [MANIFEST_FILE])[MANIFEST_FILE],
+    textsOf(output, [MANIFEST_FILE])[MANIFEST_FILE] ?? '',
   ) as Manifest
   const modules = moduleProblems(
-    JSON.parse(textsOf(output, [MODULES_FILE])[MODULES_FILE]) as Record<
+    JSON.parse(textsOf(output, [MODULES_FILE])[MODULES_FILE] ?? '') as Record<
       string,
       Record<string, number>
     >,

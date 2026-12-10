@@ -229,15 +229,16 @@ describe('policyOnlyProblems', () => {
   })
 
   it('passes a removed route record and a renamed page, next to other files', () => {
+    const home = {
+      budget: { css: 400, js: 400, loaded: 1_200, total: 1_200 },
+      owner: 'RobertoSpa',
+      page: 'home',
+      path: '/',
+      stage: 'estimate',
+    }
     const base = policyWith({
       routes: [
-        {
-          budget: { css: 400, js: 400, loaded: 1_200, total: 1_200 },
-          owner: 'RobertoSpa',
-          page: 'home',
-          path: '/',
-          stage: 'estimate',
-        },
+        home,
         {
           budget: { css: 100, js: 100, loaded: 300, total: 300 },
           owner: 'RobertoSpa',
@@ -248,7 +249,7 @@ describe('policyOnlyProblems', () => {
       ],
     })
     const now = policyWith({
-      routes: [{ ...base.routes[0], page: 'start' }],
+      routes: [{ ...home, page: 'start' }],
     })
 
     expect(

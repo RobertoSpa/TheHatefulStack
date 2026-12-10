@@ -52,16 +52,47 @@ describe('recordProblems', () => {
 
   it.each([
     [
-      { lines: 50 },
+      {
+        cause: 'the UI library',
+        lines: 50,
+        name: 'react',
+        since: '2026-09-20',
+        without: 'a DOM differ',
+      },
       'react replaces 50 lines, policy wants 200 or more. Rule DEP-02.',
     ],
-    [{ lines: undefined }, 'react record has no lines. Rule DEP-01.'],
-    [{ without: undefined }, 'react record has no without. Rule DEP-01.'],
-    [{ cause: undefined }, 'react record has no cause. Rule DEP-01.'],
-  ])('refuses a runtime dependency record with %o', (change, problem) => {
-    const changed = records().map((record) =>
-      record.name === 'react' ? { ...record, ...change } : record,
-    )
+    [
+      {
+        cause: 'the UI library',
+        name: 'react',
+        since: '2026-09-20',
+        without: 'a DOM differ',
+      },
+      'react record has no lines. Rule DEP-01.',
+    ],
+    [
+      {
+        cause: 'the UI library',
+        lines: 20_000,
+        name: 'react',
+        since: '2026-09-20',
+      },
+      'react record has no without. Rule DEP-01.',
+    ],
+    [
+      {
+        lines: 20_000,
+        name: 'react',
+        since: '2026-09-20',
+        without: 'a DOM differ',
+      },
+      'react record has no cause. Rule DEP-01.',
+    ],
+  ])('refuses the runtime dependency record %o', (react, problem) => {
+    const changed = [
+      react,
+      ...records().filter((record) => record.name !== 'react'),
+    ]
 
     expect(recordProblems(policy, packageJson(), changed)).toStrictEqual([
       problem,

@@ -80,11 +80,15 @@ const acceptedVulnerabilities = (path: string): AcceptedVulnerability[] => {
   }
 
   const file = parseToml(readText(path)) as AcceptFile
-  const entries = (file.IgnoredVulns ?? []).map((entry) => ({
-    id: entry.id,
-    ignoreUntil: isoDate(entry.ignoreUntil),
-    reason: entry.reason,
-  }))
+  const entries = (file.IgnoredVulns ?? []).map((entry) => {
+    const ignoreUntil = isoDate(entry.ignoreUntil)
+
+    return {
+      id: entry.id,
+      ...(ignoreUntil === undefined ? {} : { ignoreUntil }),
+      ...(entry.reason === undefined ? {} : { reason: entry.reason }),
+    }
+  })
 
   assert(entries.length <= ACCEPTED_MAX)
 

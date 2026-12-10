@@ -49,6 +49,8 @@ export const runGates = async <P extends { gates: string[] }>(
 
     const gate = gates[name]
 
+    assert(gate !== undefined)
+
     failures += report(name, await gate(policy)) ? 0 : 1
   }
 

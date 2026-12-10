@@ -21,12 +21,16 @@ export const medianOf = (values: number[]): number => {
 
   const sorted = values.toSorted((left, right) => left - right)
   const count = sorted.length
-  const lowerIndex = Math.floor((count - 1) / 2)
-  const upperIndex = Math.floor(count / 2)
-  const median = (sorted[lowerIndex] + sorted[upperIndex]) / 2
+  const lower = sorted[Math.floor((count - 1) / 2)]
+  const upper = sorted[Math.floor(count / 2)]
 
-  assert(median >= sorted[0])
-  assert(median <= sorted[count - 1])
+  assert(lower !== undefined)
+  assert(upper !== undefined)
+
+  const median = (lower + upper) / 2
+
+  assert(median >= Math.min(...sorted))
+  assert(median <= Math.max(...sorted))
 
   return median
 }

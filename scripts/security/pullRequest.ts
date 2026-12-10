@@ -18,7 +18,8 @@ const main = (argv: string[]): number => {
 
   assert(repository?.includes('/'), USAGE)
   assert(/^\d+$/u.test(number ?? ''), USAGE)
-  assert(/^[0-9a-f]{40}$/u.test(base ?? ''), USAGE)
+  assert(base !== undefined, USAGE)
+  assert(/^[0-9a-f]{40}$/u.test(base), USAGE)
 
   const listed = execute('gh', [
     'api',

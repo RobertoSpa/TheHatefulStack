@@ -30,16 +30,18 @@ const FILES = {
   },
 }
 
+const INDEX_HTML = {
+  css: ['assets/index-BBBBBBBB.css'],
+  dynamicImports: ['src/pages/home/ui/Home.tsx'],
+  file: 'assets/index-CCCCCCCC.js',
+  imports: ['_shared-AAAAAAAA.js'],
+  isEntry: true,
+  src: 'index.html',
+}
+
 const MANIFEST: Manifest = {
   '_shared-AAAAAAAA.js': { file: 'assets/shared-AAAAAAAA.js' },
-  'index.html': {
-    css: ['assets/index-BBBBBBBB.css'],
-    dynamicImports: ['src/pages/home/ui/Home.tsx'],
-    file: 'assets/index-CCCCCCCC.js',
-    imports: ['_shared-AAAAAAAA.js'],
-    isEntry: true,
-    src: 'index.html',
-  },
+  'index.html': INDEX_HTML,
   'src/pages/home/ui/Chart.tsx': {
     file: 'assets/Chart-FFFFFFFF.js',
     isDynamicEntry: true,
@@ -124,7 +126,7 @@ describe('the tree of a route', () => {
   const TWO_PAGES: Manifest = {
     ...MANIFEST,
     'index.html': {
-      ...MANIFEST['index.html'],
+      ...INDEX_HTML,
       dynamicImports: [
         'src/pages/home/ui/Home.tsx',
         'src/pages/settings/ui/Settings.tsx',

@@ -40,7 +40,7 @@ const attempt = async <T>(
 
   try {
     response = await fetchLike(request.path, {
-      body: request.body,
+      body: request.body ?? null,
       method: request.method,
       signal: AbortSignal.timeout(TIMEOUT_MS),
     })
