@@ -73,10 +73,11 @@ def is_gated(file_path: str) -> bool:
     return SOURCE.search(file_path) is not None
 
 
-def write_block_path(block: object) -> str:
-    """The file_path of one write tool call in a transcript line, or "" for the rest."""
+def write_block_path(block: object, reviewed_id: str) -> str:
+    """The file_path of a write call, or "" for the rest and for the call under review, which is logged first."""
     assert isinstance(WRITE_TOOLS, tuple)
     assert len(WRITE_TOOLS) == 3
+    assert isinstance(reviewed_id, str)
 
     if not isinstance(block, dict):
         return ""
@@ -87,6 +88,9 @@ def write_block_path(block: object) -> str:
     if block.get("name") not in WRITE_TOOLS:
         return ""
 
+    if block.get("id") == reviewed_id:
+        return ""
+
     arguments = block.get("input")
 
     if not isinstance(arguments, dict):
@@ -95,7 +99,7 @@ def write_block_path(block: object) -> str:
     return str(arguments.get("file_path", ""))
 
 
-def wrote_gated_source(line: str) -> bool:
+def wrote_gated_source(line: str, reviewed_id: str) -> bool:
     """True when a write tool touched a gated src/ file on this transcript line.
 
     A Read, a Grep, and a quoted path in a message all carry a file_path too.
@@ -107,7 +111,7 @@ def wrote_gated_source(line: str) -> bool:
     if TOOL_USE_MARK not in line:
         return False
 
-    return any(is_gated(write_block_path(block)) for block in content_blocks(line))
+    return any(is_gated(write_block_path(block, reviewed_id)) for block in content_blocks(line))
 
 
 def content_blocks(line: str) -> list:
@@ -169,7 +173,7 @@ def ran_failing_test(line: str) -> bool:
     return any(FAILED_RUN.search(result_block_text(block)) for block in content_blocks(line))
 
 
-def scan(path: Path) -> tuple[int, int]:
+def scan(path: Path, reviewed_id: str) -> tuple[int, int]:
     """Line number of the last gated write, and of the last failing test run.
 
     ponytail: reads the whole transcript on every gated write. Read it backwards
@@ -191,7 +195,7 @@ def scan(path: Path) -> tuple[int, int]:
             if ran_failing_test(line):
                 failed_at = number
 
-            if wrote_gated_source(line):
+            if wrote_gated_source(line, reviewed_id):
                 wrote_at = number
 
     assert wrote_at >= 0
@@ -200,7 +204,7 @@ def scan(path: Path) -> tuple[int, int]:
     return wrote_at, failed_at
 
 
-def verdict(transcript_path: str) -> str:
+def verdict(transcript_path: str, reviewed_id: str) -> str:
     """The deny reason for a gated write, or "" when a test failed since the last one."""
     assert isinstance(transcript_path, str)
     assert REASON.startswith("Blocked: ")
@@ -211,7 +215,7 @@ def verdict(transcript_path: str) -> str:
         return no_answer(f"the transcript path {transcript_path!r} names no file")
 
     try:
-        wrote_at, failed_at = scan(path)
+        wrote_at, failed_at = scan(path, reviewed_id)
     except OSError as error:
         return no_answer(f"the transcript {transcript_path!r} is unreadable: {error}")
 
@@ -236,6 +240,9 @@ def payload_problem(payload: object) -> str:
 
     if not isinstance(payload.get("transcript_path", ""), str):
         return "the payload field transcript_path is not a string"
+
+    if not isinstance(payload.get("tool_use_id", ""), str):
+        return "the payload field tool_use_id is not a string"
 
     return ""
 
@@ -290,7 +297,7 @@ def main() -> int:
     if not is_gated(written):
         return 0
 
-    reason = verdict(payload.get("transcript_path", ""))
+    reason = verdict(payload.get("transcript_path", ""), payload.get("tool_use_id", ""))
 
     if reason == "":
         log(f"{stamp} PASS {written}")
