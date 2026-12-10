@@ -61,8 +61,8 @@ jobs:
         env:
           EVENT: ${{ github.event_name }}
         run: |
-          mutable=$(git ls-files src | grep -E '\.tsx?$' \
-            | grep -vE '\.(test|spec)\.tsx?$|\.integration\.ts$|^src/app/main\.tsx$' || true)
+          mutable=$(git ls-files src | grep -E '\.ts$' \
+            | grep -vE '\.(test|spec)\.ts$|\.integration\.ts$' || true)
           if [ -z "$mutable" ]; then
             echo 'src has no module to mutate yet'
             exit 0
