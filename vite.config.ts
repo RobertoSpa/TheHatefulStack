@@ -23,6 +23,9 @@ const refuseShippedSecret = (): Plugin => ({
   name: 'refuse-shipped-secret',
 })
 
+// A Stryker mutant that hides an element must fail fast, not wait for the test limit.
+const BROWSER_WAIT_MS = 1_000
+
 export default defineConfig({
   build: bundleBuild(),
   plugins: [
@@ -50,9 +53,9 @@ export default defineConfig({
           browser: {
             enabled: true,
             instances: [{ browser: 'chromium', headless: true }],
-            provider: playwright(),
+            provider: playwright({ actionTimeout: BROWSER_WAIT_MS }),
           },
-          expect: { poll: { timeout: 1_000 } },
+          expect: { poll: { timeout: BROWSER_WAIT_MS } },
           include: ['src/**/*.{test,spec}.tsx'],
           name: 'client',
           setupFiles: ['./vitest.setup.browser.ts'],
