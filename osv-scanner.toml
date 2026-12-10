@@ -6,13 +6,3 @@ name = "@graphql-tools/executor-http"
 ecosystem = "npm"
 license.override = ["MIT"]
 reason = "osv-scanner reads no license for this package, and its package.json says MIT"
-
-[[IgnoredVulns]]
-id = "GHSA-mrhx-c7xc-m3w5"
-ignoreUntil = 2026-11-25
-reason = "S4: zod 3 reaches only the lint tooling through steiger and eslint-plugin-zod, the input comes from the repository source, and no fixed 3.x release exists"
-
-[[IgnoredVulns]]
-id = "GHSA-g3hv-75wg-m249"
-ignoreUntil = 2026-12-02
-reason = "S4: minimatch 3 reaches only the lint tooling through eslint, the glob patterns come from the repository config, and no fixed 3.x or 10.x release exists"
