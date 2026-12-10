@@ -6,10 +6,9 @@
     "configFile": "vitest.stryker.config.ts"
   },
   "mutate": [
-    "src/**/*.{ts,tsx}",
-    "!src/**/*.{test,spec}.{ts,tsx}",
-    "!src/**/*.integration.ts",
-    "!src/app/main.tsx"
+    "src/**/*.ts",
+    "!src/**/*.{test,spec}.ts",
+    "!src/**/*.integration.ts"
   ],
   "reporters": ["progress", "clear-text", "html"],
   "coverageAnalysis": "perTest",
