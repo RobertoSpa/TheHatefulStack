@@ -5,8 +5,14 @@ blockExoticSubdeps: true
 minimumReleaseAge: 10080
 overrides:
   '@graphql-tools/utils': '^12.0.2'
+  cosmiconfig>js-yaml: '^4.1.0'
+  cross-spawn: '^7.1.1'
   deepmerge-ts: '>=8.0.2'
+  eslint-plugin-import: 'npm:eslint-plugin-import-x@^4.18.1'
+  eslint-plugin-zod: '^5.4.0'
+  minimatch@10: '^11.0.8'
   qs: '>=6.16.1'
+  ws@8: '^8.23.0'
 strictDepBuilds: true
 trustPolicy: no-downgrade
 trustPolicyExclude:
