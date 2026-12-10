@@ -96,7 +96,7 @@ class ScanTest(unittest.TestCase):
                 transcript = Path(directory) / "transcript.jsonl"
                 transcript.write_text(json.dumps(entry) + "\n")
 
-                self.assertEqual(scan(transcript), (0, failed_at))
+                self.assertEqual(scan(transcript, "toolu_under_review"), (0, failed_at))
 
 
 def decision_of(stdin_text: str) -> dict:
@@ -156,8 +156,13 @@ class NoAnswerTest(unittest.TestCase):
                 '{"tool_name": "Write", "tool_input": {"file_path": "src/a.ts"}, "transcript_path": 5}',
                 "transcript_path is not a string",
             ),
+            (
+                "a number tool_use_id",
+                '{"tool_name": "Write", "tool_input": {"file_path": "src/a.ts"}, "tool_use_id": 5}',
+                "tool_use_id is not a string",
+            ),
         ]
-        assert len(cases) == 5
+        assert len(cases) == 6
 
         for name, stdin_text, cause in cases:
             with self.subTest(name):
@@ -165,6 +170,56 @@ class NoAnswerTest(unittest.TestCase):
 
                 self.assertEqual(output["permissionDecision"], "deny")
                 self.assertIn(cause, output["permissionDecisionReason"])
+
+
+FAILING_RUN_LINE = {"type": "user", "message": {"content": [{"type": "tool_result", "content": "Tests  1 failed | 4 passed (5)"}]}}
+
+
+def write_line(tool_use_id: str) -> dict:
+    assert isinstance(tool_use_id, str)
+    assert tool_use_id.startswith("toolu_")
+
+    block = {"type": "tool_use", "id": tool_use_id, "name": "Edit", "input": {"file_path": "src/app/main.tsx"}}
+
+    return {"type": "assistant", "message": {"content": [block]}}
+
+
+class CallUnderReviewTest(unittest.TestCase):
+    def test_call_under_review_is_not_the_last_write(self) -> None:
+        with tempfile.TemporaryDirectory() as directory:
+            transcript = Path(directory) / "transcript.jsonl"
+            lines = [FAILING_RUN_LINE, write_line("toolu_under_review")]
+            transcript.write_text("".join(json.dumps(line) + "\n" for line in lines))
+            payload = {
+                "tool_name": "Edit",
+                "tool_use_id": "toolu_under_review",
+                "tool_input": {"file_path": "src/app/main.tsx"},
+                "transcript_path": str(transcript),
+            }
+            stdout = io.StringIO()
+
+            with patch.object(sys, "stdin", io.StringIO(json.dumps(payload))), patch.object(sys, "stdout", stdout):
+                exit_code = threeLawsGate.main()
+
+        self.assertEqual(exit_code, 0)
+        self.assertEqual(stdout.getvalue(), "")
+
+    def test_earlier_write_after_the_failing_run_still_denies(self) -> None:
+        with tempfile.TemporaryDirectory() as directory:
+            transcript = Path(directory) / "transcript.jsonl"
+            lines = [FAILING_RUN_LINE, write_line("toolu_earlier"), write_line("toolu_under_review")]
+            transcript.write_text("".join(json.dumps(line) + "\n" for line in lines))
+            payload = {
+                "tool_name": "Edit",
+                "tool_use_id": "toolu_under_review",
+                "tool_input": {"file_path": "src/app/main.tsx"},
+                "transcript_path": str(transcript),
+            }
+
+            output = decision_of(json.dumps(payload))
+
+        self.assertEqual(output["permissionDecision"], "deny")
+        self.assertTrue(output["permissionDecisionReason"].startswith("Blocked: no test failed"))
 
 
 if __name__ == "__main__":
