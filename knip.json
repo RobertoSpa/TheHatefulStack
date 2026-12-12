@@ -3,6 +3,7 @@
   "entry": [
     "steiger.config.ts",
     "vitest.stryker.config.ts",
+    "scripts/security/policyIsolation.ts",
     "src/shared/infrastructure/*.ts"
   ]
 }

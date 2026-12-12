@@ -49,18 +49,23 @@ export const onMain = (paths: string[]): OnMain => {
   return { ref, texts }
 }
 
-export const diffFiles = (ref: string, flags: string[]): string[] => {
+export const diffFiles = (
+  ref: string,
+  flags: string[],
+  head = 'HEAD',
+): string[] => {
   assert(ref.length > 0)
+  assert(head.length > 0)
   assert(flags.every((flag) => flag.startsWith('--')))
 
   const listed = execute('git', [
     'diff',
     '--name-only',
     ...flags,
-    `${ref}...HEAD`,
+    `${ref}...${head}`,
   ])
 
-  assert(listed.status === 0, `git diff --name-only ${ref}...HEAD failed`)
+  assert(listed.status === 0, `git diff --name-only ${ref}...${head} failed`)
 
   const files = listed.output.split('\n').filter((line) => line.length > 0)
 
