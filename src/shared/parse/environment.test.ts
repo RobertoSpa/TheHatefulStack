@@ -32,13 +32,15 @@ describe('secretNameOf', () => {
     ['VITE_SECRET_KEY'],
     ['VITE_password'],
     ['VITE_PRIVATE_KEY'],
+    ['VITE_API_KEY'],
+    ['VITE_DB_CREDENTIAL'],
   ])('gives %s, a secret name that Vite ships', (name) => {
     expect(secretNameOf(['MODE', name])).toBe(name)
   })
 
   it.each([
     ['API_TOKEN', 'Vite does not ship it'],
-    ['VITE_PUBLIC_KEY', 'it has no secret word'],
+    ['VITE_MODE', 'it has no secret word'],
     ['VITE_TOKENIZER', 'TOKEN is a part of a word'],
   ])('gives no name for %s, because %s', (name) => {
     expect(secretNameOf(['MODE', name])).toBeUndefined()

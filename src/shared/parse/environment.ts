@@ -6,7 +6,14 @@ export type Environment = { mode: string }
 type Raw = Readonly<Record<string, boolean | string | undefined>>
 
 const SHIPPED_PREFIX = 'VITE_'
-const SECRET_WORDS = new Set(['PASSWORD', 'PRIVATE', 'SECRET', 'TOKEN'])
+const SECRET_WORDS = new Set([
+  'CREDENTIAL',
+  'KEY',
+  'PASSWORD',
+  'PRIVATE',
+  'SECRET',
+  'TOKEN',
+])
 
 const isShippedSecret = (name: string): boolean => {
   if (name.startsWith(SHIPPED_PREFIX)) {
