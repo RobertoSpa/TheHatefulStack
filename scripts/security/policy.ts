@@ -1,3 +1,4 @@
+import { baselinePathOf } from '../baselines.ts'
 import {
   type Deviation,
   deviationProblems,
@@ -8,6 +9,7 @@ import { type Outcome } from '../gates.ts'
 import { onMain, trackedFiles } from '../git.ts'
 import { exists, readText, readYaml, today } from '../io.ts'
 import { POLICY_PATHS } from '../policies.ts'
+import { bundlePathsOf } from '../routes.ts'
 import {
   citationProblems,
   collisionProblems,
@@ -193,7 +195,11 @@ export const checkPolicy = (policy: Policy): Outcome => {
       date,
     ),
     ...forbiddenIgnoreFileProblems(),
-    ...binaryArtifactProblems(policy, tracked),
+    ...binaryArtifactProblems(
+      policy,
+      tracked,
+      bundlePathsOf().map(baselinePathOf),
+    ),
   ]
 
   assert(categories.size > 0, `${RULES_PATH} holds no rule`)

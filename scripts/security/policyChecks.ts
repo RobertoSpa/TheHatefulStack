@@ -244,12 +244,14 @@ export const acceptedVulnerabilityProblems = (
 export const binaryArtifactProblems = (
   policy: Policy,
   tracked: string[],
+  baselines: string[],
 ): string[] => {
   assert(Array.isArray(tracked))
+  assert(Array.isArray(baselines))
   assert(policy.repository.binary_extensions.length > 0)
 
   const extensions = new Set(policy.repository.binary_extensions)
-  const allowed = new Set(policy.repository.binary_allowlist)
+  const allowed = new Set([...policy.repository.binary_allowlist, ...baselines])
   const problems = tracked
     .filter((path) => extensions.has(path.split('.').at(-1) ?? ''))
     .filter((path) => !allowed.has(path))
