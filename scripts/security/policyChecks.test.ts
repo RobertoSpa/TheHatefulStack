@@ -182,8 +182,23 @@ describe('binaryArtifactProblems', () => {
   it('accepts a tracked binary on the allowlist and refuses one off it', () => {
     const tracked = ['src/app/main.tsx', 'docs/logo.png', 'tools/run.exe']
 
-    expect(binaryArtifactProblems(policy(), tracked)).toStrictEqual([
+    expect(binaryArtifactProblems(policy(), tracked, [])).toStrictEqual([
       'tools/run.exe is a binary artifact',
+    ])
+  })
+
+  it('accepts a baseline that a route names and refuses each other image', () => {
+    const tracked = [
+      'docs/logo.png',
+      'e2e/__screenshots__/visual.e2e.ts/about.png',
+      'e2e/__screenshots__/visual.e2e.ts/extra.png',
+      'docs/photo.png',
+    ]
+    const baselines = ['e2e/__screenshots__/visual.e2e.ts/about.png']
+
+    expect(binaryArtifactProblems(policy(), tracked, baselines)).toStrictEqual([
+      'e2e/__screenshots__/visual.e2e.ts/extra.png is a binary artifact',
+      'docs/photo.png is a binary artifact',
     ])
   })
 })
