@@ -192,13 +192,14 @@ const workflowFileProblems = (policy: Policy): string[] => {
   ]
 }
 
-export const checkPolicy = (policy: Policy): Outcome => {
+export const checkPolicy = (policy: Policy, gateNames: string[]): Outcome => {
   assert(policy.gates.length > 0)
+  assert(gateNames.length > 0)
 
   const rulesText = readText(RULES_PATH)
   const rules = parseRules(rulesText)
   const deviations = readDeviations(policy.deviation.file)
-  const gates = gateListOf(policy.live.url)
+  const gates = gateListOf(policy.live.url, gateNames)
   const problems = [
     ...unparsedProblems(rulesText, rules, 'DOC-01'),
     ...causeProblems(rulesText),

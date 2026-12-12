@@ -6,7 +6,7 @@ import { type Gate, report, runGates } from './gates.ts'
 import { POLICY_PATHS, readPolicy } from './policies.ts'
 
 const GATES: Record<string, Gate<Policy>> = {
-  policy: checkPolicy,
+  policy: (loaded) => checkPolicy(loaded, Object.keys(GATES)),
   size: checkSize,
 }
 // write is a command and not a gate, the one writer of bundle/sizes.json. Rule BSOT-05.
