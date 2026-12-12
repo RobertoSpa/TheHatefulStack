@@ -113,7 +113,7 @@ const leavesOf = (policy: Policy): Map<string, string> => {
   return leaves
 }
 
-// A key with no safe direction does not change with no deviation record.
+// A key of base with no safe direction does not change or leave with no deviation record.
 const fixedKeyProblems = (now: Policy, base: Policy): string[] => {
   const tracked = new Set([
     ...numbersOf(now).map(([key]) => key),
@@ -121,13 +121,14 @@ const fixedKeyProblems = (now: Policy, base: Policy): string[] => {
   ])
   const before = leavesOf(base)
   const after = leavesOf(now)
-  const keys = [...new Set([...before.keys(), ...after.keys()])].toSorted()
 
   assert(tracked.size > 0)
+  assert(before.size > 0)
 
-  return keys
+  return [...before.keys()]
+    .toSorted()
     .filter((key) => !key.startsWith('routes'))
-    .filter((key) => !(tracked.has(key) && before.has(key) && after.has(key)))
+    .filter((key) => !(tracked.has(key) && after.has(key)))
     .filter((key) => before.get(key) !== after.get(key))
     .map((key) => `${key} changes, and it has no safe direction. Rule BSOT-04.`)
 }

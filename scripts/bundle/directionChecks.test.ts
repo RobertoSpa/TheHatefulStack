@@ -162,6 +162,35 @@ describe('policyDirectionProblems', () => {
     ).toStrictEqual([wanted])
   })
 
+  it('passes a key that the base policy does not hold', () => {
+    const now = policyWith({
+      schedule: { weekly_day: 'monday', weekly_time_utc: '06:00' },
+    })
+
+    expect(policyDirectionProblems(now, policyWith(), [])).toStrictEqual([])
+  })
+
+  it('refuses a key that leaves the policy', () => {
+    const base = policyWith({
+      schedule: { weekly_day: 'monday', weekly_time_utc: '06:00' },
+    })
+
+    expect(policyDirectionProblems(policyWith(), base, [])).toStrictEqual([
+      'schedule.weekly_day changes, and it has no safe direction. Rule BSOT-04.',
+      'schedule.weekly_time_utc changes, and it has no safe direction. Rule BSOT-04.',
+    ])
+  })
+
+  it('refuses a larger branch growth with no deviation record', () => {
+    const now = policyWith({
+      growth: { branch_max_bytes: 101, review_percent: 20 },
+    })
+
+    expect(policyDirectionProblems(now, policyWith(), [])).toStrictEqual([
+      'growth.branch_max_bytes moves from 100 to 101, the unsafe direction. Rule BSOT-04.',
+    ])
+  })
+
   it('refuses a package that leaves the denied list', () => {
     const base = policyWith()
     const now = policyWith({ packages: { denied: [] } })
