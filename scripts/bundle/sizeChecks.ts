@@ -5,12 +5,14 @@ import {
   type FileGroup,
   KINDS,
   type Policy,
+  problem,
   type Route,
   type Sizes,
 } from './shared.ts'
 import assert from 'node:assert'
 
 const FILES_MAX = 10_000
+const WRITE_ACTION = 'Run pnpm bundle:write'
 
 const wireOf = (files: Record<string, Count>, name: string): number => {
   const count = files[name]
@@ -83,13 +85,21 @@ const fileProblems = (
 
   if (count.wire > limits.max_wire) {
     problems.push(
-      `${name} has ${count.wire} wire bytes, and files.${group}.max_wire is ${limits.max_wire}. Rule ${rule}.`,
+      problem(
+        `${name} has ${count.wire} wire bytes, and files.${group}.max_wire is ${limits.max_wire}`,
+        `Reduce ${name} to ${limits.max_wire} wire bytes or less`,
+        rule,
+      ),
     )
   }
 
   if (count.raw > limits.max_raw) {
     problems.push(
-      `${name} has ${count.raw} raw bytes, and files.${group}.max_raw is ${limits.max_raw}. Rule ${rule}.`,
+      problem(
+        `${name} has ${count.raw} raw bytes, and files.${group}.max_raw is ${limits.max_raw}`,
+        `Reduce ${name} to ${limits.max_raw} raw bytes or less`,
+        rule,
+      ),
     )
   }
 
@@ -124,9 +134,12 @@ const ceilingProblems = (path: string, used: Budget, ceiling: Budget) => {
   assert(path.length > 0)
   assert(ceiling.total > 0)
 
-  return KINDS.filter((kind) => used[kind] > ceiling[kind]).map(
-    (kind) =>
-      `${path} has ${used[kind]} ${kind} wire bytes, and ceiling.${kind} is ${ceiling[kind]}. Rule BUD-01.`,
+  return KINDS.filter((kind) => used[kind] > ceiling[kind]).map((kind) =>
+    problem(
+      `${path} has ${used[kind]} ${kind} wire bytes, and ceiling.${kind} is ${ceiling[kind]}`,
+      `Reduce the ${kind} wire bytes of ${path} to ${ceiling[kind]} or less`,
+      'BUD-01',
+    ),
   )
 }
 
@@ -142,9 +155,12 @@ const budgetProblems = (
     return []
   }
 
-  return KINDS.filter((kind) => used[kind] > route.budget[kind]).map(
-    (kind) =>
-      `${route.path} has ${used[kind]} ${kind} wire bytes, and its budget is ${route.budget[kind]}. Rule BUD-02.`,
+  return KINDS.filter((kind) => used[kind] > route.budget[kind]).map((kind) =>
+    problem(
+      `${route.path} has ${used[kind]} ${kind} wire bytes, and its budget is ${route.budget[kind]}`,
+      `Reduce the ${kind} wire bytes of ${route.path} to ${route.budget[kind]} or less`,
+      'BUD-02',
+    ),
   )
 }
 
@@ -165,9 +181,12 @@ const lockProblems = (
 
   return KINDS.filter(
     (kind) => route.budget[kind] - used[kind] > stage.slack_bytes,
-  ).map(
-    (kind) =>
-      `${route.path} uses ${used[kind]} of a ${kind} budget of ${route.budget[kind]}. The free space is more than stage.slack_bytes ${stage.slack_bytes}. Run pnpm bundle:write. Rule BUD-03.`,
+  ).map((kind) =>
+    problem(
+      `${route.path} uses ${used[kind]} of a ${kind} budget of ${route.budget[kind]}. The free space is more than stage.slack_bytes ${stage.slack_bytes}`,
+      WRITE_ACTION,
+      'BUD-03',
+    ),
   )
 }
 
@@ -186,7 +205,11 @@ export const routeProblems = (
 
     if (used === undefined) {
       return [
-        `the build gives no size for the route ${route.path}. Rule FAIL-01.`,
+        problem(
+          `the build gives no size for the route ${route.path}`,
+          `Add a folder for ${route.path} to src/pages, or remove the record of ${route.path} from routes`,
+          'FAIL-01',
+        ),
       ]
     }
 
@@ -216,13 +239,21 @@ export const growthProblems = (
     !deviates(deviations, 'GROW-01', 'growth.branch_max_bytes')
   ) {
     problems.push(
-      `the branch adds ${added} wire bytes to main, and growth.branch_max_bytes is ${branchMaxBytes}. Rule GROW-01.`,
+      problem(
+        `the branch adds ${added} wire bytes to main, and growth.branch_max_bytes is ${branchMaxBytes}`,
+        `Reduce the wire bytes that the branch adds to ${branchMaxBytes} or less`,
+        'GROW-01',
+      ),
     )
   }
 
   if (added > 0 && spent) {
     problems.push(
-      `the branch adds ${added} wire bytes while a BUD-02 record is live. Rule GROW-02.`,
+      problem(
+        `the branch adds ${added} wire bytes while a BUD-02 record is live`,
+        'Reduce the wire bytes that the branch adds to 0',
+        'GROW-02',
+      ),
     )
   }
 
@@ -269,10 +300,10 @@ export const sizesFileProblems = (
   assert(path.length > 0)
 
   if (committed === undefined) {
-    return [`${path} is missing. Run pnpm bundle:write. Rule BSOT-05.`]
+    return [problem(`${path} is missing`, WRITE_ACTION, 'BSOT-05')]
   }
 
   return committed === measured
     ? []
-    : [`${path} disagrees with the build. Run pnpm bundle:write. Rule BSOT-05.`]
+    : [problem(`${path} disagrees with the build`, WRITE_ACTION, 'BSOT-05')]
 }

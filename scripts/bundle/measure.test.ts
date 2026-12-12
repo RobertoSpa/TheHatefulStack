@@ -182,7 +182,7 @@ describe('the tree of a route', () => {
 
   it('refuses a page folder that the router does not load', () => {
     expect(routeFilesOf(TWO_PAGES, 'about').problems).toStrictEqual([
-      'src/pages/about has 0 dynamic entries that the router loads, and it must have 1. Rule SPLIT-01.',
+      'src/pages/about has 0 dynamic entries that the router loads, and it must have 1. Do: Load src/pages/about in the router with one import() call. Rule SPLIT-01.',
     ])
   })
 

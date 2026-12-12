@@ -1,5 +1,5 @@
 import { BUILD_NOT_STARTED_STATUS, viteBuild } from '../build.ts'
-import { type Policy } from './shared.ts'
+import { type Policy, problem } from './shared.ts'
 import assert from 'node:assert'
 import { createHash } from 'node:crypto'
 import {
@@ -25,11 +25,23 @@ const build = (policy: Policy, outDirectory: string): string | undefined => {
   const result = viteBuild(outDirectory, policy.build.env)
 
   if (result.status === BUILD_NOT_STARTED_STATUS) {
-    return `${result.output}. Rule FAIL-01.`
+    const line = problem(
+      'vite build did not start',
+      'Run pnpm install, then run pnpm bundle again',
+      'FAIL-01',
+    )
+
+    return `${line}\n${result.output}`
   }
 
   if (result.status !== 0) {
-    return `vite build failed. Rule BLD-04.\n${result.output}`
+    const line = problem(
+      'vite build failed',
+      'Correct the first warning or error of the build output below',
+      'BLD-04',
+    )
+
+    return `${line}\n${result.output}`
   }
 
   return undefined
@@ -85,7 +97,13 @@ const sameOutputProblems = (first: Output, second: Output): string[] => {
         one === undefined || two === undefined || hashOf(one) !== hashOf(two)
       )
     })
-    .map((name) => `${name} is different in the two builds. Rule BLD-01.`)
+    .map((name) =>
+      problem(
+        `${name} is different in the two builds`,
+        `Remove each clock value, random value, and machine path from the source of ${name}`,
+        'BLD-01',
+      ),
+    )
 }
 
 // Rules BLD-01, BLD-02, and BLD-06.

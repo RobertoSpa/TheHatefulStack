@@ -6,7 +6,7 @@ import {
 } from '../directions.ts'
 import { POLICY_PATHS } from '../policies.ts'
 import { bytesOf } from './policyChecks.ts'
-import { KINDS, type Policy, type Route } from './shared.ts'
+import { KINDS, type Policy, problem, type Route } from './shared.ts'
 import assert from 'node:assert'
 import { isDeepStrictEqual } from 'node:util'
 
@@ -30,7 +30,11 @@ export const stageDirectionProblems = (
 
     return order.indexOf(route.stage) < order.indexOf(before.stage)
       ? [
-          `${route.path} moves from the stage ${before.stage} back to ${route.stage}. Rule STG-03.`,
+          problem(
+            `${route.path} moves from the stage ${before.stage} back to ${route.stage}`,
+            `Set the stage of ${route.path} back to ${before.stage}`,
+            'STG-03',
+          ),
         ]
       : []
   })
@@ -130,7 +134,13 @@ const fixedKeyProblems = (now: Policy, base: Policy): string[] => {
     .filter((key) => !key.startsWith('routes'))
     .filter((key) => !(tracked.has(key) && after.has(key)))
     .filter((key) => before.get(key) !== after.get(key))
-    .map((key) => `${key} changes, and it has no safe direction. Rule BSOT-04.`)
+    .map((key) =>
+      problem(
+        `${key} changes, and it has no safe direction`,
+        `Make ${key} the same as on main`,
+        'BSOT-04',
+      ),
+    )
 }
 
 export const policyDirectionProblems = (
@@ -141,8 +151,8 @@ export const policyDirectionProblems = (
   assert(deviations.length <= RECORDS_MAX)
   assert(base.routes.length > 0)
 
-  const fixed = fixedKeyProblems(now, base).filter((problem) => {
-    const [key] = problem.split(' ')
+  const fixed = fixedKeyProblems(now, base).filter((line) => {
+    const [key] = line.split(' ')
 
     assert(key !== undefined)
 
@@ -234,6 +244,10 @@ export const policyOnlyProblems = (
   }
 
   return [
-    `the branch changes ${POLICY_PATHS.bundle} and ${changed.length - 1} more files. Only a smaller budget, a new or removed route record, a new page name, and a stage that moves forward can go with other files. Rule BSOT-03.`,
+    problem(
+      `the branch changes ${POLICY_PATHS.bundle} and ${changed.length - 1} more files. Only a smaller budget, a new or removed route record, a new page name, and a stage that moves forward can go with other files`,
+      `Move the change of ${POLICY_PATHS.bundle} to its own pull request`,
+      'BSOT-03',
+    ),
   ]
 }

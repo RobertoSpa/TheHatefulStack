@@ -1,6 +1,11 @@
 import { deviates, type Deviation } from '../deviations.ts'
 import { type Outcome } from '../gates.ts'
-import { type Report, type RouteRecord, type Sample } from './shared.ts'
+import {
+  problem,
+  type Report,
+  type RouteRecord,
+  type Sample,
+} from './shared.ts'
 import assert from 'node:assert'
 
 type LabPolicy = {
@@ -44,12 +49,22 @@ const sampleProblems = (
   assert(runs > 0)
 
   if (samples === undefined) {
-    return [`the report has no samples for the route ${path}. Rule LAB-01.`]
+    return [
+      problem(
+        `the report has no samples for the route ${path}`,
+        `Make lab.suite load the route ${path}`,
+        'LAB-01',
+      ),
+    ]
   }
 
   if (samples.length !== runs) {
     return [
-      `the route ${path} has ${samples.length} samples, and lab.runs is ${runs}. Rule LAB-01.`,
+      problem(
+        `the route ${path} has ${samples.length} samples, and lab.runs is ${runs}`,
+        `Make lab.suite load the route ${path} lab.runs times`,
+        'LAB-01',
+      ),
     ]
   }
 
@@ -62,7 +77,11 @@ const sampleProblems = (
   }
 
   return [
-    `the route ${path} painted content in ${painted} of ${samples.length} runs. Rule LAB-01.`,
+    problem(
+      `the route ${path} painted content in ${painted} of ${samples.length} runs`,
+      `Make ${path} paint content on each load`,
+      'LAB-01',
+    ),
   ]
 }
 
@@ -98,13 +117,21 @@ const limitProblems = (
 
   if (lcpOver && !deviates(deviations, LCP_RULE, path)) {
     problems.push(
-      `the route ${path} has an LCP of ${medians.lcpMs} ms, and the limit is ${limits.lcp_ms} ms. Rule ${LCP_RULE}.`,
+      problem(
+        `the route ${path} has an LCP of ${medians.lcpMs} ms, and the limit is ${limits.lcp_ms} ms`,
+        `Reduce the LCP of ${path} to ${limits.lcp_ms} ms or less`,
+        LCP_RULE,
+      ),
     )
   }
 
   if (inpOver && !deviates(deviations, INP_RULE, path)) {
     problems.push(
-      `the route ${path} has an INP of ${medians.inpMs} ms, and the limit is ${limits.inp_ms} ms. Rule ${INP_RULE}.`,
+      problem(
+        `the route ${path} has an INP of ${medians.inpMs} ms, and the limit is ${limits.inp_ms} ms`,
+        `Reduce the INP of ${path} to ${limits.inp_ms} ms or less`,
+        INP_RULE,
+      ),
     )
   }
 

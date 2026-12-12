@@ -1,5 +1,5 @@
 import { type Direction, type Limits } from '../directions.ts'
-import { type Policy, type RouteRecord } from './shared.ts'
+import { type Policy, problem, type RouteRecord } from './shared.ts'
 import assert from 'node:assert'
 
 // Chrome refuses a durationThreshold below 16 ms for an event observer.
@@ -31,19 +31,31 @@ export const numberProblems = (policy: Policy): string[] => {
     }
 
     return [
-      `${key} is ${value}, and it must be a positive integer. Rule TSOT-01.`,
+      problem(
+        `${key} is ${value}, and it must be a positive integer`,
+        `Set ${key} to a positive integer`,
+        'TSOT-01',
+      ),
     ]
   })
 
   if (policy.lab.interaction_threshold_ms < INTERACTION_THRESHOLD_MS_MIN) {
     problems.push(
-      `lab.interaction_threshold_ms is ${policy.lab.interaction_threshold_ms}, and Chrome accepts ${INTERACTION_THRESHOLD_MS_MIN} or more. Rule LAB-03.`,
+      problem(
+        `lab.interaction_threshold_ms is ${policy.lab.interaction_threshold_ms}, and Chrome accepts ${INTERACTION_THRESHOLD_MS_MIN} or more`,
+        `Set lab.interaction_threshold_ms to ${INTERACTION_THRESHOLD_MS_MIN} or more`,
+        'LAB-03',
+      ),
     )
   }
 
   if (policy.lab.runs > RUNS_MAX) {
     problems.push(
-      `lab.runs is ${policy.lab.runs}, and the limit is ${RUNS_MAX}. Rule TSOT-01.`,
+      problem(
+        `lab.runs is ${policy.lab.runs}, and the limit is ${RUNS_MAX}`,
+        `Set lab.runs to ${RUNS_MAX} or less`,
+        'TSOT-01',
+      ),
     )
   }
 
@@ -60,12 +72,22 @@ const recordProblems = (record: RouteRecord, index: number): string[] => {
 
   if (!record.path.startsWith('/')) {
     problems.push(
-      `record ${index} has the path ${record.path}, and a path starts with /. Rule LAB-02.`,
+      problem(
+        `record ${index} has the path ${record.path}, and a path starts with /`,
+        `Start the path of record ${index} with /`,
+        'LAB-02',
+      ),
     )
   }
 
   if (record.control !== undefined && record.control.trim().length === 0) {
-    problems.push(`record ${index} has an empty control. Rule LAB-03.`)
+    problems.push(
+      problem(
+        `record ${index} has an empty control`,
+        `Remove the control of record ${index}, or set it to the visible text of the control`,
+        'LAB-03',
+      ),
+    )
   }
 
   return problems
@@ -86,7 +108,11 @@ export const routeRecordProblems = (
 
     if (seen.has(record.path)) {
       problems.push(
-        `record ${index} has the path ${record.path} a second time. Rule LAB-02.`,
+        problem(
+          `record ${index} has the path ${record.path} a second time`,
+          `Remove the second record of ${record.path}`,
+          'LAB-02',
+        ),
       )
     }
 
@@ -95,7 +121,11 @@ export const routeRecordProblems = (
 
   for (const path of bundlePaths.filter((one) => !seen.has(one))) {
     problems.push(
-      `the route ${path} has a record in bundle/policy.yaml and no record in routes. Rule LAB-02.`,
+      problem(
+        `the route ${path} has a record in bundle/policy.yaml and no record in routes`,
+        `Add a record for ${path} to routes.file`,
+        'LAB-02',
+      ),
     )
   }
 

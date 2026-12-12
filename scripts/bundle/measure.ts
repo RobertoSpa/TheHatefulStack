@@ -1,4 +1,4 @@
-import { type Count, type FileGroup } from './shared.ts'
+import { type Count, type FileGroup, problem } from './shared.ts'
 import assert from 'node:assert'
 import { brotliCompressSync, constants } from 'node:zlib'
 
@@ -201,7 +201,11 @@ export const routeFilesOf = (
       loaded: [],
       names: [],
       problems: [
-        `src/pages/${page} has ${keys.length} dynamic entries that the router loads, and it must have 1. Rule SPLIT-01.`,
+        problem(
+          `src/pages/${page} has ${keys.length} dynamic entries that the router loads, and it must have 1`,
+          `Load src/pages/${page} in the router with one import() call`,
+          'SPLIT-01',
+        ),
       ],
     }
   }

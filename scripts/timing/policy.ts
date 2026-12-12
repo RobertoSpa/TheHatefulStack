@@ -4,7 +4,7 @@ import {
   readDeviations,
 } from '../deviations.ts'
 import { safeDirectionProblems } from '../directions.ts'
-import { gateProblems, plainLine, workflowProblems } from '../gateChecks.ts'
+import { gateProblems, workflowProblems } from '../gateChecks.ts'
 import { type Outcome } from '../gates.ts'
 import { onMain } from '../git.ts'
 import { exists, readText, today } from '../io.ts'
@@ -17,7 +17,7 @@ import {
   numberProblems,
   routeRecordProblems,
 } from './policyChecks.ts'
-import { type Policy, type RouteRecord, RULES_PATH } from './shared.ts'
+import { type Policy, problem, type RouteRecord, RULES_PATH } from './shared.ts'
 import assert from 'node:assert'
 import { parse as parseYaml } from 'yaml'
 
@@ -31,9 +31,12 @@ const fileProblems = (policy: Policy): string[] => {
 
   return paths
     .filter((path) => !exists(path))
-    .map(
-      (path) =>
-        `the policy names ${path} and the file is missing. Rule TSOT-01.`,
+    .map((path) =>
+      problem(
+        `the policy names ${path} and the file is missing`,
+        `Create ${path}, or correct the path in timing/policy.yaml`,
+        'TSOT-01',
+      ),
     )
 }
 
@@ -50,7 +53,13 @@ const directionProblems = (
   } = onMain([POLICY_PATHS.timing])
 
   if (ref === undefined) {
-    return ['git has no main and no origin/main to compare with. Rule TSOT-03.']
+    return [
+      problem(
+        'git has no main and no origin/main to compare with',
+        'Run git fetch origin main',
+        'TSOT-03',
+      ),
+    ]
   }
 
   if (main === undefined) {
@@ -74,7 +83,7 @@ export const checkPolicy = (policy: Policy, gateNames: string[]): Outcome => {
   const deviations = readDeviations(policy.deviation.file)
   const problems = [
     ...unparsedProblems(rulesText, rules, 'DOC-01'),
-    ...gateProblems(policy.gates, gateNames, () => 'TSOT-02', plainLine),
+    ...gateProblems(policy.gates, gateNames, () => 'TSOT-02', problem),
     ...numberProblems(policy),
     ...fileProblems(policy),
     ...(exists(policy.routes.file)
@@ -89,7 +98,7 @@ export const checkPolicy = (policy: Policy, gateNames: string[]): Outcome => {
             readText(WORKFLOW_PATH),
             'timing',
             { continueOnError: 'TSOT-02', step: 'TSOT-02' },
-            plainLine,
+            problem,
           ),
           ...workflowScheduleProblems(
             policy.schedule,
@@ -97,7 +106,13 @@ export const checkPolicy = (policy: Policy, gateNames: string[]): Outcome => {
             'TSOT-01',
           ),
         ]
-      : [`${WORKFLOW_PATH} is missing. Rule TSOT-02.`]),
+      : [
+          problem(
+            `${WORKFLOW_PATH} is missing`,
+            `Create ${WORKFLOW_PATH} with one step, run: pnpm timing`,
+            'TSOT-02',
+          ),
+        ]),
     ...directionProblems(policy, deviations),
     ...deviationProblems(deviations, {
       ids: { expiry: 'TDEV-01', fields: 'TDEV-01', mandatory: 'TDEV-01' },

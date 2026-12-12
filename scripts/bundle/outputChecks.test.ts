@@ -21,7 +21,7 @@ describe('moduleProblems', () => {
         '.test.',
       ]).problems,
     ).toStrictEqual([
-      'the output holds react@18.0.0 and react@19.3.0. Rule PKG-03.',
+      'the output holds react@18.0.0 and react@19.3.0. Do: Run pnpm dedupe, or add one version to pnpm.overrides of package.json. Rule PKG-03.',
     ])
   })
 
@@ -33,7 +33,7 @@ describe('moduleProblems', () => {
         ['.test.'],
       ).problems,
     ).toStrictEqual([
-      'assets/a.js holds src/shared/lib/result.test.ts, which is test code. Rule SHAKE-04.',
+      'assets/a.js holds src/shared/lib/result.test.ts, which is test code. Do: Remove the import of src/shared/lib/result.test.ts from the app code. Rule SHAKE-04.',
     ])
   })
 })
@@ -58,8 +58,8 @@ describe('mapProblems', () => {
         ['assets/a.js', 'assets/b.js', 'assets/b.js.map'],
       ),
     ).toStrictEqual([
-      'assets/a.js has no map. Rule MAP-01.',
-      'assets/b.js names its map. Rule MAP-01.',
+      'assets/a.js has no map. Do: Set build.sourcemap of bundle/policy.yaml to hidden. Rule MAP-01.',
+      'assets/b.js names its map. Do: Remove the sourceMappingURL comment from the source of assets/b.js. Rule MAP-01.',
     ])
   })
 })
@@ -69,23 +69,33 @@ describe('originProblems', () => {
     ['<script src="/assets/a.js">', []],
     [
       '<script src="https://cdn.example/a.js">',
-      ['index.html loads a script from a different origin. Rule SPLIT-03.'],
+      [
+        'index.html loads a script from a different origin. Do: Remove the script of the different origin from the source of index.html. Rule SPLIT-03.',
+      ],
     ],
     [
       'import("https://cdn.example/a.js")',
-      ['index.html loads a script from a different origin. Rule SPLIT-03.'],
+      [
+        'index.html loads a script from a different origin. Do: Remove the script of the different origin from the source of index.html. Rule SPLIT-03.',
+      ],
     ],
     [
       '<script src="//cdn.example/a.js">',
-      ['index.html loads a script from a different origin. Rule SPLIT-03.'],
+      [
+        'index.html loads a script from a different origin. Do: Remove the script of the different origin from the source of index.html. Rule SPLIT-03.',
+      ],
     ],
     [
       '<link rel="modulepreload" href="https://cdn.example/a.js">',
-      ['index.html loads a script from a different origin. Rule SPLIT-03.'],
+      [
+        'index.html loads a script from a different origin. Do: Remove the script of the different origin from the source of index.html. Rule SPLIT-03.',
+      ],
     ],
     [
       'importScripts("https://cdn.example/a.js")',
-      ['index.html loads a script from a different origin. Rule SPLIT-03.'],
+      [
+        'index.html loads a script from a different origin. Do: Remove the script of the different origin from the source of index.html. Rule SPLIT-03.',
+      ],
     ],
     ['<a href="/about">', []],
   ])('reads %s', (text, wanted) => {

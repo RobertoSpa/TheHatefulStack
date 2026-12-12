@@ -67,14 +67,14 @@ describe('fileLimitProblems', () => {
       101,
       200,
       [
-        'assets/index.js has 101 wire bytes, and files.script.max_wire is 100. Rule BUD-05.',
+        'assets/index.js has 101 wire bytes, and files.script.max_wire is 100. Do: Reduce assets/index.js to 100 wire bytes or less. Rule BUD-05.',
       ],
     ],
     [
       100,
       201,
       [
-        'assets/index.js has 201 raw bytes, and files.script.max_raw is 200. Rule BUD-05.',
+        'assets/index.js has 201 raw bytes, and files.script.max_raw is 200. Do: Reduce assets/index.js to 200 raw bytes or less. Rule BUD-05.',
       ],
     ],
   ])('a script of %i wire and %i raw bytes gives %j', (wire, raw, wanted) => {
@@ -97,7 +97,7 @@ describe('fileLimitProblems', () => {
         [],
       ),
     ).toStrictEqual([
-      'assets/index.js has 101 wire bytes, and files.chunk.max_wire is 100. Rule BUD-05.',
+      'assets/index.js has 101 wire bytes, and files.chunk.max_wire is 100. Do: Reduce assets/index.js to 100 wire bytes or less. Rule BUD-05.',
     ])
   })
 
@@ -110,8 +110,8 @@ describe('fileLimitProblems', () => {
         [],
       ),
     ).toStrictEqual([
-      'assets/a.woff2 has 51 wire bytes, and files.font.max_wire is 50. Rule BUD-06.',
-      'assets/a.woff2 has 51 raw bytes, and files.font.max_raw is 50. Rule BUD-06.',
+      'assets/a.woff2 has 51 wire bytes, and files.font.max_wire is 50. Do: Reduce assets/a.woff2 to 50 wire bytes or less. Rule BUD-06.',
+      'assets/a.woff2 has 51 raw bytes, and files.font.max_raw is 50. Do: Reduce assets/a.woff2 to 50 raw bytes or less. Rule BUD-06.',
     ])
   })
 
@@ -146,7 +146,7 @@ describe('routeProblems', () => {
         [],
       ),
     ).toStrictEqual([
-      '/ has 501 js wire bytes, and its budget is 500. Rule BUD-02.',
+      '/ has 501 js wire bytes, and its budget is 500. Do: Reduce the js wire bytes of / to 500 or less. Rule BUD-02.',
     ])
   })
 
@@ -177,7 +177,7 @@ describe('routeProblems', () => {
         [{ place: '/', rule: 'BUD-02' }],
       ),
     ).toStrictEqual([
-      '/ has 1001 js wire bytes, and ceiling.js is 1000. Rule BUD-01.',
+      '/ has 1001 js wire bytes, and ceiling.js is 1000. Do: Reduce the js wire bytes of / to 1000 or less. Rule BUD-01.',
     ])
   })
 
@@ -193,7 +193,7 @@ describe('routeProblems', () => {
         [],
       ),
     ).toStrictEqual([
-      '/ uses 399 of a js budget of 500. The free space is more than stage.slack_bytes 100. Run pnpm bundle:write. Rule BUD-03.',
+      '/ uses 399 of a js budget of 500. The free space is more than stage.slack_bytes 100. Do: Run pnpm bundle:write. Rule BUD-03.',
     ])
   })
 
@@ -214,7 +214,9 @@ describe('routeProblems', () => {
         { ceiling: CEILING, routes: [ROUTE], stage: STAGE },
         [],
       ),
-    ).toStrictEqual(['the build gives no size for the route /. Rule FAIL-01.'])
+    ).toStrictEqual([
+      'the build gives no size for the route /. Do: Add a folder for / to src/pages, or remove the record of / from routes. Rule FAIL-01.',
+    ])
   })
 })
 
@@ -225,7 +227,7 @@ describe('growthProblems', () => {
       1_000,
       1_101,
       [
-        'the branch adds 101 wire bytes to main, and growth.branch_max_bytes is 100. Rule GROW-01.',
+        'the branch adds 101 wire bytes to main, and growth.branch_max_bytes is 100. Do: Reduce the wire bytes that the branch adds to 100 or less. Rule GROW-01.',
       ],
     ],
   ])('from %i to %i wire bytes gives %j', (base, now, wanted) => {
@@ -240,7 +242,7 @@ describe('growthProblems', () => {
         { place: '/', rule: 'BUD-02' },
       ]),
     ).toStrictEqual([
-      'the branch adds 1 wire bytes while a BUD-02 record is live. Rule GROW-02.',
+      'the branch adds 1 wire bytes while a BUD-02 record is live. Do: Reduce the wire bytes that the branch adds to 0. Rule GROW-02.',
     ])
   })
 
@@ -282,13 +284,15 @@ describe('sizes.json', () => {
       '{}\n',
       '{ }\n',
       [
-        'bundle/sizes.json disagrees with the build. Run pnpm bundle:write. Rule BSOT-05.',
+        'bundle/sizes.json disagrees with the build. Do: Run pnpm bundle:write. Rule BSOT-05.',
       ],
     ],
     [
       '{}\n',
       undefined,
-      ['bundle/sizes.json is missing. Run pnpm bundle:write. Rule BSOT-05.'],
+      [
+        'bundle/sizes.json is missing. Do: Run pnpm bundle:write. Rule BSOT-05.',
+      ],
     ],
   ])('compares %j with %j', (measured, committed, wanted) => {
     expect(
