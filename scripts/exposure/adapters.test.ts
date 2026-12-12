@@ -9,10 +9,13 @@ const CACHE = {
   hashed: 'public, max-age=31536000, immutable',
   other: 'no-cache',
 }
+const DOT_ALLOWED = ['.well-known']
 
 describe('adaptersOf', () => {
   it('writes the _headers file of Netlify and Cloudflare Pages', () => {
-    const found = adaptersOf(SET, CACHE).find(({ name }) => name === '_headers')
+    const found = adaptersOf(SET, CACHE, DOT_ALLOWED).find(
+      ({ name }) => name === '_headers',
+    )
 
     expect(found?.text).toBe(
       [
@@ -30,7 +33,7 @@ describe('adaptersOf', () => {
   })
 
   it('writes vercel.json with one record per path', () => {
-    const found = adaptersOf(SET, CACHE).find(
+    const found = adaptersOf(SET, CACHE, DOT_ALLOWED).find(
       ({ name }) => name === 'vercel.json',
     )
 
@@ -58,7 +61,7 @@ describe('adaptersOf', () => {
   })
 
   it('writes the header set with always in each of the four nginx locations', () => {
-    const found = adaptersOf(SET, CACHE).find(
+    const found = adaptersOf(SET, CACHE, DOT_ALLOWED).find(
       ({ name }) => name === 'nginx.conf',
     )
     const text = found?.text ?? ''
@@ -67,7 +70,7 @@ describe('adaptersOf', () => {
       .filter((line) => line.startsWith('location '))
 
     expect(locations).toStrictEqual([
-      'location ~ /\\. {',
+      'location ~ /\\.(?!(?:well-known)(?:/|$)) {',
       'location ~ \\.map$ {',
       'location /assets/ {',
       'location / {',
@@ -84,7 +87,7 @@ describe('adaptersOf', () => {
   })
 
   it('writes a Caddyfile that removes the server header', () => {
-    const found = adaptersOf(SET, CACHE).find(
+    const found = adaptersOf(SET, CACHE, DOT_ALLOWED).find(
       ({ name }) => name === 'Caddyfile',
     )
 
@@ -97,12 +100,57 @@ describe('adaptersOf', () => {
   })
 
   it('gives four adapters, in alphabetical sequence', () => {
-    expect(adaptersOf(SET, CACHE).map(({ name }) => name)).toStrictEqual([
-      'Caddyfile',
-      '_headers',
-      'nginx.conf',
-      'vercel.json',
-    ])
+    expect(
+      adaptersOf(SET, CACHE, DOT_ALLOWED).map(({ name }) => name),
+    ).toStrictEqual(['Caddyfile', '_headers', 'nginx.conf', 'vercel.json'])
+  })
+})
+
+describe('the hidden path rule of nginx and Caddy', () => {
+  const textOf = (name: string): string =>
+    adaptersOf(SET, CACHE, DOT_ALLOWED).find((adapter) => adapter.name === name)
+      ?.text ?? ''
+  const nginxHidden = new RegExp(
+    /location ~ (\/\\\..*) \{/u.exec(textOf('nginx.conf'))?.[1] ?? '^$',
+    'u',
+  )
+  const caddyServed = new RegExp(
+    /path_regexp (\S+)/u.exec(textOf('Caddyfile'))?.[1] ?? '^$',
+    'u',
+  )
+
+  it.each([
+    ['/.well-known/security.txt', false],
+    ['/.well-known', false],
+    ['/assets/app.js', false],
+    ['/', false],
+    ['/.env', true],
+    ['/.git/HEAD', true],
+    ['/a/.git/config', true],
+    ['/.well-known/.git/HEAD', true],
+    ['/.well-knownx/a', true],
+  ])('gives nginx a 404 for %s: %s', (path, hidden) => {
+    expect(nginxHidden.test(path)).toBe(hidden)
+  })
+
+  it.each([
+    ['/.well-known/security.txt', true],
+    ['/.well-known', true],
+    ['/assets/app.js', true],
+    ['/', true],
+    ['/.env', false],
+    ['/.git/HEAD', false],
+    ['/a/.git/config', false],
+    ['/.well-known/.git/HEAD', false],
+    ['/.well-knownx/a', false],
+  ])('lets Caddy serve %s: %s', (path, served) => {
+    expect(caddyServed.test(path)).toBe(served)
+  })
+
+  it('keeps each map file hidden on Caddy', () => {
+    expect(textOf('Caddyfile')).toContain(
+      '    not path *.map\n}\nrespond @hidden 404',
+    )
   })
 })
 
