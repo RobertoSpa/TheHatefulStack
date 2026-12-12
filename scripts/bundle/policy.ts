@@ -3,7 +3,7 @@ import {
   deviationProblems,
   readDeviations,
 } from '../deviations.ts'
-import { gateProblems, plainLine, workflowProblems } from '../gateChecks.ts'
+import { gateProblems, workflowProblems } from '../gateChecks.ts'
 import { type Outcome } from '../gates.ts'
 import { changedFiles, onMain } from '../git.ts'
 import { exists, folders, readText, readYaml, today } from '../io.ts'
@@ -25,7 +25,7 @@ import {
   routeRecordProblems,
   viteProblems,
 } from './policyChecks.ts'
-import { type Policy, RULES_PATH } from './shared.ts'
+import { type Policy, problem, RULES_PATH } from './shared.ts'
 import assert from 'node:assert'
 import { resolveConfig } from 'vite'
 import { parse as parseYaml } from 'yaml'
@@ -77,7 +77,13 @@ const baseProblems = (policy: Policy, deviations: Deviation[]): string[] => {
   } = onMain([POLICY_PATHS.bundle])
 
   if (ref === undefined) {
-    return ['git has no main and no origin/main to compare with. Rule FAIL-01.']
+    return [
+      problem(
+        'git has no main and no origin/main to compare with',
+        'Run git fetch origin main',
+        'FAIL-01',
+      ),
+    ]
   }
 
   if (text === undefined) {
@@ -106,7 +112,7 @@ export const checkPolicy = async (
   const manifest = JSON.parse(readText('package.json')) as PackageManifest
   const problems = [
     ...unparsedProblems(rulesText, rules, 'DOC-01'),
-    ...gateProblems(policy.gates, gateNames, () => 'BSOT-02', plainLine),
+    ...gateProblems(policy.gates, gateNames, () => 'BSOT-02', problem),
     ...integerProblems(policy),
     ...extensionProblems(policy.files),
     ...fileRuleProblems(policy.files),
@@ -119,7 +125,7 @@ export const checkPolicy = async (
             readText(WORKFLOW_PATH),
             'bundle',
             { continueOnError: 'FAIL-02', step: 'BSOT-02' },
-            plainLine,
+            problem,
           ),
           ...workflowScheduleProblems(
             policy.schedule,
@@ -127,7 +133,13 @@ export const checkPolicy = async (
             'BSOT-01',
           ),
         ]
-      : [`${WORKFLOW_PATH} is missing. Rule BSOT-02.`]),
+      : [
+          problem(
+            `${WORKFLOW_PATH} is missing`,
+            `Create ${WORKFLOW_PATH} with one step, run: pnpm bundle`,
+            'BSOT-02',
+          ),
+        ]),
     ...deviationProblems(deviations, {
       ids: { expiry: 'BDEV-01', fields: 'BDEV-01', mandatory: 'BDEV-01' },
       maxDays: policy.deviation.max_days,

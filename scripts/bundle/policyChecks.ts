@@ -1,4 +1,10 @@
-import { type FileGroup, KINDS, type Policy, type Route } from './shared.ts'
+import {
+  type FileGroup,
+  KINDS,
+  type Policy,
+  problem,
+  type Route,
+} from './shared.ts'
 import assert from 'node:assert'
 
 export type PackageManifest = {
@@ -59,9 +65,12 @@ export const integerProblems = (policy: Policy): string[] => {
 
   const problems = entries
     .filter(([, value]) => !Number.isInteger(value) || value < 0)
-    .map(
-      ([key, value]) =>
-        `${key} is ${value}, and not an integer of bytes. Rule BYTE-03.`,
+    .map(([key, value]) =>
+      problem(
+        `${key} is ${value}, and not an integer of bytes`,
+        `Set ${key} to an integer of bytes`,
+        'BYTE-03',
+      ),
     )
 
   assert(problems.length <= entries.length)
@@ -81,9 +90,12 @@ export const extensionProblems = (
 
   assert(twice.length <= all.length)
 
-  return twice.map(
-    (extension) =>
-      `the extension ${extension} is in two groups of files. Rule BYTE-02.`,
+  return twice.map((extension) =>
+    problem(
+      `the extension ${extension} is in two groups of files`,
+      `Keep ${extension} in one group of files`,
+      'BYTE-02',
+    ),
   )
 }
 
@@ -94,13 +106,23 @@ export const fileRuleProblems = (
 
   const problems = Object.entries(files).flatMap(([name, { rule }]) => {
     if (rule === undefined) {
-      return [`files.${name} has no rule. Rule BSOT-01.`]
+      return [
+        problem(
+          `files.${name} has no rule`,
+          `Set files.${name}.rule to ${FILE_RULES.join(' or ')}`,
+          'BSOT-01',
+        ),
+      ]
     }
 
     return FILE_RULES.includes(rule)
       ? []
       : [
-          `files.${name}.rule is ${rule}, and it must be ${FILE_RULES.join(' or ')}. Rule BSOT-01.`,
+          problem(
+            `files.${name}.rule is ${rule}, and it must be ${FILE_RULES.join(' or ')}`,
+            `Set files.${name}.rule to ${FILE_RULES.join(' or ')}`,
+            'BSOT-01',
+          ),
         ]
   })
 
@@ -119,14 +141,24 @@ export const manifestProblems = (
   const versions = { ...manifest.devDependencies, ...manifest.dependencies }
   const problems = Object.keys(versions)
     .filter((name) => policy.packages.denied.includes(name))
-    .map((name) => `${name} is in packages.denied. Rule PKG-02.`)
+    .map((name) =>
+      problem(
+        `${name} is in packages.denied`,
+        `Remove ${name} from package.json`,
+        'PKG-02',
+      ),
+    )
 
   const wanted = JSON.stringify(policy.shake.side_effects)
   const found = JSON.stringify(manifest.sideEffects)
 
   if (found !== wanted) {
     problems.push(
-      `sideEffects of package.json is ${found}, and shake.side_effects is ${wanted}. Rule SHAKE-01.`,
+      problem(
+        `sideEffects of package.json is ${found}, and shake.side_effects is ${wanted}`,
+        `Set sideEffects of package.json to ${wanted}`,
+        'SHAKE-01',
+      ),
     )
   }
 
@@ -140,12 +172,22 @@ const recordProblems = (route: Route, stage: Policy['stage']): string[] => {
   const problems: string[] = []
 
   if (route.owner.length === 0) {
-    problems.push(`${route.path} has no owner. Rule STG-02.`)
+    problems.push(
+      problem(
+        `${route.path} has no owner`,
+        `Add an owner to the record of ${route.path}`,
+        'STG-02',
+      ),
+    )
   }
 
   if (!stage.order.includes(route.stage)) {
     problems.push(
-      `${route.path} has the stage ${route.stage}, which is not in stage.order. Rule STG-02.`,
+      problem(
+        `${route.path} has the stage ${route.stage}, which is not in stage.order`,
+        `Set the stage of ${route.path} to a name of stage.order`,
+        'STG-02',
+      ),
     )
   }
 
@@ -171,7 +213,11 @@ const marginProblems = (route: Route, policy: Policy): string[] => {
 
     return route.budget[kind] > permitted
       ? [
-          `${route.path} has a ${kind} budget of ${route.budget[kind]}. The stage ${route.stage} permits ${permitted}. Rule STG-04.`,
+          problem(
+            `${route.path} has a ${kind} budget of ${route.budget[kind]}. The stage ${route.stage} permits ${permitted}`,
+            `Set the ${kind} budget of ${route.path} to ${permitted} or less`,
+            'STG-04',
+          ),
         ]
       : []
   })
@@ -190,16 +236,31 @@ export const routeRecordProblems = (
   const problems = [
     ...pages
       .filter((page) => !pageRecords.has(page))
-      .map((page) => `src/pages/${page} has no record in routes. Rule STG-01.`),
+      .map((page) =>
+        problem(
+          `src/pages/${page} has no record in routes`,
+          `Add a record for src/pages/${page} to routes`,
+          'STG-01',
+        ),
+      ),
     ...resiliencePaths
       .filter((path) => !paths.includes(path))
-      .map(
-        (path) =>
-          `${path} of resilience/routes.yaml has no record in routes. Rule STG-01.`,
+      .map((path) =>
+        problem(
+          `${path} of resilience/routes.yaml has no record in routes`,
+          `Add a record for ${path} to routes`,
+          'STG-01',
+        ),
       ),
     ...paths
       .filter((path, index) => paths.indexOf(path) !== index)
-      .map((path) => `${path} has two records in routes. Rule STG-02.`),
+      .map((path) =>
+        problem(
+          `${path} has two records in routes`,
+          `Remove one record of ${path} from routes`,
+          'STG-02',
+        ),
+      ),
   ]
 
   for (const route of policy.routes) {
@@ -230,8 +291,11 @@ export const viteProblems = (
 
   return wanted
     .filter(([key, value]) => resolved[key] !== value)
-    .map(
-      ([key, value, rule]) =>
-        `vite.config.ts gives build.${key} ${resolved[key]}, and the policy gives ${value}. Rule ${rule}.`,
+    .map(([key, value, rule]) =>
+      problem(
+        `vite.config.ts gives build.${key} ${resolved[key]}, and the policy gives ${value}`,
+        `Set build of vite.config.ts to bundleBuild() with no override of ${key}`,
+        rule,
+      ),
     )
 }

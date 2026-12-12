@@ -74,7 +74,7 @@ describe('integerProblems', () => {
         }),
       ),
     ).toStrictEqual([
-      'ceiling.js is 1000.5, and not an integer of bytes. Rule BYTE-03.',
+      'ceiling.js is 1000.5, and not an integer of bytes. Do: Set ceiling.js to an integer of bytes. Rule BYTE-03.',
     ])
   })
 })
@@ -99,7 +99,7 @@ describe('extensionProblems', () => {
         },
       }),
     ).toStrictEqual([
-      'the extension .js is in two groups of files. Rule BYTE-02.',
+      'the extension .js is in two groups of files. Do: Keep .js in one group of files. Rule BYTE-02.',
     ])
   })
 })
@@ -108,11 +108,16 @@ describe('fileRuleProblems', () => {
   it.each([
     [{ rule: 'BUD-05' }, []],
     [{ rule: 'BUD-06' }, []],
-    [{}, ['files.chunk has no rule. Rule BSOT-01.']],
+    [
+      {},
+      [
+        'files.chunk has no rule. Do: Set files.chunk.rule to BUD-05 or BUD-06. Rule BSOT-01.',
+      ],
+    ],
     [
       { rule: 'SPLIT-01' },
       [
-        'files.chunk.rule is SPLIT-01, and it must be BUD-05 or BUD-06. Rule BSOT-01.',
+        'files.chunk.rule is SPLIT-01, and it must be BUD-05 or BUD-06. Do: Set files.chunk.rule to BUD-05 or BUD-06. Rule BSOT-01.',
       ],
     ],
   ])('a group %j gives %j', (group, wanted) => {
@@ -128,12 +133,14 @@ describe('manifestProblems', () => {
   it.each([
     [
       { ...MANIFEST, devDependencies: { 'core-js': '3.0.0', vite: '8.3.0' } },
-      ['core-js is in packages.denied. Rule PKG-02.'],
+      [
+        'core-js is in packages.denied. Do: Remove core-js from package.json. Rule PKG-02.',
+      ],
     ],
     [
       { ...MANIFEST, sideEffects: false },
       [
-        'sideEffects of package.json is false, and shake.side_effects is ["*.css"]. Rule SHAKE-01.',
+        'sideEffects of package.json is false, and shake.side_effects is ["*.css"]. Do: Set sideEffects of package.json to ["*.css"]. Rule SHAKE-01.',
       ],
     ],
   ])('refuses %j', (manifest, wanted) => {
@@ -150,8 +157,8 @@ describe('routeRecordProblems', () => {
     expect(
       routeRecordProblems(policyWith(), ['home'], ['/settings']),
     ).toStrictEqual([
-      'src/pages/home has no record in routes. Rule STG-01.',
-      '/settings of resilience/routes.yaml has no record in routes. Rule STG-01.',
+      'src/pages/home has no record in routes. Do: Add a record for src/pages/home to routes. Rule STG-01.',
+      '/settings of resilience/routes.yaml has no record in routes. Do: Add a record for /settings to routes. Rule STG-01.',
     ])
   })
 
@@ -172,7 +179,7 @@ describe('routeRecordProblems', () => {
         [],
       ),
     ).toStrictEqual([
-      '/ has a js budget of 501. The stage estimate permits 500. Rule STG-04.',
+      '/ has a js budget of 501. The stage estimate permits 500. Do: Set the js budget of / to 500 or less. Rule STG-04.',
     ])
   })
 
@@ -193,8 +200,8 @@ describe('routeRecordProblems', () => {
         [],
       ),
     ).toStrictEqual([
-      '/ has no owner. Rule STG-02.',
-      '/ has the stage done, which is not in stage.order. Rule STG-02.',
+      '/ has no owner. Do: Add an owner to the record of /. Rule STG-02.',
+      '/ has the stage done, which is not in stage.order. Do: Set the stage of / to a name of stage.order. Rule STG-02.',
     ])
   })
 })
@@ -216,7 +223,7 @@ describe('viteProblems', () => {
         policyWith(),
       ),
     ).toStrictEqual([
-      'vite.config.ts gives build.modulePreloadPolyfill true, and the policy gives false. Rule BLD-05.',
+      'vite.config.ts gives build.modulePreloadPolyfill true, and the policy gives false. Do: Set build of vite.config.ts to bundleBuild() with no override of modulePreloadPolyfill. Rule BLD-05.',
     ])
   })
 
@@ -236,9 +243,9 @@ describe('viteProblems', () => {
         policyWith(),
       ),
     ).toStrictEqual([
-      'vite.config.ts gives build.assetsInlineLimit 4096, and the policy gives 1024. Rule BSOT-01.',
-      'vite.config.ts gives build.manifest false, and the policy gives true. Rule BSOT-01.',
-      'vite.config.ts gives build.onLog false, and the policy gives true. Rule BSOT-01.',
+      'vite.config.ts gives build.assetsInlineLimit 4096, and the policy gives 1024. Do: Set build of vite.config.ts to bundleBuild() with no override of assetsInlineLimit. Rule BSOT-01.',
+      'vite.config.ts gives build.manifest false, and the policy gives true. Do: Set build of vite.config.ts to bundleBuild() with no override of manifest. Rule BSOT-01.',
+      'vite.config.ts gives build.onLog false, and the policy gives true. Do: Set build of vite.config.ts to bundleBuild() with no override of onLog. Rule BSOT-01.',
     ])
   })
 })

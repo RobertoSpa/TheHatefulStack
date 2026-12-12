@@ -27,19 +27,19 @@ describe('numberProblems', () => {
   it.each([
     [
       { lab: { ...POLICY.lab, runs: 0 } },
-      'lab.runs is 0, and it must be a positive integer. Rule TSOT-01.',
+      'lab.runs is 0, and it must be a positive integer. Do: Set lab.runs to a positive integer. Rule TSOT-01.',
     ],
     [
       { limits: { inp_ms: 200, lcp_ms: 2_500.5 } },
-      'limits.lcp_ms is 2500.5, and it must be a positive integer. Rule TSOT-01.',
+      'limits.lcp_ms is 2500.5, and it must be a positive integer. Do: Set limits.lcp_ms to a positive integer. Rule TSOT-01.',
     ],
     [
       { lab: { ...POLICY.lab, interaction_threshold_ms: 15 } },
-      'lab.interaction_threshold_ms is 15, and Chrome accepts 16 or more. Rule LAB-03.',
+      'lab.interaction_threshold_ms is 15, and Chrome accepts 16 or more. Do: Set lab.interaction_threshold_ms to 16 or more. Rule LAB-03.',
     ],
     [
       { lab: { ...POLICY.lab, runs: 101 } },
-      'lab.runs is 101, and the limit is 100. Rule TSOT-01.',
+      'lab.runs is 101, and the limit is 100. Do: Set lab.runs to 100 or less. Rule TSOT-01.',
     ],
   ])('names the defect of %o', (change, problem) => {
     expect(numberProblems({ ...POLICY, ...change })).toStrictEqual([problem])
@@ -58,19 +58,23 @@ describe('routeRecordProblems', () => {
       [{ path: 'settings' }],
       ['/'],
       [
-        'record 0 has the path settings, and a path starts with /. Rule LAB-02.',
-        'the route / has a record in bundle/policy.yaml and no record in routes. Rule LAB-02.',
+        'record 0 has the path settings, and a path starts with /. Do: Start the path of record 0 with /. Rule LAB-02.',
+        'the route / has a record in bundle/policy.yaml and no record in routes. Do: Add a record for / to routes.file. Rule LAB-02.',
       ],
     ],
     [
       [{ path: '/' }, { path: '/' }],
       ['/'],
-      ['record 1 has the path / a second time. Rule LAB-02.'],
+      [
+        'record 1 has the path / a second time. Do: Remove the second record of /. Rule LAB-02.',
+      ],
     ],
     [
       [{ control: '', path: '/' }],
       ['/'],
-      ['record 0 has an empty control. Rule LAB-03.'],
+      [
+        'record 0 has an empty control. Do: Remove the control of record 0, or set it to the visible text of the control. Rule LAB-03.',
+      ],
     ],
   ])('names the defects of %j', (records, bundlePaths, problems) => {
     expect(routeRecordProblems(records, bundlePaths)).toStrictEqual(problems)

@@ -16,7 +16,7 @@ import {
   routeFilesOf,
 } from './measure.ts'
 import { mapProblems, moduleProblems, originProblems } from './outputChecks.ts'
-import { type Count, type Policy, type Sizes } from './shared.ts'
+import { type Count, type Policy, problem, type Sizes } from './shared.ts'
 import {
   budgetOf,
   fileLimitProblems,
@@ -90,14 +90,22 @@ const countFiles = (
 
     if (groups.length !== 1) {
       counted.problems.push(
-        `${name} matches ${groups.length} groups of files, and it must match 1. Rule BYTE-02.`,
+        problem(
+          `${name} matches ${groups.length} groups of files, and it must match 1`,
+          `Put the extension of ${name} in one group of files`,
+          'BYTE-02',
+        ),
       )
       continue
     }
 
     if (counted.groupOf[plain] !== undefined) {
       counted.problems.push(
-        `${plain} names two files of the output. Rule BYTE-04.`,
+        problem(
+          `${plain} names two files of the output`,
+          `Rename one of the two source files of ${plain}`,
+          'BYTE-04',
+        ),
       )
       continue
     }
@@ -185,7 +193,13 @@ const measureOutput = (output: Output, policy: Policy): Measurement => {
   problems.push(
     ...scripts
       .filter((name) => !loaded.has(name))
-      .map((name) => `${name} is in the tree of no route. Rule SPLIT-02.`),
+      .map((name) =>
+        problem(
+          `${name} is in the tree of no route`,
+          `Import the code of ${name} from a route, or remove it`,
+          'SPLIT-02',
+        ),
+      ),
     ...mapProblems(textsOf(output, scripts), [...output.keys()]),
     ...originProblems(textsOf(output, [HTML, ...scripts])),
   )
@@ -235,7 +249,11 @@ const growthOf = (
     return {
       notes: [],
       problems: [
-        'git has no main and no origin/main to compare with. Rule FAIL-01.',
+        problem(
+          'git has no main and no origin/main to compare with',
+          'Run git fetch origin main',
+          'FAIL-01',
+        ),
       ],
     }
   }

@@ -6,14 +6,6 @@ export type WorkflowRules = { continueOnError: string; step: string }
 
 const PIPELINE = /^[a-z]+$/u
 
-export const plainLine: Line = (symptom, action, rule) => {
-  assert(symptom.length > 0)
-  assert(action.length > 0)
-  assert(rule.length > 0)
-
-  return `${symptom}. Rule ${rule}.`
-}
-
 export const gateProblems = (
   gates: string[],
   names: string[],

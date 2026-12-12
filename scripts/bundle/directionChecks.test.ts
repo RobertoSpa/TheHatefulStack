@@ -59,7 +59,9 @@ describe('stageDirectionProblems', () => {
     [
       'measured',
       'analysis',
-      ['/ moves from the stage measured back to analysis. Rule STG-03.'],
+      [
+        '/ moves from the stage measured back to analysis. Do: Set the stage of / back to measured. Rule STG-03.',
+      ],
     ],
   ])('from %s to %s gives %j', (before, after, wanted) => {
     const route = {
@@ -120,12 +122,12 @@ describe('policyDirectionProblems', () => {
           skip_extensions: ['.map', '.js'],
         },
       },
-      'measure.skip_extensions changes, and it has no safe direction. Rule BSOT-04.',
+      'measure.skip_extensions changes, and it has no safe direction. Do: Make measure.skip_extensions the same as on main. Rule BSOT-04.',
     ],
     [
       'a shorter gate list',
       { gates: ['policy'] },
-      'gates changes, and it has no safe direction. Rule BSOT-04.',
+      'gates changes, and it has no safe direction. Do: Make gates the same as on main. Rule BSOT-04.',
     ],
     [
       'a later lock stage',
@@ -137,7 +139,7 @@ describe('policyDirectionProblems', () => {
           slack_bytes: 100,
         },
       },
-      'stage.lock_from changes, and it has no safe direction. Rule BSOT-04.',
+      'stage.lock_from changes, and it has no safe direction. Do: Make stage.lock_from the same as on main. Rule BSOT-04.',
     ],
     [
       'a removed margin',
@@ -149,12 +151,12 @@ describe('policyDirectionProblems', () => {
           slack_bytes: 100,
         },
       },
-      'stage.margin.released changes, and it has no safe direction. Rule BSOT-04.',
+      'stage.margin.released changes, and it has no safe direction. Do: Make stage.margin.released the same as on main. Rule BSOT-04.',
     ],
     [
       'a new version of the policy',
       { version: 2 },
-      'version changes, and it has no safe direction. Rule BSOT-04.',
+      'version changes, and it has no safe direction. Do: Make version the same as on main. Rule BSOT-04.',
     ],
   ])('refuses %s', (_title, changes, wanted) => {
     expect(
@@ -176,8 +178,8 @@ describe('policyDirectionProblems', () => {
     })
 
     expect(policyDirectionProblems(policyWith(), base, [])).toStrictEqual([
-      'schedule.weekly_day changes, and it has no safe direction. Rule BSOT-04.',
-      'schedule.weekly_time_utc changes, and it has no safe direction. Rule BSOT-04.',
+      'schedule.weekly_day changes, and it has no safe direction. Do: Make schedule.weekly_day the same as on main. Rule BSOT-04.',
+      'schedule.weekly_time_utc changes, and it has no safe direction. Do: Make schedule.weekly_time_utc the same as on main. Rule BSOT-04.',
     ])
   })
 
@@ -321,7 +323,7 @@ describe('policyOnlyProblems', () => {
         policyWith(),
       ),
     ).toStrictEqual([
-      'the branch changes bundle/policy.yaml and 1 more files. Only a smaller budget, a new or removed route record, a new page name, and a stage that moves forward can go with other files. Rule BSOT-03.',
+      'the branch changes bundle/policy.yaml and 1 more files. Only a smaller budget, a new or removed route record, a new page name, and a stage that moves forward can go with other files. Do: Move the change of bundle/policy.yaml to its own pull request. Rule BSOT-03.',
     ])
   })
 
@@ -337,7 +339,7 @@ describe('policyOnlyProblems', () => {
         policyWith(),
       ),
     ).toStrictEqual([
-      'the branch changes bundle/policy.yaml and 1 more files. Only a smaller budget, a new or removed route record, a new page name, and a stage that moves forward can go with other files. Rule BSOT-03.',
+      'the branch changes bundle/policy.yaml and 1 more files. Only a smaller budget, a new or removed route record, a new page name, and a stage that moves forward can go with other files. Do: Move the change of bundle/policy.yaml to its own pull request. Rule BSOT-03.',
     ])
   })
 })

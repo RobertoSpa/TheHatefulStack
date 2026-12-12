@@ -1,9 +1,4 @@
-import {
-  gateProblems,
-  type Line,
-  plainLine,
-  workflowProblems,
-} from './gateChecks.ts'
+import { gateProblems, type Line, workflowProblems } from './gateChecks.ts'
 import { describe, expect, it } from 'vitest'
 
 const problem: Line = (symptom, action, rule) =>
@@ -20,7 +15,7 @@ describe('gateProblems', () => {
         ['policy', 'size'],
         ['policy', 'size'],
         () => 'BSOT-02',
-        plainLine,
+        problem,
       ),
     ).toStrictEqual([])
   })
@@ -31,11 +26,11 @@ describe('gateProblems', () => {
         ['write', 'policy'],
         ['policy', 'size'],
         () => 'BSOT-02',
-        plainLine,
+        problem,
       ),
     ).toStrictEqual([
-      'gates has no size. Rule BSOT-02.',
-      'gates holds write, which is not a gate. Rule BSOT-02.',
+      'gates has no size. Do: Add size to gates. Rule BSOT-02.',
+      'gates holds write, which is not a gate. Do: Remove write from gates. Rule BSOT-02.',
     ])
   })
 
@@ -68,7 +63,7 @@ describe('workflowProblems', () => {
         'steps:\n  - run: pnpm install\n  - run: pnpm timing\n',
         'timing',
         TIMING_RULES,
-        plainLine,
+        problem,
       ),
     ).toStrictEqual([])
   })
@@ -76,23 +71,23 @@ describe('workflowProblems', () => {
   it.each([
     [
       'steps:\n  - run: pnpm install',
-      'the timing workflow has 0 timing steps, and it must have 1. Rule TSOT-02.',
+      'the timing workflow has 0 timing steps, and it must have 1. Do: Keep one step, run: pnpm timing. Rule TSOT-02.',
     ],
     [
       'steps:\n  - run: pnpm timing\n  - run: pnpm timing',
-      'the timing workflow has 2 timing steps, and it must have 1. Rule TSOT-02.',
+      'the timing workflow has 2 timing steps, and it must have 1. Do: Keep one step, run: pnpm timing. Rule TSOT-02.',
     ],
     [
       'steps:\n  - run: pnpm timing:policy',
-      'the timing step of the workflow is not exactly `pnpm timing`. Rule TSOT-02.',
+      'the timing step of the workflow is not exactly `pnpm timing`. Do: Set the step to run: pnpm timing. Rule TSOT-02.',
     ],
     [
       'steps:\n  - run: pnpm timing\n    continue-on-error: true',
-      'the timing workflow holds continue-on-error. Rule TSOT-02.',
+      'the timing workflow holds continue-on-error. Do: Remove continue-on-error from the workflow. Rule TSOT-02.',
     ],
   ])('names the defect of %j', (text, line) => {
     expect(
-      workflowProblems(text, 'timing', TIMING_RULES, plainLine),
+      workflowProblems(text, 'timing', TIMING_RULES, problem),
     ).toStrictEqual([line])
   })
 
@@ -102,11 +97,11 @@ describe('workflowProblems', () => {
         '      - run: pnpm bundle\n        continue-on-error: true\n      - run: pnpm bundle:size\n',
         'bundle',
         BUNDLE_RULES,
-        plainLine,
+        problem,
       ),
     ).toStrictEqual([
-      'the bundle workflow has 2 bundle steps, and it must have 1. Rule BSOT-02.',
-      'the bundle workflow holds continue-on-error. Rule FAIL-02.',
+      'the bundle workflow has 2 bundle steps, and it must have 1. Do: Keep one step, run: pnpm bundle. Rule BSOT-02.',
+      'the bundle workflow holds continue-on-error. Do: Remove continue-on-error from the workflow. Rule FAIL-02.',
     ])
   })
 
@@ -135,10 +130,10 @@ describe('workflowProblems', () => {
         '  - run: pnpm bundle\n  - run: pnpm bundles\n',
         'bundle',
         BUNDLE_RULES,
-        plainLine,
+        problem,
       ),
     ).toStrictEqual([
-      'the bundle workflow has 2 bundle steps, and it must have 1. Rule BSOT-02.',
+      'the bundle workflow has 2 bundle steps, and it must have 1. Do: Keep one step, run: pnpm bundle. Rule BSOT-02.',
     ])
   })
 })

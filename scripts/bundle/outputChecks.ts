@@ -1,4 +1,5 @@
 import { packageOf } from './measure.ts'
+import { problem } from './shared.ts'
 import assert from 'node:assert'
 
 type Modules = Record<string, Record<string, number>>
@@ -38,7 +39,13 @@ const testProblems = (
     Object.keys(ids)
       .map((id) => id.replace(`${root}/`, ''))
       .filter((id) => patterns.some((pattern) => id.includes(pattern)))
-      .map((id) => `${chunk} holds ${id}, which is test code. Rule SHAKE-04.`),
+      .map((id) =>
+        problem(
+          `${chunk} holds ${id}, which is test code`,
+          `Remove the import of ${id} from the app code`,
+          'SHAKE-04',
+        ),
+      ),
   )
 }
 
@@ -69,9 +76,12 @@ export const moduleProblems = (
 
   const duplicates = [...instances.values()]
     .filter((set) => set.size > 1)
-    .map(
-      (set) =>
-        `the output holds ${[...set].toSorted().join(' and ')}. Rule PKG-03.`,
+    .map((set) =>
+      problem(
+        `the output holds ${[...set].toSorted().join(' and ')}`,
+        'Run pnpm dedupe, or add one version to pnpm.overrides of package.json',
+        'PKG-03',
+      ),
     )
 
   return {
@@ -90,8 +100,22 @@ export const mapProblems = (
   return Object.entries(scripts).flatMap(([name, text]) => [
     ...(names.includes(`${name}.map`)
       ? []
-      : [`${name} has no map. Rule MAP-01.`]),
-    ...(text.includes(MAP_NAME) ? [`${name} names its map. Rule MAP-01.`] : []),
+      : [
+          problem(
+            `${name} has no map`,
+            'Set build.sourcemap of bundle/policy.yaml to hidden',
+            'MAP-01',
+          ),
+        ]),
+    ...(text.includes(MAP_NAME)
+      ? [
+          problem(
+            `${name} names its map`,
+            `Remove the ${MAP_NAME} comment from the source of ${name}`,
+            'MAP-01',
+          ),
+        ]
+      : []),
   ])
 }
 
@@ -112,9 +136,12 @@ export const originProblems = (texts: Record<string, string>): string[] => {
 
   const problems = Object.entries(texts)
     .filter(([, text]) => loadsRemote(text))
-    .map(
-      ([name]) =>
-        `${name} loads a script from a different origin. Rule SPLIT-03.`,
+    .map(([name]) =>
+      problem(
+        `${name} loads a script from a different origin`,
+        `Remove the script of the different origin from the source of ${name}`,
+        'SPLIT-03',
+      ),
     )
 
   assert(problems.length <= Object.keys(texts).length)

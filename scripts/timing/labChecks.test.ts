@@ -58,11 +58,11 @@ describe('labOutcome', () => {
   it.each([
     [
       { inp_ms: 8, lcp_ms: 2_501 },
-      'the route / has an LCP of 2501 ms, and the limit is 2500 ms. Rule LCP-01.',
+      'the route / has an LCP of 2501 ms, and the limit is 2500 ms. Do: Reduce the LCP of / to 2500 ms or less. Rule LCP-01.',
     ],
     [
       { inp_ms: 201, lcp_ms: 120 },
-      'the route / has an INP of 201 ms, and the limit is 200 ms. Rule INP-01.',
+      'the route / has an INP of 201 ms, and the limit is 200 ms. Do: Reduce the INP of / to 200 ms or less. Rule INP-01.',
     ],
   ])('refuses the route one step above a limit, %o', (sample, problem) => {
     const samples = [sample, sample, sample, sample, sample]
@@ -115,15 +115,20 @@ describe('labOutcome', () => {
       labOutcome({ routes: { '/': samples } }, RECORDS, POLICY, []),
     ).toStrictEqual({
       notes: [],
-      problems: ['the route / painted content in 4 of 5 runs. Rule LAB-01.'],
+      problems: [
+        'the route / painted content in 4 of 5 runs. Do: Make / paint content on each load. Rule LAB-01.',
+      ],
     })
   })
 
   it.each([
-    [{ routes: {} }, 'the report has no samples for the route /. Rule LAB-01.'],
+    [
+      { routes: {} },
+      'the report has no samples for the route /. Do: Make lab.suite load the route /. Rule LAB-01.',
+    ],
     [
       { routes: { '/': [SAMPLE, SAMPLE, SAMPLE, SAMPLE] } },
-      'the route / has 4 samples, and lab.runs is 5. Rule LAB-01.',
+      'the route / has 4 samples, and lab.runs is 5. Do: Make lab.suite load the route / lab.runs times. Rule LAB-01.',
     ],
   ])('refuses a report that is not complete, %o', (report, problem) => {
     expect(labOutcome(report, RECORDS, POLICY, [])).toStrictEqual({
