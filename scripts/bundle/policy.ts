@@ -31,7 +31,6 @@ import { resolveConfig } from 'vite'
 import { parse as parseYaml } from 'yaml'
 
 const WORKFLOW_PATH = '.github/workflows/bundle.yml'
-const GATE_NAMES = ['policy', 'size']
 const PAGES_PATH = 'src/pages'
 
 const resiliencePathsOf = (): string[] => {
@@ -94,8 +93,12 @@ const baseProblems = (policy: Policy, deviations: Deviation[]): string[] => {
   ]
 }
 
-export const checkPolicy = async (policy: Policy): Promise<Outcome> => {
+export const checkPolicy = async (
+  policy: Policy,
+  gateNames: string[],
+): Promise<Outcome> => {
   assert(policy.gates.length > 0)
+  assert(gateNames.length > 0)
 
   const rulesText = readText(RULES_PATH)
   const rules = parseRules(rulesText)
@@ -103,7 +106,7 @@ export const checkPolicy = async (policy: Policy): Promise<Outcome> => {
   const manifest = JSON.parse(readText('package.json')) as PackageManifest
   const problems = [
     ...unparsedProblems(rulesText, rules, 'DOC-01'),
-    ...gateProblems(policy.gates, GATE_NAMES, () => 'BSOT-02', plainLine),
+    ...gateProblems(policy.gates, gateNames, () => 'BSOT-02', plainLine),
     ...integerProblems(policy),
     ...extensionProblems(policy.files),
     ...fileRuleProblems(policy.files),

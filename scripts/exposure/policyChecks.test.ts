@@ -106,10 +106,53 @@ const WORKFLOW = [
 
 describe('gateListOf', () => {
   it('gives no problem for the five gates and no live url', () => {
-    const list = gateListOf('')
+    const list = gateListOf('', [
+      'adapters',
+      'data',
+      'live',
+      'output',
+      'policy',
+      'probe',
+    ])
 
     expect(
       gateProblems(POLICY.gates, list.names, list.ruleOf, problem),
+    ).toStrictEqual([])
+  })
+
+  it('gives no problem for the six gates and a live url', () => {
+    const list = gateListOf('https://example.com', [
+      'adapters',
+      'data',
+      'live',
+      'output',
+      'policy',
+      'probe',
+    ])
+
+    expect(
+      gateProblems([...POLICY.gates, 'live'], list.names, list.ruleOf, problem),
+    ).toStrictEqual([])
+  })
+
+  it('gives no problem for a gate that only the gate map adds', () => {
+    const list = gateListOf('', [
+      'adapters',
+      'crawl',
+      'data',
+      'live',
+      'output',
+      'policy',
+      'probe',
+    ])
+
+    expect(
+      gateProblems(
+        [...POLICY.gates, 'crawl'],
+        list.names,
+        list.ruleOf,
+        problem,
+      ),
     ).toStrictEqual([])
   })
 
@@ -135,7 +178,14 @@ describe('gateListOf', () => {
       'gates holds write, which is not a gate. Do: Remove write from gates. Rule ESOT-02.',
     ],
   ])('names the defect of %j with the url %j', (gates, url, line) => {
-    const list = gateListOf(url)
+    const list = gateListOf(url, [
+      'adapters',
+      'data',
+      'live',
+      'output',
+      'policy',
+      'probe',
+    ])
 
     expect(gateProblems(gates, list.names, list.ruleOf, problem)).toStrictEqual(
       [line],

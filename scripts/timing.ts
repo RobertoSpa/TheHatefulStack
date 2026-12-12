@@ -6,7 +6,7 @@ import { type Policy } from './timing/shared.ts'
 
 const GATES: Record<string, Gate<Policy>> = {
   lab: checkLab,
-  policy: checkPolicy,
+  policy: (loaded) => checkPolicy(loaded, Object.keys(GATES)),
 }
 
 process.exitCode = await runGates(

@@ -4,7 +4,6 @@ import assert from 'node:assert'
 
 export type GateList = { names: string[]; ruleOf: (name: string) => string }
 
-const GATE_NAMES = ['policy', 'data', 'adapters', 'output', 'probe']
 const LIVE_GATE = 'live'
 const RECORDS_MAX = 1_000
 
@@ -55,16 +54,16 @@ const SAFE_LISTS: Array<[string, (policy: Policy) => string[], Direction]> = [
   ['routes.audiences', (policy) => policy.routes.audiences, 'smaller'],
 ]
 
-export const gateListOf = (liveUrl: string): GateList => {
+export const gateListOf = (liveUrl: string, names: string[]): GateList => {
   assert(typeof liveUrl === 'string')
-  assert(!GATE_NAMES.includes(LIVE_GATE))
+  assert(names.includes(LIVE_GATE))
 
   if (liveUrl.length > 0) {
-    return { names: [...GATE_NAMES, LIVE_GATE], ruleOf: () => 'ESOT-02' }
+    return { names, ruleOf: () => 'ESOT-02' }
   }
 
   return {
-    names: GATE_NAMES,
+    names: names.filter((name) => name !== LIVE_GATE),
     ruleOf: (name) => (name === LIVE_GATE ? 'PROBE-03' : 'ESOT-02'),
   }
 }

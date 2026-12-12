@@ -22,7 +22,6 @@ import assert from 'node:assert'
 import { parse as parseYaml } from 'yaml'
 
 const WORKFLOW_PATH = '.github/workflows/timing.yml'
-const GATE_NAMES = ['policy', 'lab']
 
 const fileProblems = (policy: Policy): string[] => {
   assert(policy.lab.suite.length > 0)
@@ -66,15 +65,16 @@ const directionProblems = (
   )
 }
 
-export const checkPolicy = (policy: Policy): Outcome => {
+export const checkPolicy = (policy: Policy, gateNames: string[]): Outcome => {
   assert(policy.gates.length > 0)
+  assert(gateNames.length > 0)
 
   const rulesText = readText(RULES_PATH)
   const rules = parseRules(rulesText)
   const deviations = readDeviations(policy.deviation.file)
   const problems = [
     ...unparsedProblems(rulesText, rules, 'DOC-01'),
-    ...gateProblems(policy.gates, GATE_NAMES, () => 'TSOT-02', plainLine),
+    ...gateProblems(policy.gates, gateNames, () => 'TSOT-02', plainLine),
     ...numberProblems(policy),
     ...fileProblems(policy),
     ...(exists(policy.routes.file)
