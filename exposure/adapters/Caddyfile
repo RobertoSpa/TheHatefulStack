@@ -1,6 +1,9 @@
 # DANGER: a generated file. A hand edit is a second copy of the header set.
 # Source: exposure/policy.yaml. Run: pnpm exposure write.
-@hidden path /.* /*/.* *.map
+@hidden not {
+    path_regexp ^(/(\.well-known|[^./][^/]*)?)*$
+    not path *.map
+}
 respond @hidden 404
 header {
     content-security-policy "base-uri 'none'; connect-src 'self'; default-src 'self'; font-src 'self'; form-action 'self'; frame-ancestors 'none'; img-src 'self' data:; object-src 'none'; require-trusted-types-for 'script'; script-src 'self'; style-src 'self' 'sha256-yqPwOgT8pnnepB+5fnwt6K9Livx5ogF+g236RHGkulk='; upgrade-insecure-requests"

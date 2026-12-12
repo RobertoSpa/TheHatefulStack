@@ -14,7 +14,11 @@ const ADAPTERS_MAX = 10
 const wantedOf = (policy: Policy): Adapter[] => {
   assert(Object.keys(policy.headers.fixed).length > 0)
 
-  const wanted = adaptersOf(headerSetOf(policy.headers), policy.headers.cache)
+  const wanted = adaptersOf(
+    headerSetOf(policy.headers),
+    policy.headers.cache,
+    policy.output.dot_allowed,
+  )
 
   assert(wanted.length > 0)
   assert(wanted.length <= ADAPTERS_MAX)
