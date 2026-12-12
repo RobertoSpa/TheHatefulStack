@@ -39,22 +39,8 @@ while read -r local_ref local_sha remote_ref remote_sha; do
       fail "REPO-03: commit $sha is not signed. Do the signing step of the setup list in README.md."
     fi
   done
-  changed=$(git diff --name-only "origin/main...$local_sha")
-  modified=$(git diff --diff-filter=M --name-only "origin/main...$local_sha")
-  if grep -qx security/policy.yaml <<<"$modified" && [ "$(wc -l <<<"$changed")" -gt 1 ]; then
-    fail 'SOT-04: a change to security/policy.yaml is its own pull request. Move the other files to a second branch.'
-  fi
-  if grep -qx a11y/policy.yaml <<<"$modified" && [ "$(wc -l <<<"$changed")" -gt 1 ]; then
-    fail 'ASOT-04: a change to a11y/policy.yaml is its own pull request. Move the other files to a second branch.'
-  fi
-  if grep -qx resilience/policy.yaml <<<"$modified" && [ "$(wc -l <<<"$changed")" -gt 1 ]; then
-    fail 'RSOT-03: a change to resilience/policy.yaml is its own pull request. Move the other files to a second branch.'
-  fi
-  if grep -qx timing/policy.yaml <<<"$modified" && [ "$(wc -l <<<"$changed")" -gt 1 ]; then
-    fail 'TSOT-04: a change to timing/policy.yaml is its own pull request. Move the other files to a second branch.'
-  fi
-  if grep -qx exposure/policy.yaml <<<"$modified" && [ "$(wc -l <<<"$changed")" -gt 1 ]; then
-    fail 'ESOT-04: a change to exposure/policy.yaml is its own pull request. Move the other files to a second branch.'
+  if ! node scripts/security/policyIsolation.ts origin/main "$local_sha"; then
+    fail 'a policy file changes with other files. Read the rule above, and move the other files to a second branch.'
   fi
 done
 
