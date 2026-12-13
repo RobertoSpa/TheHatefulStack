@@ -15,7 +15,11 @@ export type Policy = {
     independence_is_mandatory: boolean
     methods: string[]
   }
-  axe: { rules_disabled: string[]; tags: string[] }
+  axe: {
+    incomplete_is_a_refusal: boolean
+    rules_disabled: string[]
+    tags: string[]
+  }
   conformance: Conformance
   contrast: {
     large_text_min: number

@@ -11,7 +11,11 @@ describe('limitsOf', () => {
       independence_is_mandatory: true,
       methods: ['test'],
     },
-    axe: { rules_disabled: [], tags: ['wcag2a'] },
+    axe: {
+      incomplete_is_a_refusal: true,
+      rules_disabled: [],
+      tags: ['wcag2a'],
+    },
     conformance: {
       adopted_aaa: ['1.4.6'],
       base_criteria: ['1.1.1'],

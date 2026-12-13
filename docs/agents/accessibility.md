@@ -94,22 +94,22 @@ The time-out before the merge is the command `pnpm gates`, which runs this pipel
 - **UI-03 (M, proven, WCAG 4.1.2).** Each primitive declares one pattern of `a11y/patterns.yaml`. Cause: a component with no declared pattern has no expected key map. Test: `pnpm a11y:keyboard`.
 - **UI-04 (M, proven, WCAG 1.3.1 + 4.1.2).** A native element gives the role. An ARIA role on an element that already has that role is a refusal. Cause: the first rule of ARIA. ARIA changes what the screen reader says, and it adds no keyboard behavior. Test: `eslint-plugin-jsx-a11y` rules `jsx-a11y/prefer-tag-over-role` and `jsx-a11y/no-redundant-roles`.
 - **UI-05 (M, proven, WCAG 2.1.1 + 4.1.2).** The code does not use `role="application"`. Cause: this role turns off the reading mode of the screen reader. The author then owns each key of the operating system. Test: `pnpm lint` with the project rule.
-- **UI-06 (M, proven, WCAG 4.1.2).** An element with `aria-hidden="true"` holds no element that can get focus. Cause: the result is an element that the keyboard gets to and the screen reader does not name. Test: `eslint-plugin-jsx-a11y` rule `no-aria-hidden-on-focusable`, and `axe-core`.
+- **UI-06 (M, proven, WCAG 4.1.2).** An element with `aria-hidden="true"` holds no element that can get focus. Cause: the result is an element that the keyboard gets to and the screen reader does not name. Test: `eslint-plugin-jsx-a11y` rule `no-aria-hidden-on-focusable`, and `pnpm a11y:axe` rule `aria-hidden-focus`.
 - **UI-07 (M, proven, WCAG 1.3.1).** The markup of each route passes `html-validate` with the rules of `markup.rules_required`. Cause: a duplicate identifier and an invalid nest break the accessibility tree in a manner that axe does not read. Test: `pnpm a11y:static`.
 - **UI-08 (R, impossible, WCAG 2.1.1 + 4.1.2).** A primitive that the project writes holds the keyboard behavior of its pattern in one module. A second copy of that behavior is a refusal. Cause: two copies of a key map become two key maps. Test: `pnpm a11y:keyboard`.
 
 ## 5 Name, role, and value
 
-- **NAME-01 (M, proven, WCAG 1.1.1).** Each image has a text alternative. A decorative image has an empty alternative and `aria-hidden="true"`. Cause: WebAIM measured a missing alternative on 55.5 percent of home pages. Test: `eslint-plugin-jsx-a11y` rule `alt-text`, and `axe-core`.
+- **NAME-01 (M, proven, WCAG 1.1.1).** Each image has a text alternative. A decorative image has an empty alternative and `aria-hidden="true"`. Cause: WebAIM measured a missing alternative on 55.5 percent of home pages. Test: `eslint-plugin-jsx-a11y` rule `alt-text`, and `pnpm a11y:axe` rules `area-alt`, `image-alt`, `input-image-alt`, `object-alt`, `role-img-alt` and `svg-img-alt`.
 - **NAME-02 (M, attested, WCAG 1.1.1).** The text alternative names what the image tells the reader. A file name is not a text alternative. Cause: no tool reads the meaning of a sentence. A present alternative and a correct alternative are two different things. Test: the attestation record of the route.
-- **NAME-03 (M, proven, WCAG 2.5.3).** The accessible name of a control starts with its visible label. Cause: the user that speaks the label must get to the control. Test: `axe-core` rule `label-content-name-mismatch`.
+- **NAME-03 (M, proven, WCAG 2.5.3).** The accessible name of a control starts with its visible label. Cause: the user that speaks the label must get to the control. Test: `pnpm a11y:axe` rule `label-content-name-mismatch`.
 - **NAME-04 (M, pending, WCAG 4.1.2).** The name of a control comes from the highest source of the accessible name computation that the control has. The sequence is `aria-labelledby`, then `aria-label`, then the native mechanism, then the content, then `title`. Cause: the specification gives one sequence. A second name lower in the sequence does not get to the user. Test: the golden file of the accessibility tree. Waits for: a route, the step "The first route renders" of the setup list in `README.md`.
-- **NAME-05 (M, proven, WCAG 2.4.4 + 2.4.9).** The text of a link names its target with no other text on the route. Cause: a screen reader lists the links with no context. Test: `eslint-plugin-jsx-a11y` rule `anchor-ambiguous-text`, and `axe-core`.
+- **NAME-05 (M, proven, WCAG 2.4.4 + 2.4.9).** The text of a link names its target with no other text on the route. Cause: a screen reader lists the links with no context. Test: `eslint-plugin-jsx-a11y` rule `anchor-ambiguous-text`, and `pnpm a11y:axe` rule `link-name`.
 - **NAME-06 (M, attested, WCAG 2.4.6).** Each heading and each label names its topic. Cause: no tool reads the meaning of a heading. Test: the attestation record of the route.
 - **NAME-07 (M, proven, WCAG 2.4.2).** Each route has a title that names the route and the product. Cause: the user with many tabs reads the title alone. Test: `pnpm a11y:tree` reads the title of each route.
 - **NAME-08 (M, proven, WCAG 3.1.1).** The root element has a `lang` attribute with a valid value. Cause: the screen reader picks its voice from this attribute. Test: `eslint-plugin-jsx-a11y` rules `jsx-a11y/html-has-lang` and `jsx-a11y/lang`.
 - **NAME-09 (M, proven, WCAG 3.1.2).** A part of the text in a different language has its own `lang` attribute. Cause: the voice of the screen reader stays incorrect for the whole part without it. Test: `pnpm a11y:static`.
-- **NAME-10 (M, proven, WCAG 1.3.1).** The markup gives each relation that the design shows. A list is a list element, and a table header is a header cell. Cause: the user that does not see the design reads the markup alone. Test: `axe-core` and `html-validate`.
+- **NAME-10 (M, proven, WCAG 1.3.1).** The markup gives each relation that the design shows. A list is a list element, and a table header is a header cell. Cause: the user that does not see the design reads the markup alone. Test: `pnpm a11y:axe` rules `definition-list`, `dlitem`, `list`, `listitem`, `td-headers-attr` and `th-has-data-cells`, and `html-validate`.
 
 ## 6 Keyboard
 
@@ -136,7 +136,7 @@ The time-out before the merge is the command `pnpm gates`, which runs this pipel
 - **FOC-06 (M, proven, WCAG 4.1.2).** A modal traps Tab and Shift-Tab in it. It moves the focus in on open, and it returns the focus to the element that opened it on close. Cause: the APG dialog pattern. Test: `pnpm a11y:keyboard`.
 - **FOC-07 (M, proven, WCAG 2.4.3).** The code moves the focus only after an action of the user. Cause: a focus that moves with no action moves the reader of a screen reader to a place that the reader did not name. Test: `eslint` with the project rule that limits `focus()` to `src/shared/ui/`.
 - **FOC-08 (M, proven, WCAG 1.4.13).** Content that opens on hover or on focus stays while the pointer moves onto it. The Escape key closes it, and it closes with no move of the pointer. Cause: the user with a magnifier moves the pointer to read the content. Test: `pnpm a11y:tree`.
-- **FOC-09 (M, proven, WCAG 2.4.1).** Each route starts with a link that moves the focus past the blocks that occur on each route. Cause: without this rule the keyboard user goes through the same navigation on each route. Test: `axe-core` rule `bypass`, and the focus golden file.
+- **FOC-09 (M, proven, WCAG 2.4.1).** Each route starts with a link that moves the focus past the blocks that occur on each route. Cause: without this rule the keyboard user goes through the same navigation on each route. Test: `pnpm a11y:axe` rule `bypass`, and the focus golden file.
 
 ## 8 Consistency
 
@@ -181,8 +181,8 @@ The time-out before the merge is the command `pnpm gates`, which runs this pipel
 
 ## 12 Structure and navigation
 
-- **NAV-01 (M, proven, WCAG 1.3.1).** Each route has one `main` landmark. A landmark type that occurs more than one time has a name. Cause: the screen reader user moves by landmark. Test: `axe-core` rules `landmark-one-main` and `landmark-unique`, and `html-validate` rule `unique-landmark`.
-- **NAV-02 (M, proven, WCAG 1.3.1).** The heading levels of a route descend with no gap. Cause: the screen reader user reads the headings as the table of contents. Test: `axe-core` rule `heading-order`.
+- **NAV-01 (M, proven, WCAG 1.3.1).** Each route has one `main` landmark. A landmark type that occurs more than one time has a name. Cause: the screen reader user moves by landmark. Test: `pnpm a11y:axe` rules `landmark-one-main` and `landmark-unique`, and `html-validate` rule `unique-landmark`.
+- **NAV-02 (M, proven, WCAG 1.3.1).** The heading levels of a route descend with no gap. Cause: the screen reader user reads the headings as the table of contents. Test: `pnpm a11y:axe` rule `heading-order`.
 - **NAV-03 (M, pending, WCAG 1.3.2).** The order of the DOM is the order that the design reads. No style property moves content past its neighbor. Cause: the screen reader reads the DOM and not the design. Test: the golden file of the accessibility tree, and the focus golden file. Waits for: a route, the step "The first route renders" of the setup list in `README.md`.
 - **NAV-04 (M, attested, WCAG 2.4.5).** The product gives more than one manner to get to a route. A step of a process is the one case that this rule does not apply to. Cause: no tool counts the manners to get to a route. Test: the attestation record of the product.
 - **NAV-05 (M, attested, WCAG 1.3.3).** No instruction names a shape, a size, a place, or a sound alone. Cause: no tool reads the meaning of an instruction. Test: the attestation record of the route.
@@ -192,7 +192,7 @@ The time-out before the merge is the command `pnpm gates`, which runs this pipel
 ## 13 Forms and errors
 
 - **FORM-01 (M, impossible, WCAG 3.3.2).** Each field of a form has a label that the markup connects to the field. The type of the props refuses a field with no label. Cause: a placeholder is not a label, and it goes away on the first character. Test: `tsc --noEmit`, and `eslint-plugin-jsx-a11y` rule `label-has-associated-control`.
-- **FORM-02 (M, proven, WCAG 1.3.5).** A field that collects data about the user has the correct `autocomplete` token. Cause: the browser then fills the field, and the user with a memory disorder types nothing. Test: `eslint-plugin-jsx-a11y` rule `autocomplete-valid`, and `axe-core`.
+- **FORM-02 (M, proven, WCAG 1.3.5).** A field that collects data about the user has the correct `autocomplete` token. Cause: the browser then fills the field, and the user with a memory disorder types nothing. Test: `eslint-plugin-jsx-a11y` rule `autocomplete-valid`, and `pnpm a11y:axe` rule `autocomplete-valid`.
 - **FORM-03 (M, proven, WCAG 3.3.1).** An error names the field and says what is incorrect, in text. Cause: a red border alone gets to no user that does not see it. Test: `pnpm a11y:tree`.
 - **FORM-04 (M, pending, WCAG 4.1.3).** An error gets to the user through a live region, and the focus stays where the user put it. Cause: a focus that moves to the first error moves the user away from the field. Test: the announce golden file. Waits for: a primitive, the step "`src/shared/ui/` holds a primitive" of the setup list in `README.md`.
 - **FORM-05 (M, attested, WCAG 3.3.3).** When the product knows the correction of an error, the message names the correction. Cause: no tool knows what the correct value is. Test: the attestation record of the route.
