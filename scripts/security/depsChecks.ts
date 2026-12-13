@@ -1,4 +1,5 @@
-import { type Execution } from '../io.ts'
+import { type Execution, parseJson, tail } from '../io.ts'
+import { type AcceptedVulnerability } from './policyChecks.ts'
 import { type RuleIds, ruleLine, toolProblems } from './toolChecks.ts'
 import assert from 'node:assert'
 
@@ -288,3 +289,48 @@ export const knipProblems = (execution: Execution): string[] =>
   toolProblems<{ issues: KnipRow[] }>('knip', execution, (report) =>
     report.issues.flatMap(knipRowLines),
   )
+
+type Ticket = { body: string; title: string }
+
+const TICKET_RULES: RuleIds = ['VULN-02']
+const TICKETS_MAX = 1_000
+const ID_SEPARATOR = /[^\w-]+/u
+
+export const ticketProblems = (
+  accepted: AcceptedVulnerability[],
+  execution: Execution,
+): string[] => {
+  assert(accepted.length > 0)
+  assert(Number.isInteger(execution.status))
+
+  if (execution.status !== 0) {
+    return ['gh failed', ...tail(execution.output)]
+  }
+
+  const tickets = parseJson<Ticket[]>(execution.stdout)
+
+  if (!Array.isArray(tickets)) {
+    return ['gh gave a list of issues that is not a JSON array']
+  }
+
+  assert(tickets.length <= TICKETS_MAX)
+
+  const named = new Set(
+    tickets.flatMap((ticket) =>
+      `${ticket.title} ${ticket.body}`.split(ID_SEPARATOR),
+    ),
+  )
+  const problems = accepted
+    .filter(({ id }) => !named.has(id))
+    .map(({ id }) =>
+      ruleLine(
+        TICKET_RULES,
+        'gh',
+        `${id} has no open issue with the label security`,
+      ),
+    )
+
+  assert(problems.length <= accepted.length)
+
+  return problems
+}

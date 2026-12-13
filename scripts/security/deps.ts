@@ -7,12 +7,15 @@ import {
   type PackageJson,
   pinProblems,
   recordProblems,
+  ticketProblems,
 } from './depsChecks.ts'
+import { acceptedVulnerabilities } from './policy.ts'
 import { type Policy } from './policyChecks.ts'
 import assert from 'node:assert'
 
 const PACKAGE_PATH = 'package.json'
 const LOCKFILE_PATH = 'pnpm-lock.yaml'
+const TICKETS_LISTED_MAX = 1_000
 
 const osvExecution = (policy: Policy): Execution => {
   assert(policy.dependency.licenses_allowed.length > 0)
@@ -26,6 +29,32 @@ const osvExecution = (policy: Policy): Execution => {
     LOCKFILE_PATH,
     `--licenses=${policy.dependency.licenses_allowed.join(',')}`,
   ])
+}
+
+const openTicketProblems = (policy: Policy): string[] => {
+  assert(policy.vulnerability.accept_file.length > 0)
+
+  const accepted = acceptedVulnerabilities(policy.vulnerability.accept_file)
+
+  if (accepted.length === 0) {
+    return []
+  }
+
+  return ticketProblems(
+    accepted,
+    execute('gh', [
+      'issue',
+      'list',
+      '--label',
+      'security',
+      '--state',
+      'open',
+      '--limit',
+      String(TICKETS_LISTED_MAX),
+      '--json',
+      'body,title',
+    ]),
+  )
 }
 
 export const checkDeps = (policy: Policy): Outcome => {
@@ -49,6 +78,7 @@ export const checkDeps = (policy: Policy): Outcome => {
       ]),
     ),
     ...osvProblems(osvExecution(policy)),
+    ...openTicketProblems(policy),
   ]
 
   assert(Array.isArray(records))

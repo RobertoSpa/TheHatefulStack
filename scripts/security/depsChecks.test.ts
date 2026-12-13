@@ -3,6 +3,7 @@ import {
   osvProblems,
   pinProblems,
   recordProblems,
+  ticketProblems,
 } from './depsChecks.ts'
 import { describe, expect, it } from 'vitest'
 
@@ -244,5 +245,53 @@ describe('knipProblems', () => {
       'DEP-14 knip: pnpm-workspace.yaml catalogReferences react',
       'CODE-07 knip: src/shared/lib/helper.ts exports unusedHelper',
     ])
+  })
+})
+
+describe('ticketProblems', () => {
+  const accepted = [{ id: 'GHSA-aaaa-bbbb-cccc', ignoreUntil: '2026-12-20' }]
+  const listed = (tickets: Array<{ body: string; title: string }>) => {
+    const stdout = JSON.stringify(tickets)
+
+    return { output: stdout, status: 0, stdout }
+  }
+
+  it('passes an accepted finding that an open ticket names in its title', () => {
+    const tickets = [{ body: '', title: 'Fix GHSA-aaaa-bbbb-cccc in react' }]
+
+    expect(ticketProblems(accepted, listed(tickets))).toStrictEqual([])
+  })
+
+  it('passes an accepted finding that an open ticket names in its body', () => {
+    const tickets = [{ body: 'Finding GHSA-aaaa-bbbb-cccc', title: 'react' }]
+
+    expect(ticketProblems(accepted, listed(tickets))).toStrictEqual([])
+  })
+
+  it('refuses an accepted finding that no open ticket names', () => {
+    const tickets = [{ body: 'GHSA-xxxx-yyyy-zzzz', title: 'other' }]
+
+    expect(ticketProblems(accepted, listed(tickets))).toStrictEqual([
+      'VULN-02 gh: GHSA-aaaa-bbbb-cccc has no open issue with the label security',
+    ])
+  })
+
+  it('refuses a finding that an open ticket names only as part of a longer id', () => {
+    const tickets = [{ body: 'Fix CVE-2026-12345', title: 'react' }]
+
+    expect(
+      ticketProblems([{ id: 'CVE-2026-1234' }], listed(tickets)),
+    ).toStrictEqual([
+      'VULN-02 gh: CVE-2026-1234 has no open issue with the label security',
+    ])
+  })
+
+  it('names the failure when gh cannot list the issues', () => {
+    const output =
+      'gh: To get started with GitHub CLI, please run: gh auth login'
+
+    expect(
+      ticketProblems(accepted, { output, status: 4, stdout: '' }),
+    ).toStrictEqual(['gh failed', output])
   })
 })
