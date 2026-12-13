@@ -41,6 +41,7 @@ beforeEach(() => {
   repository = mkdtempSync(join(tmpdir(), 'secrets-'))
   vi.stubEnv('GIT_DIR', join(repository, '.git'))
   vi.stubEnv('GIT_WORK_TREE', repository)
+  vi.stubEnv('GIT_INDEX_FILE', join(repository, '.git', 'index'))
   git('init', '--quiet', '--initial-branch=main')
   commitFile('readme.txt', 'clean\n')
 })
