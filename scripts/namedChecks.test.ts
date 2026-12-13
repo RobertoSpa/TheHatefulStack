@@ -79,7 +79,7 @@ describe('missingCheckProblems', () => {
 
   it('skips a name that is not a path, a script, or an ESLint rule', () => {
     const line =
-      '- **GROW-09 (M, proven).** The rule. Cause: the cause. Test: `git diff origin/main`, `axe-core`, `JSON.parse`, and `.trivyignore`.'
+      '- **GROW-09 (M, proven).** The rule. Cause: the cause. Test: `git diff origin/main`, `axe-core`, `JSON.parse`, `.trivyignore`, and `pnpm security:policy`.'
 
     expect(missingCheckProblems(sourceOf(line), world, 'DOC-04')).toStrictEqual(
       [],
@@ -99,10 +99,31 @@ describe('missingCheckProblems', () => {
 
   it('skips a pnpm command, a pnpm flag, and a glob', () => {
     const line =
-      '- **SOT-06 (M, proven).** The rule. Cause: the cause. Test: `pnpm exec knip`, `pnpm -r test`, and `src/**/*.ts`.'
+      '- **SOT-06 (M, proven).** The rule. Cause: the cause. Test: `pnpm exec knip`, `pnpm -r test`, `src/**/*.ts`, and `package.json`.'
 
     expect(missingCheckProblems(sourceOf(line), world, 'DOC-04')).toStrictEqual(
       [],
+    )
+  })
+
+  it('refuses rule FORM-10, whose Test field names no check', () => {
+    const line =
+      '- **FORM-10 (M, proven).** The rule. Cause: the cause. Test: `axe-core`.'
+
+    expect(missingCheckProblems(sourceOf(line), world, 'DOC-04')).toStrictEqual(
+      [
+        'FORM-10 names no package script, no tracked path, and no ESLint rule in its Test field. Rule DOC-04.',
+      ],
+    )
+  })
+
+  it('refuses a proven rule with no Test field', () => {
+    const line = '- **FORM-11 (M, proven).** The rule. Cause: the cause.'
+
+    expect(missingCheckProblems(sourceOf(line), world, 'DOC-04')).toStrictEqual(
+      [
+        'FORM-11 names no package script, no tracked path, and no ESLint rule in its Test field. Rule DOC-04.',
+      ],
     )
   })
 
