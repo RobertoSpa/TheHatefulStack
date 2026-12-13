@@ -150,31 +150,31 @@ def conditions(root):
     screens = [path for path in sources if path.suffix == ".tsx"]
     assert len(screens) <= len(sources)
     live = {
-        "walking skeleton": readme_title_is_default(root) and len(sources) > 0,
-        "domain has a name": not (root / "CONTEXT.md").is_file() and len(sources) > 0,
-        "first feature has code": not (root / "graphify-out").is_dir()
+        "walking-skeleton": readme_title_is_default(root) and len(sources) > 0,
+        "domain-has-a-name": not (root / "CONTEXT.md").is_file() and len(sources) > 0,
+        "first-feature-has-code": not (root / "graphify-out").is_dir()
         and len(sources) > 0,
-        "first screen renders": not (root / "DESIGN.md").is_file()
+        "first-screen-renders": not (root / "DESIGN.md").is_file()
         and len(screens) > 0,
-        "apps/api": (root / "apps/api").is_dir(),
-        "first module in `src/` has logic": stryker_floor_is_default(root)
+        "apps-api": (root / "apps/api").is_dir(),
+        "first-module-has-logic": stryker_floor_is_default(root)
         and len(sources) > 0,
-        "first route renders": routes_are_empty(root, "a11y/routes.yaml")
+        "first-route-renders": routes_are_empty(root, "a11y/routes.yaml")
         and len(page_files(root)) > 0,
-        "first route has no safe mode": routes_are_empty(
+        "first-route-has-no-safe-mode": routes_are_empty(
             root, "resilience/routes.yaml"
         )
         and len(page_files(root)) > 0,
-        "first page ships": len(bundle_route_stages(root)) > 0
+        "first-page-ships": len(bundle_route_stages(root)) > 0
         and not any(stage in ("measured", "released") for stage in bundle_route_stages(root))
         and len(page_files(root)) > 0,
-        "deploy target exists": deploy_target_exists(root),
-        "first migration exists": migration_exists(root) and data_kind_is_none(root),
-        "first interactive component exists": package_lacks(root, "axe-core")
+        "deploy-target-exists": deploy_target_exists(root),
+        "first-migration-exists": migration_exists(root) and data_kind_is_none(root),
+        "first-interactive-component-exists": package_lacks(root, "axe-core")
         and len(ui_primitives(root)) > 0,
-        "palette is complete": package_lacks(root, "apca-w3")
+        "palette-is-complete": package_lacks(root, "apca-w3")
         and (root / "DESIGN.md").is_file(),
-        "holds a primitive": package_lacks(
+        "ui-holds-a-primitive": package_lacks(
             root, "@guidepup/virtual-screen-reader"
         )
         and len(ui_primitives(root)) > 0,
@@ -194,39 +194,47 @@ def open_steps(root):
     return steps
 
 
-def live_steps(root):
+def step_key(step):
+    assert isinstance(step, str)
+    if not step.startswith("`"):
+        return None
+    end = step.find("`: ", 1)
+    if end == -1:
+        return None
+    key = step[1:end]
+    if "`" in key:
+        return None
+    assert len(key) < len(step)
+    return key
+
+
+def open_steps_by_match(root):
     assert isinstance(root, Path)
     live = conditions(root)
     steps = open_steps(root)
-    found = [step for step in steps if step_applies(step, live)]
-    assert len(found) <= len(steps)
-    return found
-
-
-def step_applies(step, live):
-    assert isinstance(step, str)
-    assert len(live) > 0
-    for key, applies in live.items():
-        if key in step:
-            return applies
-    return False
+    applying = [step for step in steps if live.get(step_key(step)) is True]
+    unmatched = [step for step in steps if step_key(step) not in live]
+    assert len(applying) + len(unmatched) <= len(steps)
+    return applying, unmatched
 
 
 def main():
     root = Path(os.environ.get("CLAUDE_PROJECT_DIR", "."))
     assert isinstance(root, Path)
     try:
-        steps = live_steps(root)
+        applying, unmatched = open_steps_by_match(root)
     except OSError as error:
         log(f"error: {error}")
         return 0
-    assert isinstance(steps, list)
-    if len(steps) == 0:
-        log("no step applies")
+    assert isinstance(applying, list)
+    assert isinstance(unmatched, list)
+    log(f"{len(applying)} steps apply, {len(unmatched)} steps match no condition")
+    for step in unmatched:
+        print(f"Warning: no condition matches this step: {step}")
+    if len(applying) == 0:
         return 0
-    log(f"{len(steps)} steps apply")
     print("Setup steps of README.md that apply now:")
-    for step in steps:
+    for step in applying:
         print(f"- {step}")
     print("Do the step, or make an issue for it. Then write its check.")
     return 0
