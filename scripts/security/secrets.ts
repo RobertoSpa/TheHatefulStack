@@ -5,6 +5,13 @@ import { type Policy } from './policyChecks.ts'
 import { gitleaksProblems, secretFileProblems } from './secretsChecks.ts'
 import assert from 'node:assert'
 
+// CI scans each ref. A local run scans the branches and HEAD, so a local tool ref stops no push.
+const scopeOptions = (): string[] => {
+  const ci = process.env.CI ?? ''
+
+  return ci === '' || ci === 'false' ? ['--log-opts=--branches HEAD'] : []
+}
+
 export const checkSecrets = (policy: Policy): Outcome => {
   assert(Array.isArray(policy.secrets.filename_patterns))
   assert(policy.secrets.filename_patterns.length > 0)
@@ -20,6 +27,7 @@ export const checkSecrets = (policy: Policy): Outcome => {
         'json',
         '--report-path',
         '-',
+        ...scopeOptions(),
         '.',
       ]),
     ),
