@@ -7,6 +7,19 @@ gates:
   - secrets
   - actions
   - code
+  - attest
+
+# The records of the attested rules. Rules REC-01 to REC-06.
+attestation:
+  file: security/attestations.yaml
+  days: 90
+  methods:
+    - inspection
+    - analysis
+    - demonstration
+    - test
+  # The paths that each watched rule watches. A change of one kills its record.
+  watched: {}
 
 deviation:
   file: security/deviations.yaml
