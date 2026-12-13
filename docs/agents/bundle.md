@@ -91,7 +91,7 @@ Rules DEP-01 and DEP-15 of `docs/agents/security.md` give the record and the fix
 
 - **SHAKE-01 (M, proven).** The field `sideEffects` of `package.json` is the list `shake.side_effects`. Cause: without this field, the bundler keeps each module that it cannot prove to be free of effects. The field also has a risk. The bundler removes a module that runs only for its effect, such as `import './register'`, with no warning. Test: `pnpm bundle:policy`.
 - **SHAKE-02 (M, proven).** An `import()` call has one string literal as its argument. Cause: Power of Ten Rule 2. The bundler cannot put a limit on a path that it cannot read. Test: `eslint` refuses a different argument in each file of `src/`.
-- **SHAKE-03 (M, proven).** No code in `src/` imports a module with `import * as`. Rule CODE-02 of `docs/agents/security.md` refuses `eval` and `new Function`. Cause: a namespace import stops the bundler from the removal of unused code. Test: `eslint`.
+- **SHAKE-03 (M, proven).** No code in `src/` imports a module with `import * as`. Rule CODE-02 of `docs/agents/security.md` refuses `eval` and `new Function`. Cause: a namespace import stops the bundler from the removal of unused code. Test: `import/no-namespace`.
 - **SHAKE-04 (M, proven).** No module of a test is in the output. A module that matches `shake.test_patterns` is a refusal. Cause: the Chromium size gate refuses a symbol for a test in a release. Test: `pnpm bundle:size` reads the list of modules of each chunk.
 
 ## 9 Split and load
