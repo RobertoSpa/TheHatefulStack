@@ -7,6 +7,7 @@ import {
   typeHoles,
 } from './pennoConfig.js'
 import requireBoundary from './requireBoundary.js'
+import requireFetchTimeout from './requireFetchTimeout.js'
 import { readFileSync } from 'node:fs'
 import { parse as parseYaml } from 'yaml'
 
@@ -110,12 +111,14 @@ export const resilienceBlocks = [
         rules: {
           'must-use-result': mustUseResult,
           'require-boundary': requireBoundary,
+          'require-fetch-timeout': requireFetchTimeout,
         },
       },
     },
     rules: {
       'resilient/must-use-result': 'error',
       'resilient/require-boundary': 'error',
+      'resilient/require-fetch-timeout': 'error',
     },
   },
   {

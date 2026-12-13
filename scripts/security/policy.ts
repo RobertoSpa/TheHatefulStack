@@ -7,7 +7,8 @@ import {
 import { safeDirectionProblems } from '../directions.ts'
 import { type Outcome } from '../gates.ts'
 import { onMain, trackedFiles } from '../git.ts'
-import { exists, readText, readYaml, today } from '../io.ts'
+import { exists, parseJson, readText, readYaml, today } from '../io.ts'
+import { missingCheckProblems } from '../namedChecks.ts'
 import { POLICY_PATHS } from '../policies.ts'
 import { bundlePathsOf } from '../routes.ts'
 import {
@@ -31,7 +32,9 @@ import {
   type Workspace,
   workspaceProblems,
 } from './policyChecks.ts'
+import { type Linter } from 'eslint'
 import assert from 'node:assert'
+import { createRequire } from 'node:module'
 import { parse as parseToml } from 'smol-toml'
 import { parse as parseYaml } from 'yaml'
 
@@ -53,6 +56,11 @@ const FORBIDDEN_IGNORE_FILES = [
   '.semgrepignore',
 ]
 const ACCEPTED_MAX = 1_000
+const PACKAGE_PATH = 'package.json'
+const ESLINT_CONFIG_PATH = 'eslint.config.js'
+// The import is relative to this file, and tsc does not type-check the rule files that it loads.
+const ESLINT_CONFIG_IMPORT = '../../eslint.config.js'
+const ESLINT_OFF: Linter.RuleEntry[] = ['off', 0]
 
 type AcceptFile = {
   IgnoredVulns?: Array<{
@@ -160,6 +168,45 @@ const directionProblems = (
   ]
 }
 
+const packageScripts = (): Set<string> => {
+  const file = parseJson<{ scripts?: Record<string, string> }>(
+    readText(PACKAGE_PATH),
+  )
+
+  assert(file !== undefined, `${PACKAGE_PATH} does not parse`)
+
+  const scripts = new Set(Object.keys(file.scripts ?? {}))
+
+  assert(scripts.size > 0, `${PACKAGE_PATH} holds no script`)
+
+  return scripts
+}
+
+const enabledEslintRules = (): Set<string> => {
+  const loaded = createRequire(import.meta.url)(ESLINT_CONFIG_IMPORT) as {
+    default: Linter.Config[]
+  }
+  const config = loaded.default
+
+  assert(Array.isArray(config), `${ESLINT_CONFIG_PATH} exports no array`)
+
+  const enabled = new Set<string>()
+
+  for (const block of config) {
+    for (const [id, entry] of Object.entries(block.rules ?? {})) {
+      const level = Array.isArray(entry) ? entry[0] : entry
+
+      if (level !== undefined && !ESLINT_OFF.includes(level)) {
+        enabled.add(id)
+      }
+    }
+  }
+
+  assert(enabled.size > 0, `${ESLINT_CONFIG_PATH} turns no rule on`)
+
+  return enabled
+}
+
 export const checkPolicy = (policy: Policy): Outcome => {
   assert(policy.deviation.file.length > 0)
   assert(policy.vulnerability.accept_file.length > 0)
@@ -179,6 +226,15 @@ export const checkPolicy = (policy: Policy): Outcome => {
     ...unparsedProblems(rulesText, rules, 'DOC-01'),
     ...citationProblems(citedSources(tracked), known, 'DOC-02'),
     ...collisionProblems(ruleSources, 'DOC-03'),
+    ...missingCheckProblems(
+      ruleSources,
+      {
+        eslintRules: enabledEslintRules(),
+        scripts: packageScripts(),
+        tracked,
+      },
+      'DOC-04',
+    ),
     ...directionProblems(policy, deviations),
     ...workspaceProblems(policy, readYaml<Workspace>(WORKSPACE_PATH)),
     ...dependabotProblems(policy, readYaml<Dependabot>(DEPENDABOT_PATH)),

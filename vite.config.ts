@@ -65,7 +65,11 @@ export default defineConfig({
         extends: './vite.config.ts',
         test: {
           environment: 'node',
-          include: ['src/**/*.{test,spec}.ts', 'scripts/**/*.{test,spec}.ts'],
+          include: [
+            'src/**/*.{test,spec}.ts',
+            'scripts/**/*.{test,spec}.ts',
+            'eslint-rules/**/*.{test,spec}.js',
+          ],
           name: 'server',
           setupFiles: ['./vitest.setup.ts'],
         },
