@@ -1,3 +1,4 @@
+import { type AttestationPolicy } from '../attestChecks.ts'
 import { type Schedule } from '../schedule.ts'
 import assert from 'node:assert'
 
@@ -20,6 +21,7 @@ export type Policy = {
     owners_allowed: string[]
     zizmor_persona: string
   }
+  attestation: AttestationPolicy
   change: { revert_hours: number }
   dependency: {
     allow_builds: string[]
@@ -34,7 +36,11 @@ export type Policy = {
   }
   deviation: { file: string; max_days: number }
   gates: string[]
-  incident: { never_events: string[]; postmortem_days: number }
+  incident: {
+    never_events: string[]
+    postmortem_days: number
+    postmortems: string
+  }
   release: { bake_minutes: number }
   repository: {
     binary_allowlist: string[]

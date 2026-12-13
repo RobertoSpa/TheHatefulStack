@@ -13,6 +13,12 @@ const policy = (): Policy => ({
     owners_allowed: ['actions'],
     zizmor_persona: 'pedantic',
   },
+  attestation: {
+    days: 90,
+    file: 'security/attestations.yaml',
+    methods: ['inspection'],
+    watched: {},
+  },
   change: { revert_hours: 24 },
   dependency: {
     allow_builds: ['esbuild'],
@@ -27,7 +33,11 @@ const policy = (): Policy => ({
   },
   deviation: { file: 'security/deviations.yaml', max_days: 30 },
   gates: ['policy'],
-  incident: { never_events: ['a push to main'], postmortem_days: 3 },
+  incident: {
+    never_events: ['a push to main'],
+    postmortem_days: 3,
+    postmortems: 'docs/postmortems',
+  },
   release: { bake_minutes: 15 },
   repository: {
     binary_allowlist: ['docs/logo.png'],

@@ -72,6 +72,7 @@ const listsOf = (policy: Policy): Array<[string, string[], Direction]> => {
   assert(Object.keys(policy.files).length > 0)
 
   return [
+    ['gates', policy.gates, 'larger'],
     ['packages.denied', policy.packages.denied, 'larger'],
     ['shake.test_patterns', policy.shake.test_patterns, 'larger'],
     ...Object.entries(policy.files).map(
@@ -200,6 +201,20 @@ const withoutPermittedOf = (
   return { ...policy, routes }
 }
 
+// The policy with each added gate and each key that base does not hold undone. BSOT-03.
+const withoutNewGatesOf = (policy: Policy, base: Policy): Policy => {
+  assert(base.gates.length > 0)
+  assert(policy.gates.length > 0)
+
+  const grown = base.gates.every((gate) => policy.gates.includes(gate))
+  const kept = Object.entries(policy).filter(([key]) =>
+    Object.hasOwn(base, key),
+  )
+  const undone = Object.fromEntries(kept) as Policy
+
+  return grown ? { ...undone, gates: base.gates } : undone
+}
+
 const permittedRoute = (route: Route, base: Route[], order: string[]) => {
   assert(order.length > 0)
 
@@ -232,7 +247,7 @@ export const policyOnlyProblems = (
 
   // Each side keeps only the routes of the other, so a removed route is permitted.
   const sameOtherwise = isDeepStrictEqual(
-    withoutPermittedOf(now, base.routes, base.routes),
+    withoutPermittedOf(withoutNewGatesOf(now, base), base.routes, base.routes),
     withoutPermittedOf(base, now.routes, base.routes),
   )
   const permitted = now.routes.every((route) =>
@@ -245,7 +260,7 @@ export const policyOnlyProblems = (
 
   return [
     problem(
-      `the branch changes ${POLICY_PATHS.bundle} and ${changed.length - 1} more files. Only a smaller budget, a new or removed route record, a new page name, and a stage that moves forward can go with other files`,
+      `the branch changes ${POLICY_PATHS.bundle} and ${changed.length - 1} more files. Only a smaller budget, a new or removed route record, a new page name, a stage that moves forward, and a new gate with its new key can go with other files`,
       `Move the change of ${POLICY_PATHS.bundle} to its own pull request`,
       'BSOT-03',
     ),

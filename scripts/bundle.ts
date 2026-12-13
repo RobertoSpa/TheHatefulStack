@@ -1,3 +1,4 @@
+import { checkRecords } from './attest.ts'
 import { checkPolicy } from './bundle/policy.ts'
 import { type Policy } from './bundle/shared.ts'
 import { checkSize } from './bundle/size.ts'
@@ -6,6 +7,8 @@ import { type Gate, report, runGates } from './gates.ts'
 import { POLICY_PATHS, readPolicy } from './policies.ts'
 
 const GATES: Record<string, Gate<Policy>> = {
+  attest: (loaded) =>
+    checkRecords('docs/agents/bundle.md', loaded.attestation, undefined),
   policy: (loaded) => checkPolicy(loaded, Object.keys(GATES)),
   size: checkSize,
 }

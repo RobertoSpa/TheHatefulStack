@@ -1,3 +1,4 @@
+import { type AttestationPolicy } from '../attestChecks.ts'
 import { POLICY_PATHS } from '../policies.ts'
 import { type Schedule } from '../schedule.ts'
 import assert from 'node:assert'
@@ -14,6 +15,7 @@ export type FileGroup = {
   rule: string
 }
 export type Policy = {
+  attestation: AttestationPolicy
   build: {
     env: Record<string, string>
     inline_max_bytes: number
