@@ -1,5 +1,7 @@
 import { expect, it } from 'vitest'
 
 it('refuses a fetch call in a node test', () => {
-  expect(() => fetch('http://127.0.0.1:1/')).toThrow('ran in a unit test')
+  expect(() =>
+    fetch('http://127.0.0.1:1/', { signal: AbortSignal.timeout(1_000) }),
+  ).toThrow('ran in a unit test')
 })
