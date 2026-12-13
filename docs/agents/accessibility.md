@@ -200,7 +200,7 @@ The time-out before the merge is the command `pnpm gates`, which runs this pipel
 - **FORM-07 (M, proven, WCAG 3.3.7).** A form does not collect data a second time in one process. Cause: the user with a memory disorder types the same number two times and makes one error. Test: `pnpm a11y:tree` walks each process of more than one step.
 - **FORM-08 (M, attested, WCAG 3.3.8 + 3.3.9).** No step of the sign-in tells the user to remember, to transcribe, or to do a puzzle. WCAG 3.3.8 gives an alternative, and 3.3.9 gives none. This project uses 3.3.9, and it lets the user recognize an object. Cause: a test of memory in a sign-in stops the user with a cognitive disorder. Test: the attestation record of the sign-in.
 - **FORM-09 (M, proven, WCAG 4.1.2).** A field that is not valid has `aria-invalid`, and the markup connects it to its message. Cause: the screen reader then names the error with the field. Test: `pnpm a11y:tree`.
-- **FORM-10 (M, proven, WCAG 1.3.1).** A group of fields has a group element and a legend. Cause: the user hears the question of the group before the first option. Test: `axe-core`.
+- **FORM-10 (M, pending, WCAG 1.3.1).** A group of fields has a group element and a legend. Cause: the user hears the question of the group before the first option. Test: `axe-core`. Waits for: a check of the group element and the legend, the issue "a11y: replace the axe-core claim of the field group rule".
 
 ## 14 Media
 

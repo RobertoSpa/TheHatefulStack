@@ -170,11 +170,35 @@ const provenTestOf = (line: string): [string, string] | undefined => {
     return undefined
   }
 
-  if (testAt < 0) {
-    return undefined
+  const test = testAt < 0 ? '' : body.slice(testAt + TEST_FIELD.length)
+
+  return [parts[1] ?? '', test]
+}
+
+const ruleProblems = (
+  id: string,
+  test: string,
+  world: CheckWorld,
+  known: { paths: Set<string>; plugins: Set<string>; roots: Set<string> },
+): string[] => {
+  assert(id.length > 0)
+
+  const checks = [...test.matchAll(CODE_SPAN)].flatMap(
+    (match) => namedCheckOf(match[1] ?? '', known.roots, known.plugins) ?? [],
+  )
+
+  if (checks.length === 0) {
+    return [
+      `${id} names no package script, no tracked path, and no ESLint rule in its Test field.`,
+    ]
   }
 
-  return [parts[1] ?? '', body.slice(testAt + TEST_FIELD.length)]
+  return checks
+    .filter((check) => !checkExists(check, world, known.paths))
+    .map(
+      (check) =>
+        `${id} names ${check.kind === 'script' ? SCRIPT_PREFIX : ''}${check.name} in its Test field, and ${lackText(check)}.`,
+    )
 }
 
 export const missingCheckProblems = (
@@ -186,8 +210,11 @@ export const missingCheckProblems = (
   assert(isIdentifier(rule))
 
   const paths = pathsOf(world.tracked)
-  const roots = prefixesOf(paths, false)
-  const plugins = prefixesOf(world.eslintRules, true)
+  const known = {
+    paths,
+    plugins: prefixesOf(world.eslintRules, true),
+    roots: prefixesOf(paths, false),
+  }
   const lines = sources.flatMap((source) => source.text.split('\n'))
 
   assert(lines.length <= LINES_MAX)
@@ -201,13 +228,9 @@ export const missingCheckProblems = (
 
     const [id, test] = proven
 
-    return [...test.matchAll(CODE_SPAN)]
-      .flatMap((match) => namedCheckOf(match[1] ?? '', roots, plugins) ?? [])
-      .filter((check) => !checkExists(check, world, paths))
-      .map(
-        (check) =>
-          `${id} names ${check.kind === 'script' ? SCRIPT_PREFIX : ''}${check.name} in its Test field, and ${lackText(check)}. Rule ${rule}.`,
-      )
+    return ruleProblems(id, test, world, known).map(
+      (problem) => `${problem} Rule ${rule}.`,
+    )
   })
 
   assert(problems.length <= LINES_MAX)
