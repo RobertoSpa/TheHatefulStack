@@ -82,7 +82,9 @@ const isoDate = (value: Date | string | undefined): string | undefined => {
   return text
 }
 
-const acceptedVulnerabilities = (path: string): AcceptedVulnerability[] => {
+export const acceptedVulnerabilities = (
+  path: string,
+): AcceptedVulnerability[] => {
   assert(path.endsWith('.toml'))
 
   if (!exists(path)) {
