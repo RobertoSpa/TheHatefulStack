@@ -13,11 +13,13 @@ gates:
 # impossible: the type or the token file makes the violation impossible to write.
 # proven: a tool decides the rule, and no person reads the result.
 # attested: a person signs the result, and the signature expires.
+# pending: no layer yet. A setup step or a selection of the project adds the test.
 layer:
   names:
     - impossible
     - proven
     - attested
+    - pending
   default: attested
   # A rule in a weak layer that a strong layer can hold is a defect.
   promotion_is_mandatory: true
