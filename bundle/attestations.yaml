@@ -1,0 +1,5 @@
+# One record per attested rule per place. Rules REC-01 to REC-06 in docs/agents/security.md.
+# The header of security/attestations.yaml gives the eight fields of a record.
+#
+# The gate pnpm bundle:attest prints the hash of each place that has no record.
+[]

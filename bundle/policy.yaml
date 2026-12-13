@@ -5,6 +5,21 @@ version: 1
 gates:
   - policy
   - size
+  - attest
+
+# The records of the attested rules. Rules REC-01 to REC-06 of docs/agents/security.md.
+attestation:
+  file: bundle/attestations.yaml
+  days: 90
+  methods:
+    - inspection
+    - analysis
+    - demonstration
+    - test
+  # The paths that each watched rule watches. A change of one kills its record.
+  watched:
+    # The setup list of README.md adds the deploy step, and its path goes here.
+    MAP-02: []
 
 deviation:
   file: bundle/deviations.yaml

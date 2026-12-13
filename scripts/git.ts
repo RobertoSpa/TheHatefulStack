@@ -77,6 +77,21 @@ export const diffFiles = (
 // The files that the commits of the branch change, with no uncommitted work.
 export const changedFiles = (ref: string): string[] => diffFiles(ref, [])
 
+// The object id of a committed file or folder. A path that HEAD does not hold has none.
+export const objectIdAtHead = (path: string): string | undefined => {
+  assert(path.length > 0)
+  assert(!path.startsWith('/'))
+
+  const parsed = execute('git', [
+    'rev-parse',
+    '--verify',
+    '--quiet',
+    `HEAD:${path}`,
+  ])
+
+  return parsed.status === 0 ? parsed.output.trim() : undefined
+}
+
 export const trackedFiles = (): string[] => {
   const listing = execute('git', ['ls-files', '-z'])
 

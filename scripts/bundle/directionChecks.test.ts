@@ -7,6 +7,12 @@ import { type Policy } from './shared.ts'
 import { describe, expect, it } from 'vitest'
 
 const policyWith = (changes: Partial<Policy> = {}): Policy => ({
+  attestation: {
+    days: 90,
+    file: 'bundle/attestations.yaml',
+    methods: ['inspection'],
+    watched: {},
+  },
   build: {
     env: { LC_ALL: 'C', TZ: 'UTC' },
     inline_max_bytes: 1_024,
@@ -127,7 +133,7 @@ describe('policyDirectionProblems', () => {
     [
       'a shorter gate list',
       { gates: ['policy'] },
-      'gates changes, and it has no safe direction. Do: Make gates the same as on main. Rule BSOT-04.',
+      'gates removes size, the unsafe direction. Rule BSOT-04.',
     ],
     [
       'a later lock stage',
@@ -201,6 +207,13 @@ describe('policyDirectionProblems', () => {
       'packages.denied removes core-js, the unsafe direction. Rule BSOT-04.',
     ])
   })
+
+  it('passes a gate that joins the gate list', () => {
+    const base = policyWith({ gates: ['policy'] })
+    const now = policyWith({ gates: ['policy', 'attest'] })
+
+    expect(policyDirectionProblems(now, base, [])).toStrictEqual([])
+  })
 })
 
 describe('policyOnlyProblems', () => {
@@ -219,6 +232,34 @@ describe('policyOnlyProblems', () => {
     expect(
       policyOnlyProblems(['bundle/policy.yaml'], lower, policyWith()),
     ).toStrictEqual([])
+  })
+
+  it('passes a new gate with its new block, next to other files', () => {
+    const base = policyWith({ gates: ['policy', 'size'] })
+
+    Reflect.deleteProperty(base, 'attestation')
+
+    const now = policyWith({ gates: ['policy', 'size', 'attest'] })
+
+    expect(
+      policyOnlyProblems(
+        ['bundle/policy.yaml', 'scripts/attest.ts'],
+        now,
+        base,
+      ),
+    ).toStrictEqual([])
+  })
+
+  it('refuses a gate that leaves the list, next to other files', () => {
+    const now = policyWith({ gates: ['policy'] })
+
+    expect(
+      policyOnlyProblems(
+        ['bundle/policy.yaml', 'scripts/attest.ts'],
+        now,
+        policyWith({ gates: ['policy', 'size'] }),
+      ),
+    ).toHaveLength(1)
   })
 
   it('passes a smaller budget next to other files', () => {
@@ -323,7 +364,7 @@ describe('policyOnlyProblems', () => {
         policyWith(),
       ),
     ).toStrictEqual([
-      'the branch changes bundle/policy.yaml and 1 more files. Only a smaller budget, a new or removed route record, a new page name, and a stage that moves forward can go with other files. Do: Move the change of bundle/policy.yaml to its own pull request. Rule BSOT-03.',
+      'the branch changes bundle/policy.yaml and 1 more files. Only a smaller budget, a new or removed route record, a new page name, a stage that moves forward, and a new gate with its new key can go with other files. Do: Move the change of bundle/policy.yaml to its own pull request. Rule BSOT-03.',
     ])
   })
 
@@ -339,7 +380,7 @@ describe('policyOnlyProblems', () => {
         policyWith(),
       ),
     ).toStrictEqual([
-      'the branch changes bundle/policy.yaml and 1 more files. Only a smaller budget, a new or removed route record, a new page name, and a stage that moves forward can go with other files. Do: Move the change of bundle/policy.yaml to its own pull request. Rule BSOT-03.',
+      'the branch changes bundle/policy.yaml and 1 more files. Only a smaller budget, a new or removed route record, a new page name, a stage that moves forward, and a new gate with its new key can go with other files. Do: Move the change of bundle/policy.yaml to its own pull request. Rule BSOT-03.',
     ])
   })
 })

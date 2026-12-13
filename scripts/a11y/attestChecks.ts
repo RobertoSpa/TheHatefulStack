@@ -88,7 +88,7 @@ export const routeClass = (
   return strictestClass(found, fallback)
 }
 
-const isEmptyAnswer = (value: string): boolean => {
+export const isEmptyAnswer = (value: string): boolean => {
   assert(typeof value === 'string')
 
   const normalized = value.trim().toLowerCase()
@@ -110,7 +110,7 @@ const classOfRoute = (route: string, context: AttestContext): string => {
   return found
 }
 
-const ageInDays = (date: string, todayIso: string): number => {
+export const ageInDays = (date: string, todayIso: string): number => {
   assert(ISO_DATE.test(date))
   assert(ISO_DATE.test(todayIso))
 

@@ -114,9 +114,9 @@ The shape of the code is the domain of `tiger-style`. These rules name the secur
 ## 6 Secrets
 
 - **SEC-01 (M, proven).** No secret, token, key, or password is in a commit, in a file, in a log, or in a screenshot. Cause: a leaked secret is a never-event of section 11. Test: `gitleaks protect` in the pre-commit hook, and `gitleaks detect` on the full history in CI. On a private repository, `gitleaks` is the secret scanning.
-- **SEC-02 (M, attested).** A secret that touched git is rotated the same day. A deleted commit is not a rotation. The history of a repository is copied in minutes. Cause: the tokens in the chalk compromise were live in hours. Test: the never-event record of section 11 names the rotation time.
+- **SEC-02 (M, attested).** A secret that touched git is rotated the same day. A deleted commit is not a rotation. The history of a repository is copied in minutes. Cause: the tokens in the chalk compromise were live in hours. Test: the never-event record of section 11 names the rotation time. Record: incident.
 - **SEC-03 (M, proven).** A local secret lives in a `.env` file that `.gitignore` lists. The pre-commit hook refuses a file with the name pattern `secrets.filename_patterns`. Cause: the file is the trap. Test: `gitleaks` and the hook.
-- **SEC-04 (M, attested).** The agent does not print a secret in the chat, and does not paste one into a command. If a command must have a secret, the agent tells the user to run the command. Cause: the chat transcript is a log. Test: the user reads the chat.
+- **SEC-04 (M, attested).** The agent does not print a secret in the chat, and does not paste one into a command. If a command must have a secret, the agent tells the user to run the command. Cause: the chat transcript is a log. Test: the user reads the chat. Record: merge.
 
 ## 7 Build and release
 
@@ -140,38 +140,49 @@ This section applies when the project ships an artifact or a deploy. A private r
 The text of a pull request is the domain of `bulletproof-pr`. That skill already gives one problem per commit and the proof paragraph. These rules are the ones that it does not have.
 
 - **CHG-01 (M, proven).** No regression. If a behavior worked for a user and a change breaks it, the fix is a revert, and the rethink comes after. Cause: the first rule of the Linux kernel. Test: a failed test on `main` is a revert in `change.revert_hours` or fewer.
-- **CHG-02 (M, attested).** An API change is not atomic. The change adds the new API, moves each caller in small pull requests, then deletes the previous API. Cause: Titus Winters on non-atomic refactoring. Test: code review.
-- **CHG-03 (M, attested).** The agent deletes a guard, a fence, or a test only after it names two things. The commit that added it, and the bug that it fixed. The cause paragraph of the pull request holds the two. Cause: Chesterton's fence. Test: the user reads the paragraph.
-- **CHG-04 (M, attested).** The agent does not rewrite a file from scratch. Cause: the code in production has fixed bugs that no one remembers. Test: the user reads the diff.
+- **CHG-02 (M, attested).** An API change is not atomic. The change adds the new API, moves each caller in small pull requests, then deletes the previous API. Cause: Titus Winters on non-atomic refactoring. Test: code review. Record: merge.
+- **CHG-03 (M, attested).** The agent deletes a guard, a fence, or a test only after it names two things. The commit that added it, and the bug that it fixed. The cause paragraph of the pull request holds the two. Cause: Chesterton's fence. Test: the user reads the paragraph. Record: merge.
+- **CHG-04 (M, attested).** The agent does not rewrite a file from scratch. Cause: the code in production has fixed bugs that no one remembers. Test: the user reads the diff. Record: merge.
 
 ## 10 Agent conduct
 
 These are the human performance tools of the nuclear industry, applied to the agent.
 
-- **HPT-01 (M, attested).** Before a command that deletes, rewrites, force pushes, or changes a setting, the agent does STAR. Stop. Think, and write the expected result. Act on the one target. Review, and compare the result with the expected result. The four lines go in the message. Cause: the DOE human performance handbook. Test: the user reads the message.
-- **HPT-02 (M, attested).** A command that the user must run goes through a three-way repeat-back. The agent writes the command. The user pastes the output. The agent writes what the output shows. A command with no pasted output did not run. Cause: a message with no repeat-back was not sent. Test: the agent does not continue without the output.
-- **HPT-03 (M, attested).** When a result is not the expected result, the agent stops. It puts the work in a safe state, and it puts the question to the user. It does not continue on an assumption. Cause: stop when unsure. Test: the message ends with a question.
-- **HPT-04 (M, attested).** When two readings disagree, the agent acts on the worse one. A passing test and a failing test are a failing test. Cause: conservative decision making. Test: the user reads the message.
-- **HPT-05 (M, attested).** Before a merge, the agent runs `pnpm gates` and pastes its output in the chat. One `no-go` stops the merge. No answer is no-go. Cause: the launch status check. Test: the proof paragraph of the pull request holds the same output.
-- **HPT-06 (M, attested).** During a deploy or a release, the agent does nothing else. No unrelated file, no unrelated question. Cause: the sterile flight deck rule. Test: the diff of the release pull request holds only the release.
-- **HPT-07 (M, attested).** Any person stops the line. If the user or the agent sees a defect, the work stops, and the defect goes first. A stop is not a fault. Cause: the andon cord. Test: the count of stops is a health number, and a count of 0 is a problem.
-- **HPT-08 (M, attested).** An alert with no owner and no action is deleted. Cause: Knight Capital got 97 emails before the open and no one acted. Test: each alert in the workflows names an owner and an action.
-- **HPT-09 (M, attested).** The agent does not weaken a security measure to make a test pass, a build pass, or a task shorter. If a measure stops the task, the agent stops and reports the measure. Cause: a control that loosens when the deadline is near is not a control. Test: the user reads the message.
+- **HPT-01 (M, attested).** Before a command that deletes, rewrites, force pushes, or changes a setting, the agent does STAR. Stop. Think, and write the expected result. Act on the one target. Review, and compare the result with the expected result. The four lines go in the message. Cause: the DOE human performance handbook. Test: the user reads the message. Record: merge.
+- **HPT-02 (M, attested).** A command that the user must run goes through a three-way repeat-back. The agent writes the command. The user pastes the output. The agent writes what the output shows. A command with no pasted output did not run. Cause: a message with no repeat-back was not sent. Test: the agent does not continue without the output. Record: merge.
+- **HPT-03 (M, attested).** When a result is not the expected result, the agent stops. It puts the work in a safe state, and it puts the question to the user. It does not continue on an assumption. Cause: stop when unsure. Test: the message ends with a question. Record: merge.
+- **HPT-04 (M, attested).** When two readings disagree, the agent acts on the worse one. A passing test and a failing test are a failing test. Cause: conservative decision making. Test: the user reads the message. Record: merge.
+- **HPT-05 (M, attested).** Before a merge, the agent runs `pnpm gates` and pastes its output in the chat. One `no-go` stops the merge. No answer is no-go. Cause: the launch status check. Test: the proof paragraph of the pull request holds the same output. Record: merge.
+- **HPT-06 (M, attested).** During a deploy or a release, the agent does nothing else. No unrelated file, no unrelated question. Cause: the sterile flight deck rule. Test: the diff of the release pull request holds only the release. Record: merge.
+- **HPT-07 (M, attested).** Any person stops the line. If the user or the agent sees a defect, the work stops, and the defect goes first. A stop is not a fault. Cause: the andon cord. Test: the count of stops is a health number, and a count of 0 is a problem. Record: merge.
+- **HPT-08 (M, attested).** An alert with no owner and no action is deleted. Cause: Knight Capital got 97 emails before the open and no one acted. Test: each alert in the workflows names an owner and an action. Record: merge.
+- **HPT-09 (M, attested).** The agent does not weaken a security measure to make a test pass, a build pass, or a task shorter. If a measure stops the task, the agent stops and reports the measure. Cause: a control that loosens when the deadline is near is not a control. Test: the user reads the message. Record: merge.
 
 ## 11 Incidents and never-events
 
 A never-event is reportable regardless of the outcome. The list is `incident.never_events`. Each one opens an incident on the same day. The incident is a `bug` or a `security` ticket, in the shape that `bulletproof-issue` gives.
 
-- **INC-01 (M, attested).** Each never-event and each production failure gets a postmortem in `incident.postmortem_days` or fewer. The postmortem is a file in `incident.postmortems`, with the name `YYYY-MM-DD-<slug>.md`. It has a timeline with timestamps, the impact in numbers, the five whys, and the action items with an owner and a date. It ends with two lines. How the team detected it. How the team must detect it the next time. Cause: the Amazon correction of error format. Test: the ticket closes with a link to the file.
-- **INC-02 (M, attested).** A postmortem names no person. It names a cause. Cause: the Google blameless postmortem. Test: the user reads the file.
-- **INC-03 (M, attested).** Each postmortem action item that changes a rule changes this file and `security/policy.yaml`. The rule gets a link to the postmortem. Cause: a flight rule has its rationale, so that the next crew knows why it exists. Test: the pull request that closes the ticket.
-- **INC-04 (M, attested).** After a compromise of a dependency or of an action, each CI cache is cleared, and each secret is rotated. Cause: Shai-Hulud 2.0 lived in caches. Test: the postmortem holds the commands and their output.
+- **INC-01 (M, attested).** Each never-event and each production failure gets a postmortem in `incident.postmortem_days` or fewer. The postmortem is a file in `incident.postmortems`, with the name `YYYY-MM-DD-<slug>.md`. It has a timeline with timestamps, the impact in numbers, the five whys, and the action items with an owner and a date. It ends with two lines. How the team detected it. How the team must detect it the next time. Cause: the Amazon correction of error format. Test: the ticket closes with a link to the file. Record: incident.
+- **INC-02 (M, attested).** A postmortem names no person. It names a cause. Cause: the Google blameless postmortem. Test: the user reads the file. Record: incident.
+- **INC-03 (M, attested).** Each postmortem action item that changes a rule changes this file and `security/policy.yaml`. The rule gets a link to the postmortem. Cause: a flight rule has its rationale, so that the next crew knows why it exists. Test: the pull request that closes the ticket. Record: incident.
+- **INC-04 (M, attested).** After a compromise of a dependency or of an action, each CI cache is cleared, and each secret is rotated. Cause: Shai-Hulud 2.0 lived in caches. Test: the postmortem holds the commands and their output. Record: incident.
 
 ## 12 Deviations
 
 - **DEV-01 (M, proven).** A deviation record has seven fields. The rule identifier, the place, the rationale, the risk, the name of the user as approver, the date, and the expiry. The place names the one route, file, package, or key of the record, and not a pattern. Each pipeline keeps its records in the file of `deviation.file` of its policy, and `scripts/deviations.ts` reads each one. Cause: MISRA Compliance:2020. Test: the policy gate of each pipeline refuses a record with a missing field or a pattern in the place.
 - **DEV-02 (M, proven).** A mandatory rule has no deviation record. A record that names a mandatory rule is a refusal. Test: `pnpm security:policy`.
 - **DEV-03 (M, proven).** A deviation that expires is a refusal on the next run. The cure is a fix or a new record with a new approval. A date after today, an expiry before the date, and a day that the calendar does not have are also refusals. A gate uses only a record that has not expired. Cause: an MEL item past its deadline grounds the aircraft. Test: `pnpm security:policy`.
+
+## 13 Attestation records
+
+A rule of the attested layer has no tool. Its record is the proof that a person did the check. The rules of this section apply to this file and to `docs/agents/bundle.md`. The gate `attest` of each pipeline reads them, and `scripts/attest.ts` holds the one check.
+
+- **REC-01 (M, proven).** Each rule line of the attested layer ends with its record kind. `Record: merge.` names a rule that the user does in the review of the pull request, and the merge is the signature. `Record: incident.` names a rule that applies to each file in `incident.postmortems`. `Record: watched.` names a rule that applies to each path in `attestation.watched`. Cause: one age limit for all attested rules gives a signature on each pull request. It can also give a no-go gate on the first day of a clone. Test: `pnpm security:attest` and `pnpm bundle:attest`.
+- **REC-02 (M, proven).** Each incident rule and each watched rule has a record in `attestation.file` for each place that HEAD holds. A record has eight fields. The rule, the place, the hash, the method, the observation, the signer, the date, and the commit. Cause: a rule with no record is a rule that no person ran. Test: `pnpm security:attest` and `pnpm bundle:attest`.
+- **REC-03 (M, proven).** A record is stale when the output of `git rev-parse HEAD:<place>` changes. A record of a watched rule is also stale after `attestation.days`. A stale record is a no-go. Cause: a check of a file that changed is a check of a different file. A postmortem has no age limit, because the incident does not change. Test: `pnpm security:attest` and `pnpm bundle:attest`.
+- **REC-04 (M, proven).** The signer of a record is the user. A record with the name of the agent is a refusal. Cause: rule ATT-04 of `docs/agents/accessibility.md`. The party that wrote the code does not sign the proof of the code. Test: `pnpm security:attest` and `pnpm bundle:attest`.
+- **REC-05 (M, proven).** The field `observed` names what the person saw. The word "pass" is not an observation. Cause: a record with no observation is a signature with no check. Test: `pnpm security:attest` and `pnpm bundle:attest`.
+- **REC-06 (M, proven).** The method of a record is one of `attestation.methods`. Cause: INCOSE gives four methods. Test: `pnpm security:attest` and `pnpm bundle:attest`.
 
 ## Sources
 

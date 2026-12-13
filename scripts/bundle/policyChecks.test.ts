@@ -10,6 +10,12 @@ import { type Policy } from './shared.ts'
 import { describe, expect, it } from 'vitest'
 
 const policyWith = (changes: Partial<Policy> = {}): Policy => ({
+  attestation: {
+    days: 90,
+    file: 'bundle/attestations.yaml',
+    methods: ['inspection'],
+    watched: {},
+  },
   build: {
     env: { LC_ALL: 'C', TZ: 'UTC' },
     inline_max_bytes: 1_024,

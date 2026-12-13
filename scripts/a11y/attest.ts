@@ -12,7 +12,7 @@ import { type Policy } from './policyChecks.ts'
 import assert from 'node:assert'
 
 const RULES_PATH = 'docs/agents/accessibility.md'
-const AGENT_NAMES = ['agent', 'assistant', 'claude', 'copilot', 'bot']
+export const AGENT_NAMES = ['agent', 'assistant', 'claude', 'copilot', 'bot']
 const ATTESTED = 'attested'
 
 const readRoutes = (policy: Policy): RouteRecord[] => {

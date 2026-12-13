@@ -1,0 +1,14 @@
+# One record per attested rule per place. Rules REC-01 to REC-06 in docs/agents/security.md.
+#
+# A record has eight fields.
+#   rule: the rule, such as HPT-08.
+#   place: the watched path or the postmortem file, such as .github/workflows.
+#   hash: the output of git rev-parse HEAD:<place> at the check.
+#   method: inspection, analysis, demonstration, or test.
+#   observed: what the person saw. The word "pass" is not an observation.
+#   signer: the name of the user. Rule REC-04 refuses the name of the agent.
+#   date: the date of the check, as YYYY-MM-DD.
+#   commit: the commit of the working tree at the check.
+#
+# The gate pnpm security:attest prints the hash of each place that has no record.
+[]
