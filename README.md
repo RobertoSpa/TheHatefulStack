@@ -50,24 +50,28 @@ this project, and it occurs one time. Each step has a condition before it. Do
 a step when its condition is true, then write its check. A `SessionStart` hook
 prints the steps that apply at this time.
 
+Each step starts with a key, such as `walking-skeleton`. The key is the name of the condition
+in `.claude/hooks/setupChecklist.py`. You can change the words of a step. Do not
+change its key. If a step has no key, the hook prints the step with a warning.
+
 A step that the template itself completes is not a milestone of a project.
 Delete that step with its condition in `.claude/hooks/setupChecklist.py`. A
 clone of the template inherits the work, and a check that travels with the
 clone reports work that no person did in that project.
 
-- [ ] The walking skeleton shows a name: write that name at the top of this file, in the place of `# Project name`. Then write one sentence below it.
-- [ ] The domain has a name: run the `domain-modeling` skill, which writes `CONTEXT.md` and `docs/adr/`.
-- [ ] The first feature has code: do the `graphify` setup.
-- [ ] The first screen renders: do the `impeccable` setup.
-- [ ] The first route renders: write its record in `a11y/routes.yaml` with the three axes, then write the golden files that `a11y/policy.yaml` names. Read `docs/agents/accessibility.md` first.
-- [ ] The first route has no safe mode: write its record in `resilience/routes.yaml` with its core text, its safe mode, and its dependencies. Read `docs/agents/resilience.md` first.
-- [ ] The first page ships to users: in `bundle/policy.yaml`, move its route to the stage `measured`. Then run `pnpm bundle:write`. Read `docs/agents/bundle.md` first.
-- [ ] A deploy target exists: make the host send the Brotli files at the quality of `measure.brotli_quality` in `bundle/policy.yaml`. Rule BYTE-01 measures that quality. Keep each `.map` file and the folder `dist/.vite/` out of the upload. Rule MAP-02. Then do the four exposure steps. Copy the adapter of the host from `exposure/adapters/` to the place that the host reads. Upload the files of `reports/exposure/manifest.json` and nothing else. Write `public/.well-known/security.txt` with a `Contact` line and an `Expires` line. Set `live.url` in `exposure/policy.yaml`, add `live` to `gates`, and add the host of that URL with `:443` to `allowed-endpoints` in `.github/workflows/exposure.yml`. Then send the domain to hstspreload.org. Rules OUT-07, OUT-08, PROBE-03, and HDR-04.
-- [ ] The first interactive component exists: add `axe-core`, `@axe-core/playwright` and `html-validate`. Then turn on the axe run and the markup run in `pnpm a11y:tree` and `pnpm a11y:static`.
-- [ ] The palette is complete: add `apca-w3`, then turn on the APCA note of rule COLOR-07 in `pnpm a11y:tokens`.
-- [ ] `src/shared/ui/` holds a primitive: add `@guidepup/virtual-screen-reader` and write the announce golden files. Rule EV-07 makes the result a note and not a statement about a real screen reader.
-- [ ] The folder `apps/api` exists: add `dependency-cruiser` with the Clean Architecture layers. Then set `server.kind` in `exposure/policy.yaml`, write the one module `server.authorize`, and give each non-public route its audience in `exposure/routes.yaml`. Read each record in the review, and read the query of each handler with a parameter. Rules ROUTE-05, ROUTE-06, and ROUTE-08.
-- [ ] The first migration exists: set `data.kind` in `exposure/policy.yaml`, and list each table that the role `anon` reads in `data.postgres.anon_readable`. Run the tests of the data layer on the real engine before each release. Read `docs/agents/exposure.md` first. Rules DATA-01 and DATA-08.
-- [ ] The first module in `src/` has logic: run `pnpm test:mutation`. Then increase the Stryker floor in `stryker.config.json` from 60 to the score that this project holds. On each pull request and on each push to `main`, the `Mutation` workflow runs with `--incremental`. Each Monday, the workflow runs with `--force`.
+- [ ] `walking-skeleton`: The walking skeleton shows a name: write that name at the top of this file. It replaces `# Project name`. Then write one sentence below it.
+- [ ] `domain-has-a-name`: The domain has a name: run the `domain-modeling` skill, which writes `CONTEXT.md` and `docs/adr/`.
+- [ ] `first-feature-has-code`: The first feature has code: do the `graphify` setup.
+- [ ] `first-screen-renders`: The first screen renders: do the `impeccable` setup.
+- [ ] `first-route-renders`: The first route renders: write its record in `a11y/routes.yaml` with the three axes. Then write the golden files that `a11y/policy.yaml` names. Read `docs/agents/accessibility.md` first.
+- [ ] `first-route-has-no-safe-mode`: The first route has no safe mode: write its record in `resilience/routes.yaml`. The record holds its core text, its safe mode, and its dependencies. Read `docs/agents/resilience.md` first.
+- [ ] `first-page-ships`: The first page ships to users: in `bundle/policy.yaml`, move its route to the stage `measured`. Then run `pnpm bundle:write`. Read `docs/agents/bundle.md` first.
+- [ ] `deploy-target-exists`: A deploy target exists: make the host send the Brotli files at the quality of `measure.brotli_quality` in `bundle/policy.yaml`. Rule BYTE-01 measures that quality. Keep each `.map` file and the folder `dist/.vite/` out of the upload. Rule MAP-02. Then do the four exposure steps. Copy the adapter of the host from `exposure/adapters/` to the place that the host reads. Upload the files of `reports/exposure/manifest.json` and nothing else. Write `public/.well-known/security.txt` with a `Contact` line and an `Expires` line. Set `live.url` in `exposure/policy.yaml`, add `live` to `gates`, and add the host of that URL with `:443` to `allowed-endpoints` in `.github/workflows/exposure.yml`. Then send the domain to hstspreload.org. Rules OUT-07, OUT-08, PROBE-03, and HDR-04.
+- [ ] `first-interactive-component-exists`: The first interactive component exists: add `axe-core`, `@axe-core/playwright` and `html-validate`. Then turn on the axe run and the markup run in `pnpm a11y:tree` and `pnpm a11y:static`.
+- [ ] `palette-is-complete`: The palette is complete: add `apca-w3`, then turn on the APCA note of rule COLOR-07 in `pnpm a11y:tokens`.
+- [ ] `ui-holds-a-primitive`: `src/shared/ui/` holds a primitive: add `@guidepup/virtual-screen-reader` and write the announce golden files. Rule EV-07 makes the result a note and not a statement about a real screen reader.
+- [ ] `apps-api`: The folder `apps/api` exists: add `dependency-cruiser` with the Clean Architecture layers. Then set `server.kind` in `exposure/policy.yaml`, write the one module `server.authorize`, and give each non-public route its audience in `exposure/routes.yaml`. Read each record in the review, and read the query of each handler with a parameter. Rules ROUTE-05, ROUTE-06, and ROUTE-08.
+- [ ] `first-migration-exists`: The first migration exists: set `data.kind` in `exposure/policy.yaml`. Then list each table that the role `anon` reads in `data.postgres.anon_readable`. Run the tests of the data layer on the real engine before each release. Read `docs/agents/exposure.md` first. Rules DATA-01 and DATA-08.
+- [ ] `first-module-has-logic`: The first module in `src/` has logic: run `pnpm test:mutation`. Then increase the Stryker floor in `stryker.config.json` from 60 to the score that this project holds. On each pull request and on each push to `main`, the `Mutation` workflow runs with `--incremental`. Each Monday, the workflow runs with `--force`.
 
 Note: `pnpm test:mutation` stops with an error while `src/` has no module to mutate. The CI job finds this condition and does not run Stryker.
