@@ -47,6 +47,8 @@ Each rule sits in one layer. The layer names what refuses the violation.
 - **proven.** A tool gives the answer, and no person reads the result. MISRA calls such a rule decidable.
 - **attested.** No tool gives the answer. A person reads the route and signs a record. The signature expires.
 
+The word `pending` in the layer field is not a layer. It marks a rule that has no full test in the template. A setup step of `README.md` or a selection of the project adds that test. The rule line names that step or that selection. When the test exists, move the rule to its layer.
+
 The layers rank from strong to weak. A rule in a weak layer that a strong layer can hold is a defect of this file. The key `layer.promotion_is_mandatory` makes that defect a refusal. When a new tool can answer an attested rule, move the rule to the proven layer in the same week.
 
 ## The sign-in, before the first change to a file
@@ -147,7 +149,7 @@ The time-out before the merge is the command `pnpm gates`, which runs this pipel
 
 ## 9 Color and contrast
 
-- **COLOR-01 (M, proven, WCAG 1.4.3 + 1.4.6).** Each color of the product lives in `tokens.file`. A color literal in a different file is a refusal. Cause: contrast that a person samples from a screenshot misses each state that no one opened. A palette with a proof misses none. Test: `stylelint`, `eslint` with the project rule, and `pnpm a11y:tokens`.
+- **COLOR-01 (M, pending, WCAG 1.4.3 + 1.4.6).** Each color of the product lives in `tokens.file`. A color literal in a different file is a refusal. Cause: contrast that a person samples from a screenshot misses each state that no one opened. A palette with a proof misses none. Test: `stylelint`, `eslint` with the project rule, and `pnpm a11y:tokens`. Waits for: the selection of a styling tool, which adds `stylelint`.
 - **COLOR-02 (M, proven, WCAG 1.4.3 + 1.4.6).** Each pair of `a11y/tokens.yaml` obeys the minimum of `contrast` for its `kind`. Cause: WCAG 1.4.6 gives 7 to 1 for text. This project uses the AAA number at the AA level. Test: `pnpm a11y:tokens` calculates each pair.
 - **COLOR-03 (M, proven, project).** A foreground and a background that can occur together on the screen have a pair in `a11y/tokens.yaml`. Cause: a pair that the file does not hold is a pair that the gate did not read. Test: `pnpm a11y:tokens` reads the built style sheet and lists each pair that it finds and the file does not hold.
 - **COLOR-04 (M, proven, WCAG 1.4.11).** The boundary of a control and a graphic that gives meaning obey `contrast.non_text_min` against each color adjacent to it. Cause: the user with low vision finds the edge of the field by the edge alone. Test: `pnpm a11y:tokens`.
@@ -168,7 +170,7 @@ The time-out before the merge is the command `pnpm gates`, which runs this pipel
 
 ## 11 Motion and timing
 
-- **MOT-01 (M, proven, WCAG 2.3.3).** Each animation reads `prefers-reduced-motion`. Cause: the user with a vestibular disorder gets symptoms from motion that the user did not start. Test: `stylelint` rule `a11y/media-prefers-reduced-motion`, and `pnpm a11y:tree`.
+- **MOT-01 (M, pending, WCAG 2.3.3).** Each animation reads `prefers-reduced-motion`. Cause: the user with a vestibular disorder gets symptoms from motion that the user did not start. Test: `stylelint` rule `a11y/media-prefers-reduced-motion`, and `pnpm a11y:tree`. Waits for: the selection of a styling tool, which adds `stylelint`.
 - **MOT-02 (M, proven, WCAG 2.3.3).** In the reduced run, no animation moves an element in space. The key `motion.reduced_motion_spatial_allowed` is false. Cause: the symptom comes from the movement and not from the animation. Test: `pnpm a11y:tree` opens each route two times and compares the two runs.
 - **MOT-03 (M, proven, WCAG 2.3.3).** In the reduced run, an opacity change and a color change stay. Their duration is `motion.reduced_motion_duration_ms_max` or less. Cause: a run that turns each animation off hides the state change from each user. The `impeccable` skill refuses that run. Test: `pnpm a11y:tree`.
 - **MOT-04 (M, proven, WCAG 1.4.2 + 2.2.2).** No media and no motion starts by itself. The key `motion.autoplay_allowed` is false. Cause: audio that starts by itself hides the voice of the screen reader. Test: `pnpm a11y:static` and `eslint-plugin-jsx-a11y` rule `no-distracting-elements`.

@@ -27,7 +27,7 @@ The categories come from MISRA Compliance:2020.
 - **R, required.** A deviation is possible. It must have a record in `security/deviations.yaml`, with a rationale, the approval of the user, and an expiry date. The key `deviation.max_days` gives the longest life of a deviation.
 - **A, advisory.** The agent can skip the rule. The skip must have one line in the chat that names the rule and the cause.
 
-The layer names what refuses the violation. The three layers are in the section "The three layers" of `docs/agents/accessibility.md`. A rule of this file uses the same three names.
+The layer names what refuses the violation. The three layers are in the section "The three layers" of `docs/agents/accessibility.md`. A rule of this file uses the same three names, or the word `pending` of that section.
 
 No answer is no-go. If a test gives no answer, the answer is no.
 
@@ -121,11 +121,11 @@ The shape of the code is the domain of `tiger-style`. These rules name the secur
 
 This section applies when the project ships an artifact or a deploy. A private repository on a free plan has no artifact attestation, so no rule has one.
 
-- **REL-01 (R, proven).** Each release has an SBOM in the format `release.sbom_format`, made by `pnpm sbom`, as a release asset. Cause: the CISA 2026 minimum elements. Test: the release workflow.
-- **REL-02 (M, proven).** The build is reproducible. The release workflow builds two times, in two clean directories, and compares the hash of `dist/`. A different hash is a refusal. Cause: a build that gives two outputs from one input has a hidden input. Test: the release workflow.
-- **REL-03 (M, proven).** A published version does not change. A bad version gets a new version and a deprecation note. Cause: Semantic Versioning, and the npm registry refuses a re-publish. Test: the registry.
+- **REL-01 (R, pending).** Each release has an SBOM in the format `release.sbom_format`, made by `pnpm sbom`, as a release asset. Cause: the CISA 2026 minimum elements. Test: the release workflow. Waits for: a deploy target, the step "A deploy target exists" of the setup list in `README.md`.
+- **REL-02 (M, pending).** The build is reproducible. The release workflow builds two times, in two clean directories, and compares the hash of `dist/`. A different hash is a refusal. Cause: a build that gives two outputs from one input has a hidden input. Test: the release workflow. Waits for: a deploy target, the step "A deploy target exists" of the setup list in `README.md`.
+- **REL-03 (M, pending).** A published version does not change. A bad version gets a new version and a deprecation note. Cause: Semantic Versioning, and the npm registry refuses a re-publish. Test: the registry. Waits for: a deploy target, the step "A deploy target exists" of the setup list in `README.md`.
 - **REL-04 (M, proven).** A publish uses trusted publishing with OIDC. No npm token exists. Cause: CI-07. Test: `zizmor` with the `use-trusted-publishing` audit.
-- **REL-05 (M, proven).** A deploy goes to one target first, waits `release.bake_minutes`, and reads the alarms. Only then it goes to the rest. An alarm rolls the deploy back with no person in the loop. Cause: the AWS one-box deploy. Test: the deploy workflow.
+- **REL-05 (M, pending).** A deploy goes to one target first, waits `release.bake_minutes`, and reads the alarms. Only then it goes to the rest. An alarm rolls the deploy back with no person in the loop. Cause: the AWS one-box deploy. Test: the deploy workflow. Waits for: a deploy target, the step "A deploy target exists" of the setup list in `README.md`.
 
 ## 8 Vulnerability response
 
