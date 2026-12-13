@@ -106,6 +106,28 @@ describe('attestationProblems', () => {
     expect(problems[0]).toContain('Rule ATT-04')
   })
 
+  it.each([{ signer: 'Ana Abbot' }, { signer: 'Botelho' }])(
+    'accepts the signer $signer, whose name holds an agent word inside a longer word',
+    ({ signer }) => {
+      expect(
+        attestationProblems(
+          [recordWith({ signer })],
+          contextWith({ agentNames: ['bot'] }),
+        ),
+      ).toStrictEqual([])
+    },
+  )
+
+  it('refuses the signer Code Bot, whose name holds the agent word bot', () => {
+    const problems = attestationProblems(
+      [recordWith({ signer: 'Code Bot' })],
+      contextWith({ agentNames: ['bot'] }),
+    )
+
+    expect(problems).toHaveLength(1)
+    expect(problems[0]).toContain('Rule ATT-04')
+  })
+
   it.each([
     { observed: 'pass' },
     { observed: 'OK' },

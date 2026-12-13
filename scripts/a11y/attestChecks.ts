@@ -150,13 +150,8 @@ const signerProblems = (
   assert(Array.isArray(agentNames))
 
   const problems: string[] = []
-  const signer = (record.signer ?? '').trim().toLowerCase()
-
-  if (signer.length === 0) {
-    return problems
-  }
-
-  const byAgent = agentNames.some((name) => signer.includes(name))
+  const words = (record.signer ?? '').toLowerCase().split(/[^a-z]+/u)
+  const byAgent = agentNames.some((name) => words.includes(name))
 
   if (byAgent) {
     problems.push(
