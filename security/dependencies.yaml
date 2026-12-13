@@ -9,6 +9,9 @@
   without: the same as react
   lines: 20000
   since: 2026-09-20
+- name: '@axe-core/playwright'
+  cause: runs axe-core on each route for pnpm a11y:axe
+  since: 2026-12-13
 - name: '@babel/core'
   cause: runs the React Compiler preset in the build
   since: 2026-10-26

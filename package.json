@@ -10,6 +10,7 @@
   "scripts": {
     "a11y": "node scripts/accessibility.ts",
     "a11y:attest": "node scripts/accessibility.ts attest",
+    "a11y:axe": "node scripts/accessibility.ts axe",
     "a11y:keyboard": "node scripts/accessibility.ts keyboard",
     "a11y:policy": "node scripts/accessibility.ts policy",
     "a11y:static": "node scripts/accessibility.ts static",
@@ -70,6 +71,7 @@
     "react-dom": "19.3.0"
   },
   "devDependencies": {
+    "@axe-core/playwright": "4.14.1",
     "@babel/core": "8.1.5",
     "@feature-sliced/steiger-plugin": "0.8.2",
     "@playwright/test": "1.65.2",

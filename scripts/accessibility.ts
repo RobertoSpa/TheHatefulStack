@@ -1,4 +1,5 @@
 import { checkAttest } from './a11y/attest.ts'
+import { checkAxe } from './a11y/axe.ts'
 import { checkKeyboard } from './a11y/keyboard.ts'
 import { checkPolicy } from './a11y/policy.ts'
 import { type Policy } from './a11y/policyChecks.ts'
@@ -10,6 +11,7 @@ import { POLICY_PATHS, readPolicy } from './policies.ts'
 
 const GATES: Record<string, Gate<Policy>> = {
   attest: checkAttest,
+  axe: checkAxe,
   keyboard: checkKeyboard,
   policy: checkPolicy,
   static: checkStatic,
