@@ -18,6 +18,8 @@ attestation:
     - analysis
     - demonstration
     - test
+  # The record of each line stop. Rule HPT-07.
+  stops: security/stops.yaml
   # The paths that each watched rule watches. A change of one kills its record.
   watched: {}
 
