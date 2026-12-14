@@ -10,6 +10,7 @@ import {
 import { type Outcome } from './gates.ts'
 import { objectIdAtHead, trackedFiles } from './git.ts'
 import { exists, readText, readYaml, today } from './io.ts'
+import { type Stop, stopProblems } from './stopChecks.ts'
 import assert from 'node:assert'
 
 const PLACES_MAX = 10_000
@@ -40,6 +41,7 @@ const placesOf = (
 ): string[] => {
   assert(rule.length > 0)
   assert(kind !== 'merge')
+  assert(kind !== 'stop')
 
   if (kind === 'watched') {
     return policy.watched[rule] ?? []
@@ -64,7 +66,7 @@ const duesOf = (
   const dues: Due[] = []
 
   for (const [rule, kind] of Object.entries(kinds)) {
-    if (kind === 'merge') {
+    if (kind === 'merge' || kind === 'stop') {
       continue
     }
 
@@ -106,6 +108,53 @@ const watchedProblems = (
   )
 
   return [...unlisted, ...absent]
+}
+
+export const readStops = (
+  file: string,
+): { problems: string[]; stops: Stop[] } => {
+  assert(file.length > 0)
+  assert(file.endsWith('.yaml'))
+
+  if (!exists(file)) {
+    return { problems: [`${file} is missing. Rule REC-01.`], stops: [] }
+  }
+
+  const stops = readYaml<null | Record<string, string> | Stop[]>(file) ?? []
+
+  if (!Array.isArray(stops)) {
+    return { problems: [`${file} is not a list. Rule REC-01.`], stops: [] }
+  }
+
+  return { problems: [], stops }
+}
+
+const stopFileProblems = (
+  kinds: Record<string, RecordKind>,
+  policy: AttestationPolicy,
+): string[] => {
+  assert(typeof kinds === 'object')
+  assert(typeof policy === 'object')
+
+  const stopRules = Object.keys(kinds).filter((rule) => kinds[rule] === 'stop')
+
+  if (stopRules.length === 0) {
+    return []
+  }
+
+  if (policy.stops === undefined) {
+    return [
+      `${stopRules.join(', ')} records stops, and attestation.stops names no file. Rule REC-01.`,
+    ]
+  }
+
+  const read = readStops(policy.stops)
+
+  if (read.problems.length > 0) {
+    return read.problems
+  }
+
+  return stopProblems(read.stops, today())
 }
 
 const readRecords = (file: string): AttestRecord[] => {
@@ -156,6 +205,7 @@ export const checkRecords = (
     problems: [
       ...problems,
       ...watchedProblems(kinds, policy),
+      ...stopFileProblems(kinds, policy),
       ...recordProblems(records, dues, context),
     ],
   }

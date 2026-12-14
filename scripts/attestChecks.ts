@@ -5,6 +5,7 @@ export type AttestationPolicy = {
   days: number
   file: string
   methods: string[]
+  stops?: string
   watched: Record<string, string[]>
 }
 
@@ -34,11 +35,11 @@ export type RecordContext = {
   today: string
 }
 
-export type RecordKind = 'incident' | 'merge' | 'watched'
+export type RecordKind = 'incident' | 'merge' | 'stop' | 'watched'
 
 const ATTESTED_LINE = /^- \*\*([A-Z]+-\d{2}) \([A-Z], attested\b[^\n]*$/gmu
 const KIND = /Record: (\w+)\.$/u
-const KINDS: RecordKind[] = ['incident', 'merge', 'watched']
+const KINDS: RecordKind[] = ['incident', 'merge', 'stop', 'watched']
 const REQUIRED_FIELDS = [
   'commit',
   'date',
@@ -75,7 +76,7 @@ export const kindsOf = (
       kinds[id] = kind
     } else {
       problems.push(
-        `${id} is attested and names no record kind. End the rule line with "Record: merge.", "Record: incident.", or "Record: watched.". Rule REC-01.`,
+        `${id} is attested and names no record kind. End the rule line with "Record: merge.", "Record: incident.", "Record: stop.", or "Record: watched.". Rule REC-01.`,
       )
     }
   }
@@ -98,7 +99,7 @@ const fieldProblems = (record: AttestRecord): string[] => {
 }
 
 // A day of the calendar, so that 2026-02-31 does not roll over to March.
-const isCalendarDay = (date: string): boolean => {
+export const isCalendarDay = (date: string): boolean => {
   assert(typeof date === 'string')
 
   if (!ISO_DATE.test(date)) {
