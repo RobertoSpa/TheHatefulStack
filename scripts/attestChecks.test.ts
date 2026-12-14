@@ -59,11 +59,17 @@ describe('kindsOf', () => {
     const text = RULES.replace(' Record: watched.', '')
 
     expect(kindsOf(text).problems).toStrictEqual([
-      'HPT-08 is attested and names no record kind. End the rule line with "Record: merge.", "Record: incident.", or "Record: watched.". Rule REC-01.',
+      'HPT-08 is attested and names no record kind. End the rule line with "Record: merge.", "Record: incident.", "Record: stop.", or "Record: watched.". Rule REC-01.',
     ])
   })
 
-  it('refuses a record kind that is not one of the three', () => {
+  it('reads the record kind stop', () => {
+    const text = RULES.replace('Record: merge.', 'Record: stop.')
+
+    expect(kindsOf(text).kinds['HPT-05']).toBe('stop')
+  })
+
+  it('refuses a record kind that is not one of the four', () => {
     const text = RULES.replace('Record: merge.', 'Record: release.')
 
     expect(kindsOf(text).problems).toHaveLength(1)

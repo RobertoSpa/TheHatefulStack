@@ -1,0 +1,7 @@
+# One record per line stop. Rule HPT-07 in docs/agents/security.md.
+# `pnpm stops <FROM> <TO>` prints the count of stops between two days.
+#
+# A record has two fields.
+#   date: the day of the stop, as YYYY-MM-DD.
+#   cause: the defect that stopped the line.
+[]
