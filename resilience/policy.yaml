@@ -8,6 +8,7 @@ gates:
 
 deviation:
   file: resilience/deviations.yaml
+  # No source gives 30. The MEL repair categories of 14 CFR 91.213 give the expiry.
   max_days: 30
 
 # Each rule sits in one layer. The layer says what refuses the violation.
@@ -60,17 +61,21 @@ boundary:
   # The static fallback in index.html. A CSS delay shows it when no script
   # replaced it in time. Rule BND-04.
   fallback_text: The page cannot load. Reload the page, or try again later.
+  # No source gives this value. Rule BND-04 uses it.
   fallback_delay_ms: 5000
 
 # The network. Rules NET-01 to NET-05.
 network:
   client: src/shared/infrastructure/httpClient.ts
+  # No source gives this value. Rule NET-01 uses it.
   timeout_ms: 5000
+  # No source gives this value. Google SRE permits three attempts.
   retry_max: 2
   # Only a method with no side effect gets a retry. A POST never does.
   retry_methods:
     - GET
     - HEAD
+  # No source gives this value. Rule NET-02 uses it.
   backoff_base_ms: 200
   # The retry budget of one tab. Rule NET-05.
   retry_budget_per_tab: 10
@@ -110,6 +115,7 @@ fault:
 
 incident:
   postmortems: docs/postmortems
+  # No source gives this value for the postmortem deadline.
   postmortem_days: 3
   never_events:
     - a merge with a no-go from pnpm resilience
