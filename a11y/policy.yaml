@@ -106,8 +106,11 @@ conformance:
   # Deque measured these three numbers for WCAG 2.2. They are the cause of the
   # attested layer. A green pipeline is not a conformance statement.
   automation_ceiling:
+    # The axe-core map of WCAG 2.2 fully automates 23 criteria, 29.5%.
     full_percent: 29.5
+    # The axe-core map of WCAG 2.2 automates 8 criteria in part, 10.3%.
     partial_percent: 10.3
+    # The axe-core map of WCAG 2.2 does not automate 47 criteria, 60.2%.
     manual_percent: 60.2
 
 # The class of a route comes from three axes. The strictest axis wins.
@@ -129,8 +132,11 @@ criticality:
       assisted: C2
       alternate_route: C3
   attestation_days:
+    # No source gives this value. Rule ATT-03 uses it.
     C1: 30
+    # No source gives this value. Rule ATT-03 uses it.
     C2: 90
+    # No source gives this value. Rule ATT-03 uses it.
     C3: 180
   # A required rule on a C1 route takes no deviation record.
   deviation_forbidden:
@@ -138,59 +144,86 @@ criticality:
 
 contrast:
   model: wcag2
+  # WCAG 2.2 SC 1.4.6 Contrast (Enhanced) asks for 7:1 for text.
   text_min: 7
+  # WCAG 2.2 SC 1.4.6 asks for 4.5:1 for large-scale text.
   large_text_min: 4.5
+  # WCAG 2.2 SC 1.4.11 Non-text Contrast asks for 3:1.
   non_text_min: 3
+  # The WCAG 2.2 term large scale starts at 18 point.
   large_text_pt: 18
+  # The WCAG 2.2 term large scale starts at 14 point bold.
   large_text_bold_pt: 14
   # APCA left the WCAG 3 draft in 2023, and the 2026 draft has no contrast
   # algorithm. The Lc value is a note in the report and never a refusal.
   apca_reports_only: true
 
 target:
+  # WCAG 2.2 SC 2.5.5 Target Size (Enhanced) asks for 44 by 44 CSS pixels.
   min_css_px: 44
+  # WCAG 2.2 SC 2.5.8 gives a 24 CSS pixel circle for the spacing of a target.
   spacing_css_px: 24
 
 text_spacing:
+  # WCAG 2.2 SC 1.4.12 Text Spacing gives 1.5 times the font size.
   line_height_min: 1.5
+  # WCAG 2.2 SC 1.4.12 Text Spacing gives 2 times the font size.
   paragraph_min: 2
+  # WCAG 2.2 SC 1.4.12 Text Spacing gives 0.12 times the font size.
   letter_min: 0.12
+  # WCAG 2.2 SC 1.4.12 Text Spacing gives 0.16 times the font size.
   word_min: 0.16
 
 reflow:
+  # WCAG 2.2 SC 1.4.10 Reflow gives a width of 320 CSS pixels.
   width_css_px: 320
+  # WCAG 2.2 SC 1.4.10 Reflow gives a height of 256 CSS pixels.
   height_css_px: 256
+  # The note of WCAG 2.2 SC 1.4.10: 320 CSS pixels is 1280 at 400% zoom.
   zoom_percent: 400
 
 line_length:
+  # WCAG 2.2 SC 1.4.8 Visual Presentation gives 80 characters or fewer.
   max_characters: 80
+  # WCAG 2.2 SC 1.4.8 Visual Presentation gives 40 characters for CJK.
   max_characters_cjk: 40
 
 focus:
+  # WCAG 2.2 SC 2.4.13 Focus Appearance gives a 2 CSS pixel perimeter.
   perimeter_min_css_px: 2
+  # No source gives this value. WCAG 2.2 SC 2.4.13 gives 2 CSS pixels.
   outline_min_css_px: 4
+  # WCAG 2.2 SC 2.4.13 Focus Appearance asks for 3:1 between the two states.
   contrast_min: 3
+  # WCAG 2.2 SC 2.4.12 Focus Not Obscured (Enhanced) hides no part.
   obscured_percent_max: 0
 
 motion:
+  # WCAG 2.2 SC 2.3.2 Three Flashes: three flashes in one second or fewer.
   flashes_per_second_max: 3
   # The reduced run keeps no movement in space. A transform, a parallax, and a
   # scroll animation are movement in space. An opacity change and a color
   # change are not, and they carry the state that the user must see. A run with
   # no feedback at all hides that state.
   reduced_motion_spatial_allowed: false
+  # No source gives this value. Rule MOT-03 uses it.
   reduced_motion_duration_ms_max: 200
   autoplay_allowed: false
 
 timing:
+  # Nielsen: 0.1 second is the limit for direct manipulation.
   response_instant_ms: 100
+  # Nielsen: 1 second is the limit before the user feels the wait.
   response_notice_ms: 1000
+  # Doherty and Thadani, 1982: feedback in 400 ms keeps the attention.
   doherty_ms: 400
   # WCAG 2.2.1 gives the user 10 times the default and 10 extensions.
   limit_extension_factor: 10
+  # WCAG 2.2 SC 2.2.1 Timing Adjustable gives ten extensions or more.
   limit_extension_count: 10
 
 layout:
+  # Core Web Vitals call 0.1 good. No source gives 0. Rule SIZE-08 uses it.
   cumulative_layout_shift_max: 0
 
 axe:
@@ -318,7 +351,9 @@ fuzz:
     - ArrowRight
     - Home
     - End
+  # No source gives this value. Rule EV-06 uses it.
   steps_per_route: 400
+  # No source gives this value. Rule EV-06 uses it.
   seed: 1
   invariants:
     - focus_stays_in_the_document
@@ -343,6 +378,7 @@ attestation:
 
 deviation:
   file: a11y/deviations.yaml
+  # No source gives 30. The MEL repair categories of 14 CFR 91.213 give the expiry.
   max_days: 30
 
 # INCOSE rejects these words in a requirement. No tool can decide them. The
@@ -372,6 +408,7 @@ schedule:
 
 incident:
   postmortems: docs/postmortems
+  # No source gives this value for the postmortem deadline.
   postmortem_days: 3
   never_events:
     - a merge with a no-go from pnpm a11y
