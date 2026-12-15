@@ -1,3 +1,5 @@
+import { readText } from './io.ts'
+import { POLICY_PATHS } from './policies.ts'
 import {
   citationProblems,
   collisionProblems,
@@ -5,6 +7,7 @@ import {
   isIdentifier,
   parseRules,
   ruleLinesOf,
+  uncausedNumberProblems,
   unparsedProblems,
 } from './rules.ts'
 import { describe, expect, it } from 'vitest'
@@ -174,5 +177,69 @@ describe('unparsedProblems', () => {
     expect(
       unparsedProblems(rulesText, parseRules(rulesText), 'DOC-01'),
     ).toHaveLength(1)
+  })
+})
+
+describe('uncausedNumberProblems', () => {
+  const policyOf = (...lines: string[]) => ({
+    file: 'x/policy.yaml',
+    text: [...lines, ''].join('\n'),
+  })
+
+  it('names a numeric key with no comment line above it', () => {
+    const policy = policyOf('network:', '  timeout_ms: 5000')
+
+    expect(uncausedNumberProblems(policy)).toStrictEqual([
+      'x/policy.yaml line 2: timeout_ms has no comment line of 5 words or more directly above it.',
+    ])
+  })
+
+  it('passes a numeric key under a comment of five words', () => {
+    const policy = policyOf('  # A call ends after five seconds.', '  a: 5')
+
+    expect(uncausedNumberProblems(policy)).toStrictEqual([])
+  })
+
+  it('refuses a comment of four words', () => {
+    const policy = policyOf('  # A call ends there.', '  a: 5')
+
+    expect(uncausedNumberProblems(policy)).toHaveLength(1)
+  })
+
+  it('refuses a comment with a blank line between it and the key', () => {
+    const policy = policyOf('# A call ends after five seconds.', '', 'a: 5')
+
+    expect(uncausedNumberProblems(policy)).toHaveLength(1)
+  })
+
+  it.each([
+    ['a decimal', 'large_text_min: 4.5'],
+    ['an exponent', 'bytes_max: 1e3'],
+    ['an uppercase key', '  S1: 1'],
+    ['a key in a list item', '  - margin: 5'],
+    ['a key with a comment on its own line', '  a: 5 # the cause'],
+  ])('names %s', (_, line) => {
+    expect(uncausedNumberProblems(policyOf('top:', line))).toHaveLength(1)
+  })
+
+  it.each([
+    ['a quoted number', "weekly_time_utc: '06:00'"],
+    ['a word', 'pin: sha'],
+    ['a boolean', 'pin_exact: true'],
+    ['a parent key', 'deadline_days:'],
+    ['a version string', 'tool: 1.2.3'],
+  ])('passes %s', (_, line) => {
+    expect(uncausedNumberProblems(policyOf('top:', line))).toStrictEqual([])
+  })
+
+  it.each([
+    POLICY_PATHS.a11y,
+    POLICY_PATHS.bundle,
+    POLICY_PATHS.resilience,
+    POLICY_PATHS.security,
+  ])('finds a cause above each number of %s', (file) => {
+    expect(
+      uncausedNumberProblems({ file, text: readText(file) }),
+    ).toStrictEqual([])
   })
 })

@@ -180,6 +180,67 @@ export const unparsedProblems = (
   ]
 }
 
+const NUMERIC_KEY = /^ *(?:- )?([A-Za-z_]\w*): ([-+.\w]+) *$/u
+const TRAILING_COMMENT = / #.*$/u
+const COMMENT = /^ *#(.*)$/u
+const CAUSE_WORDS_MIN = 5
+
+const causeWordCountOf = (line: string): number => {
+  assert(typeof line === 'string')
+  assert(line.length <= LINES_MAX)
+
+  const comment = COMMENT.exec(line)
+
+  if (comment === null) {
+    return 0
+  }
+
+  const count = (comment[1] ?? '').split(/\s+/u).filter(Boolean).length
+
+  assert(count >= 0)
+
+  return count
+}
+
+const numericKeyOf = (line: string): string | undefined => {
+  assert(typeof line === 'string')
+  assert(!line.includes('\n'))
+
+  const [, key, value] =
+    NUMERIC_KEY.exec(line.replace(TRAILING_COMMENT, '')) ?? []
+
+  if (key === undefined) {
+    return undefined
+  }
+
+  return Number.isFinite(Number(value)) ? key : undefined
+}
+
+export const uncausedNumberProblems = (policy: RuleSource): string[] => {
+  assert(policy.file.endsWith('.yaml'))
+  assert(policy.text.length > 0)
+
+  const lines = policy.text.split('\n')
+  const problems: string[] = []
+
+  assert(lines.length <= LINES_MAX)
+
+  for (const [index, line] of lines.entries()) {
+    const key = numericKeyOf(line)
+    const above = index > 0 ? (lines[index - 1] ?? '') : ''
+
+    if (key !== undefined && causeWordCountOf(above) < CAUSE_WORDS_MIN) {
+      problems.push(
+        `${policy.file} line ${index + 1}: ${key} has no comment line of ${CAUSE_WORDS_MIN} words or more directly above it.`,
+      )
+    }
+  }
+
+  assert(problems.length <= lines.length)
+
+  return problems
+}
+
 const sourceCitationProblems = (
   source: RuleSource,
   known: Set<string>,
