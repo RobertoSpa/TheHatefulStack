@@ -10,6 +10,7 @@ gates:
 # The records of the attested rules. Rules REC-01 to REC-06 of docs/agents/security.md.
 attestation:
   file: bundle/attestations.yaml
+  # No source gives this value for the age of a record.
   days: 90
   methods:
     - inspection
@@ -23,6 +24,7 @@ attestation:
 
 deviation:
   file: bundle/deviations.yaml
+  # No source gives 30. The MEL repair categories of 14 CFR 91.213 give the expiry.
   max_days: 30
 
 # Vite reads this block through scripts/bundle/viteBuild.ts. Rule BSOT-01.
@@ -37,6 +39,7 @@ build:
     TZ: UTC
 
 measure:
+  # No source gives this value. Rule BYTE-01 uses it.
   brotli_quality: 11
   sizes_file: bundle/sizes.json
   # Vite writes the manifest and the module list here. No user downloads them.
@@ -56,13 +59,17 @@ files:
     extensions: [.js]
     rule: BUD-05
     compress: true
+    # 64 KiB, the smallest round limit above the 59,107 wire bytes of React.
     max_wire: 65536
+    # 256 KiB, the smallest round limit above the 221,755 raw bytes of React.
     max_raw: 262144
   style:
     extensions: [.css]
     rule: BUD-06
     compress: true
+    # No source gives this value for the style file limit.
     max_wire: 20480
+    # No source gives this value for the style file limit.
     max_raw: 102400
   html:
     extensions: [.html]
@@ -70,18 +77,23 @@ files:
     compress: true
     # RFC 6928: the first round trip carries 10 packets, about 14 600 bytes.
     max_wire: 14336
+    # No source gives this value for the HTML file limit.
     max_raw: 65536
   vector:
     extensions: [.svg]
     rule: BUD-06
     compress: true
+    # No source gives this value for the vector file limit.
     max_wire: 102400
+    # No source gives this value for the vector file limit.
     max_raw: 409600
   image:
     extensions: [.avif, .webp]
     rule: BUD-06
     compress: false
+    # No source gives this value for the image file limit.
     max_wire: 102400
+    # No source gives this value for the image file limit.
     max_raw: 102400
     # Rule ASSET-02. A file name here passes with a different image format.
     allowed_other: []
@@ -89,13 +101,17 @@ files:
     extensions: [.woff2]
     rule: BUD-06
     compress: false
+    # No source gives this value for the font file limit.
     max_wire: 30720
+    # No source gives this value for the font file limit.
     max_raw: 30720
   data:
     extensions: [.json]
     rule: BUD-06
     compress: true
+    # No source gives this value for the data file limit.
     max_wire: 10240
+    # No source gives this value for the data file limit.
     max_raw: 10240
 
 # Rule BUD-01. Alex Russell, 2026, a 3 second load on the P75 phone.
@@ -103,9 +119,13 @@ files:
 # loaded is each file that the route can load, lazy chunks too. It gets the same
 # 1.2 MiB, so a lazy chunk cannot move bytes out of each budget.
 ceiling:
+  # Russell 2026 gives 0.3 MiB of JS for 3 seconds. The value is 300 KiB.
   js: 307200
+  # No source gives this value. The Russell table has no CSS column.
   css: 20480
+  # Russell 2026 gives 1.2 MiB in total for 3 seconds.
   total: 1258291
+  # The same 1.2 MiB as the total, from Russell 2026.
   loaded: 1258291
 
 # Rules STG-03, STG-04, BUD-03. GSFC-STD-1000 Table 3.07-1 and SMC-T-002 Table 2.
@@ -117,15 +137,21 @@ stage:
     - released
   # The margin of each stage, in percent of the ceiling.
   margin:
+    # NASA GSFC-STD-1000 table 3.07-1 gives a margin of 50% at SRR.
     estimate: 50
+    # NASA GSFC-STD-1000 table 3.07-1 gives a margin of 30% at PDR.
     analysis: 30
+    # NASA GSFC-STD-1000 table 3.07-1 gives a margin of 20% at CDR.
     measured: 20
+    # No source gives this value. GSFC-STD-1000 gives 0% at flight.
     released: 5
   lock_from: measured
+  # No source gives this value. Rule BUD-03 uses it.
   slack_bytes: 2048
 
 # Rules GROW-01 and GROW-03. The Chromium size gate and the SRE budget policy.
 growth:
+  # The Chromium size gate stops a commit that adds more than 16 KB.
   branch_max_bytes: 16384
   # In percent of the free space of a route.
   review_percent: 20
@@ -139,9 +165,13 @@ routes:
     stage: estimate
     owner: RobertoSpa
     budget:
+      # The ceiling of 307,200 bytes less the margin of 50%.
       js: 153600
+      # The ceiling of 20,480 bytes less the margin of 50%.
       css: 10240
+      # The ceiling of 1,258,291 bytes less the margin of 50%, rounded down.
       total: 629145
+      # The ceiling of 1,258,291 bytes less the margin of 50%, rounded down.
       loaded: 629145
 
 # The record of each dependency lives in security/dependencies.yaml, and each
