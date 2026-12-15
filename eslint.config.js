@@ -137,6 +137,7 @@ export default ts.config(
     rules: {
       'max-lines': [
         'error',
+        // No source gives this value for the line limit.
         { max: 300, skipBlankLines: true, skipComments: true },
       ],
     },

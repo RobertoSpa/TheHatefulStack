@@ -2,6 +2,7 @@
 """Print the setup steps of README.md whose condition is true right now."""
 
 import os
+import re
 import sys
 from itertools import islice
 from pathlib import Path
@@ -40,12 +41,12 @@ def source_files(root):
 
 def stryker_floor_is_default(root):
     assert isinstance(root, Path)
-    config = root / "stryker.config.json"
+    config = root / "stryker.config.mjs"
     if not config.is_file():
         return False
     text = config.read_text(encoding="utf-8")
     assert len(text) > 0
-    return '"break": 60' in text
+    return re.search(r"\bbreak:\s*60\b", text) is not None
 
 
 def readme_title_is_default(root):

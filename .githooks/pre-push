@@ -3,6 +3,7 @@ set -euo pipefail
 
 LOG="$HOME/.local/state/script-logs/pre-push.log"
 LOG_LINES_MAX=2000
+# No source gives this value for the commit cap.
 COMMITS_MAX=200
 ZERO=0000000000000000000000000000000000000000
 

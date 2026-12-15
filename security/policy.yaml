@@ -12,6 +12,7 @@ gates:
 # The records of the attested rules. Rules REC-01 to REC-06.
 attestation:
   file: security/attestations.yaml
+  # The same 90 days as the class C2 of a11y/policy.yaml.
   days: 90
   methods:
     - inspection
@@ -25,6 +26,7 @@ attestation:
 
 deviation:
   file: security/deviations.yaml
+  # No source gives 30. The MEL repair categories of 14 CFR 91.213 give the expiry.
   max_days: 30
 
 repository:
@@ -56,7 +58,9 @@ repository:
 
 dependency:
   records: security/dependencies.yaml
+  # No source gives this value. Rule DEP-02 uses it.
   min_lines_replaced: 200
+  # No source gives this value. Rule DEP-03 uses it.
   minimum_release_age_days: 7
   allow_builds:
     - esbuild
@@ -82,7 +86,9 @@ dependency:
     - Python-2.0
     - Unlicense
     - WTFPL
+  # No source gives this value. Scorecard Maintained reads 90 days.
   max_unmaintained_days: 365
+  # No source gives this value. Rule DEP-13 uses it.
   scorecard_min: 5
   pin_exact: true
 
@@ -94,9 +100,13 @@ vulnerability:
     - S3
     - S4
   deadline_days:
+    # No source gives this value. Rule VULN-01 cites the MEL categories.
     S1: 1
+    # No source gives this value. Rule VULN-01 cites the MEL categories.
     S2: 3
+    # MEL category C: a repair in 10 calendar days, the Spanair report.
     S3: 10
+    # No source gives this value. Rule VULN-01 cites the MEL categories.
     S4: 30
 
 actions:
@@ -150,13 +160,16 @@ secrets:
 
 release:
   sbom_format: cyclonedx
+  # No source gives this value. AWS waits one hour after a one-box stage.
   bake_minutes: 15
 
 change:
+  # No source gives this value. Rule CHG-01 uses it.
   revert_hours: 24
 
 incident:
   postmortems: docs/postmortems
+  # No source gives this value. Rule INC-01 uses it.
   postmortem_days: 3
   never_events:
     - a secret in a commit, a log, or a chat message
