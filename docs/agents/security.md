@@ -170,7 +170,7 @@ A never-event is reportable regardless of the outcome. The list is `incident.nev
 ## 12 Deviations
 
 - **DEV-01 (M, proven).** A deviation record has seven fields. The rule identifier, the place, the rationale, the risk, the name of the user as approver, the date, and the expiry. The place names the one route, file, package, or key of the record, and not a pattern. Each pipeline keeps its records in the file of `deviation.file` of its policy, and `scripts/deviations.ts` reads each one. Cause: MISRA Compliance:2020. Test: the policy gate of each pipeline, such as `pnpm security:policy`, refuses a record with a missing field or a pattern in the place.
-- **DEV-02 (M, proven).** A mandatory rule has no deviation record. A record that names a mandatory rule is a refusal. Test: `pnpm security:policy`.
+- **DEV-02 (M, proven).** A mandatory rule has no deviation record. A record that names a mandatory rule is a refusal. Cause: MISRA Compliance:2020 does not let a mandatory guideline have a violation. Test: `pnpm security:policy`.
 - **DEV-03 (M, proven).** A deviation that expires is a refusal on the next run. The cure is a fix or a new record with a new approval. A date after today, an expiry before the date, and a day that the calendar does not have are also refusals. A gate uses only a record that has not expired. Cause: an MEL item past its deadline grounds the aircraft. Test: `pnpm security:policy`.
 
 ## 13 Attestation records
