@@ -1,4 +1,5 @@
 import { execute } from './io.ts'
+import { type Ancestor } from './stackChecks.ts'
 import assert from 'node:assert'
 
 // The pre-push hook and CI compare with origin/main, so each pipeline does too.
@@ -72,6 +73,68 @@ export const diffFiles = (
   assert(files.length <= 100_000)
 
   return files
+}
+
+const REMOTE_MAIN = 'refs/remotes/origin/main'
+
+const isAncestor = (revision: string, head: string): boolean => {
+  assert(revision.length > 0)
+  assert(head.length > 0)
+
+  const status = execute('git', [
+    'merge-base',
+    '--is-ancestor',
+    revision,
+    head,
+  ]).status
+
+  assert(status === 0 || status === 1, `git merge-base ${revision} failed`)
+
+  return status === 0
+}
+
+const aheadOf = (revision: string, head: string): Ancestor => {
+  const counted = execute('git', [
+    'rev-list',
+    '--count',
+    `${revision}..${head}`,
+  ])
+
+  assert(counted.status === 0, `git rev-list ${revision}..${head} failed`)
+
+  const ahead = Number(counted.stdout.trim())
+
+  assert(Number.isInteger(ahead))
+  assert(ahead >= 0)
+
+  return { ahead, revision }
+}
+
+// origin/main and each remote branch or pushed commit that head descends from.
+export const ancestorsOf = (head: string, pushed: string[]): Ancestor[] => {
+  assert(/^[0-9a-f]{40}$/u.test(head))
+  assert(pushed.every((revision) => /^[0-9a-f]{40}$/u.test(revision)))
+
+  const listed = execute('git', [
+    'for-each-ref',
+    '--merged',
+    head,
+    '--format=%(refname)',
+    'refs/remotes/origin',
+  ])
+
+  assert(listed.status === 0, 'git for-each-ref failed')
+
+  const merged = listed.stdout.split('\n').filter((line) => line.length > 0)
+  const revisions = new Set([
+    REMOTE_MAIN,
+    ...merged,
+    ...pushed.filter((revision) => isAncestor(revision, head)),
+  ])
+
+  assert(revisions.size <= 10_000)
+
+  return [...revisions].map((revision) => aheadOf(revision, head))
 }
 
 // The files that the commits of the branch change, with no uncommitted work.

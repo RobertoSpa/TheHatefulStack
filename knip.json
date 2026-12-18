@@ -4,6 +4,7 @@
     "steiger.config.ts",
     "vitest.stryker.config.ts",
     "scripts/security/policyIsolation.ts",
+    "scripts/stackParent.ts",
     "src/shared/infrastructure/*.ts"
   ]
 }
