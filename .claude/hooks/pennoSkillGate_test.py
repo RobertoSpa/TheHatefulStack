@@ -12,6 +12,59 @@ from unittest.mock import patch
 sys.path.insert(0, str(Path(__file__).parent))
 import pennoSkillGate  # noqa: E402
 
+SKILL_FILE = "/home/user/project/.claude/skills/penno/SKILL.md"
+
+
+def call(name: str, arguments: dict) -> dict:
+    return {"type": "assistant", "message": {"content": [{"type": "tool_use", "id": "t1", "name": name, "input": arguments}]}}
+
+
+def result(output: str, is_error: bool) -> dict:
+    block = {"type": "tool_result", "tool_use_id": "t1", "content": output, "is_error": is_error}
+
+    return {"type": "user", "message": {"content": [block]}}
+
+
+# name, transcript entries, True when the test write passes
+LOADS = [
+    ("Skill load that worked", [call("Skill", {"skill": "penno"}), result("Launching skill: penno", False)], True),
+    ("load by project name", [call("Skill", {"skill": "TheHatefulStack:penno"}), result("Launching skill", False)], True),
+    ("Skill load that failed", [call("Skill", {"skill": "penno"}), result("Unknown skill: penno", True)], False),
+    ("Skill call with no result yet", [call("Skill", {"skill": "penno"})], False),
+    ("Read of the skill file", [call("Read", {"file_path": SKILL_FILE}), result("# Penno's Axioms", False)], True),
+    ("Read of the skill file that failed", [call("Read", {"file_path": SKILL_FILE}), result("File does not exist.", True)], False),
+    ("skill name quoted in chat text", [{"type": "user", "message": {"content": 'load {"skill": "penno"}'}}], False),
+    ("other skill loaded", [call("Skill", {"skill": "tiger-style"}), result("Launching skill: tiger-style", False)], False),
+]
+
+
+def write_passes(entries: list) -> bool:
+    with tempfile.TemporaryDirectory() as directory:
+        transcript = Path(directory) / "transcript.jsonl"
+        transcript.write_text("".join(json.dumps(entry) + "\n" for entry in entries))
+        payload = {
+            "tool_name": "Write",
+            "tool_input": {"file_path": "src/app/main.test.tsx"},
+            "transcript_path": str(transcript),
+        }
+        stdout = io.StringIO()
+
+        with patch.object(sys, "stdin", io.StringIO(json.dumps(payload))), patch.object(sys, "stdout", stdout):
+            exit_code = pennoSkillGate.main()
+
+    assert exit_code == 0
+
+    return stdout.getvalue() == ""
+
+
+class LoadProofTest(unittest.TestCase):
+    def test_only_a_load_that_worked_opens_the_gate(self) -> None:
+        assert len(LOADS) == 8
+
+        for name, entries, passes in LOADS:
+            with self.subTest(name):
+                self.assertEqual(write_passes(entries), passes)
+
 
 def decision_of(stdin_text: str) -> dict:
     stdout = io.StringIO()
@@ -79,23 +132,6 @@ class NoAnswerTest(unittest.TestCase):
 
                 self.assertEqual(output["permissionDecision"], "deny")
                 self.assertIn(cause, output["permissionDecisionReason"])
-
-    def test_readable_transcript_with_the_skill_allows(self) -> None:
-        with tempfile.TemporaryDirectory() as directory:
-            transcript = Path(directory) / "transcript.jsonl"
-            transcript.write_text('{"skill": "penno"}\n')
-            payload = {
-                "tool_name": "Write",
-                "tool_input": {"file_path": "src/app/main.test.tsx"},
-                "transcript_path": str(transcript),
-            }
-            stdout = io.StringIO()
-
-            with patch.object(sys, "stdin", io.StringIO(json.dumps(payload))), patch.object(sys, "stdout", stdout):
-                exit_code = pennoSkillGate.main()
-
-        self.assertEqual(exit_code, 0)
-        self.assertEqual(stdout.getvalue(), "")
 
 
 if __name__ == "__main__":

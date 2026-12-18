@@ -24,7 +24,8 @@ TRANSCRIPT_BYTES_MAX = 64 * 1024 * 1024
 
 TEST = re.compile(r"\.(?:test|spec)\.tsx?$|\.integration\.ts$")
 WRITE_TOOLS = ("Write", "Edit", "NotebookEdit")
-LOADED = re.compile(r'"skill"\s*:\s*"penno"')
+SKILL = "penno"
+SKILL_FILE_END = "/skills/penno/SKILL.md"
 
 REASON = """Blocked: the penno skill is not loaded in this session.
 
@@ -54,6 +55,7 @@ def skill_is_in_transcript(path: Path) -> bool:
     assert path.is_file()
 
     read = 0
+    load_ids: set[str] = set()
 
     with path.open(errors="replace") as transcript:
         for line in transcript:
@@ -64,10 +66,69 @@ def skill_is_in_transcript(path: Path) -> bool:
 
                 return True  # a transcript this long outlived the gate
 
-            if LOADED.search(line):
+            blocks = tool_blocks(line)
+            load_ids.update(load_call_ids(blocks))
+
+            if load_worked(blocks, load_ids):
                 return True
 
     assert read >= 0
+
+    return False
+
+
+def tool_blocks(line: str) -> list[dict]:
+    """The tool_use and tool_result blocks of one transcript line, or [] for chat text."""
+    assert isinstance(line, str)
+
+    if '"tool_' not in line:
+        return []
+
+    try:
+        entry = json.loads(line)
+    except json.JSONDecodeError:
+        return []  # a truncated line proves nothing
+
+    message = entry.get("message") if isinstance(entry, dict) else None
+    content = message.get("content") if isinstance(message, dict) else None
+
+    if not isinstance(content, list):
+        return []
+
+    return [block for block in content if isinstance(block, dict)]
+
+
+def load_call_ids(blocks: list[dict]) -> set[str]:
+    """The ids of the calls that load the skill or read its file."""
+    assert isinstance(blocks, list)
+
+    ids = set()
+
+    for block in blocks:
+        arguments = block.get("input")
+
+        if block.get("type") != "tool_use" or "id" not in block or not isinstance(arguments, dict):
+            continue
+
+        if block.get("name") == "Skill" and str(arguments.get("skill", "")).split(":")[-1] == SKILL:
+            ids.add(str(block.get("id")))
+        elif block.get("name") == "Read" and str(arguments.get("file_path", "")).endswith(SKILL_FILE_END):
+            ids.add(str(block.get("id")))
+
+    assert "None" not in ids
+
+    return ids
+
+
+def load_worked(blocks: list[dict], load_ids: set[str]) -> bool:
+    """True when a load call of the skill got a result with no error."""
+    assert isinstance(blocks, list)
+    assert isinstance(load_ids, set)
+
+    for block in blocks:
+        if block.get("type") == "tool_result" and block.get("tool_use_id") in load_ids:
+            if block.get("is_error") is not True:
+                return True
 
     return False
 
