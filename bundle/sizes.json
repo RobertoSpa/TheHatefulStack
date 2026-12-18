@@ -1,8 +1,8 @@
 {
   "files": {
     "assets/index.js": {
-      "raw": 221992,
-      "wire": 59219
+      "raw": 221980,
+      "wire": 59212
     },
     "favicon.svg": {
       "raw": 121,
@@ -10,24 +10,24 @@
     },
     "index.html": {
       "raw": 767,
-      "wire": 309
+      "wire": 304
     }
   },
   "packages": {
-    "react": 17276,
-    "react-dom": 536963,
-    "scheduler": 9324
+    "react": 17196,
+    "react-dom": 536883,
+    "scheduler": 9284
   },
   "routes": {
     "/": {
       "css": 0,
-      "js": 59219,
-      "loaded": 59528,
-      "total": 59528
+      "js": 59212,
+      "loaded": 59516,
+      "total": 59516
     }
   },
   "total": {
-    "raw": 222880,
-    "wire": 59625
+    "raw": 222868,
+    "wire": 59613
   }
 }
