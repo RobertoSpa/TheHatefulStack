@@ -21,6 +21,8 @@ attestation:
     - test
   # The record of each line stop. Rule HPT-07.
   stops: security/stops.yaml
+  # 0 stops in this many days up to today gives a warning. The template gets new work each week.
+  stops_days: 30
   # The paths that each watched rule watches. A change of one kills its record.
   watched: {}
 
