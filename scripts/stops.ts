@@ -3,7 +3,7 @@ import { isCalendarDay } from './attestChecks.ts'
 import { today } from './io.ts'
 import { POLICY_PATHS, readPolicy } from './policies.ts'
 import { type Policy } from './security/policyChecks.ts'
-import { countStops, stopProblems } from './stopChecks.ts'
+import { countStops, stopProblems, stopWarnings } from './stopChecks.ts'
 import assert from 'node:assert'
 
 const USAGE =
@@ -22,9 +22,12 @@ const main = (argv: string[]): number => {
     return 1
   }
 
-  const file = readPolicy<Policy>(POLICY_PATHS.security).attestation.stops
+  const { stops: file, stops_days: days } = readPolicy<Policy>(
+    POLICY_PATHS.security,
+  ).attestation
 
   assert(file !== undefined, 'attestation.stops names no file')
+  assert(days !== undefined, 'attestation.stops_days names no count of days')
 
   const read = readStops(file)
   const problems = [...read.problems, ...stopProblems(read.stops, today())]
@@ -36,6 +39,10 @@ const main = (argv: string[]): number => {
   }
 
   console.log(countStops(read.stops, from, to))
+
+  for (const warning of stopWarnings(read.stops, today(), days)) {
+    console.warn(warning)
+  }
 
   return 0
 }

@@ -6,6 +6,7 @@ export type AttestationPolicy = {
   file: string
   methods: string[]
   stops?: string
+  stops_days?: number
   watched: Record<string, string[]>
 }
 

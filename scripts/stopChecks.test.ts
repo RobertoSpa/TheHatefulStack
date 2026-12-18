@@ -1,4 +1,4 @@
-import { countStops, stopProblems } from './stopChecks.ts'
+import { countStops, stopProblems, stopWarnings } from './stopChecks.ts'
 import { describe, expect, it } from 'vitest'
 
 describe('countStops', () => {
@@ -73,5 +73,32 @@ describe('stopProblems', () => {
     const good = { cause: 'a secret in a log line', date: '2026-12-10' }
 
     expect(stopProblems([good, stop], '2026-12-13')).toStrictEqual([want])
+  })
+})
+
+describe('stopWarnings', () => {
+  const quiet =
+    'warning: the record holds 0 line stops from 2026-01-31 to 2026-03-01. A rule that never stops the work is a rule that no one checks. Rule HPT-07.'
+
+  it('warns at an empty record', () => {
+    expect(stopWarnings([], '2026-03-01', 30)).toStrictEqual([quiet])
+  })
+
+  it.each([
+    {
+      date: '2026-01-30',
+      name: 'warns at a stop one day before the 30 days',
+      want: [quiet],
+    },
+    {
+      date: '2026-01-31',
+      name: 'accepts a stop on the first of the 30 days',
+      want: [],
+    },
+    { date: '2026-03-01', name: 'accepts a stop today', want: [] },
+  ])('$name', ({ date, want }) => {
+    const stops = [{ cause: 'a flaky test on main', date }]
+
+    expect(stopWarnings(stops, '2026-03-01', 30)).toStrictEqual(want)
   })
 })
