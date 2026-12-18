@@ -23,15 +23,34 @@ if [ -n "$(git status --porcelain)" ]; then
   fail 'FAIL-03: the gates read the working tree, and the push holds only commits. Commit or stash each change first.'
 fi
 
-while read -r local_ref local_sha remote_ref remote_sha; do
+mapfile -t pushes
+pushed_shas=()
+for push in "${pushes[@]}"; do
+  read -r _ local_sha _ _ <<<"$push"
+  if [ "$local_sha" != "$ZERO" ]; then
+    pushed_shas+=("$local_sha")
+  fi
+done
+
+for push in "${pushes[@]}"; do
+  read -r local_ref local_sha remote_ref remote_sha <<<"$push"
   if [ "$local_sha" = "$ZERO" ]; then
     continue
   fi
   if [ "$remote_ref" = refs/heads/main ]; then
     fail 'REPO-01: no push goes to main. Open a pull request from a branch.'
   fi
+  # A stacked branch compares with its parent branch, so a stack can push.
+  others=()
+  for sha in "${pushed_shas[@]}"; do
+    if [ "$sha" != "$local_sha" ]; then
+      others+=("$sha")
+    fi
+  done
+  base=$(node scripts/stackParent.ts "$remote_ref" "$local_sha" "${others[@]}") ||
+    fail 'the search for the parent branch failed. Read the lines above.'
   if [ "$remote_sha" = "$ZERO" ]; then
-    range="origin/main..$local_sha"
+    range="$base..$local_sha"
   else
     range="$remote_sha..$local_sha"
   fi
@@ -40,7 +59,7 @@ while read -r local_ref local_sha remote_ref remote_sha; do
       fail "REPO-03: commit $sha is not signed. Do the signing step of the setup list in README.md."
     fi
   done
-  if ! node scripts/security/policyIsolation.ts origin/main "$local_sha"; then
+  if ! node scripts/security/policyIsolation.ts "$base" "$local_sha"; then
     fail 'a policy file changes with other files. Read the rule above, and move the other files to a second branch.'
   fi
 done
