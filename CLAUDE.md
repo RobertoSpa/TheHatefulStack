@@ -35,9 +35,14 @@ The folder `src/` obeys Feature-Sliced Design (FSD). The command `pnpm lint:fsd`
 ## Browser checks
 
 To look at the app, run `pnpm shot`. The script starts the Vite dev server,
-opens each route in Chromium at 1280 by 800, writes a PNG to
+opens each route in Chromium at 1920 by 1080, writes a PNG to
 `reports/shots/`, and prints the console errors of each page. Then stop the
 server.
+
+The browser tests of `playwright.config.ts` have two projects. The project
+`desktop` runs each test with no tag at 1920 by 1080. The project `phone` runs
+each test with the tag `@phone` at 390 by 844. Each test writes a screenshot to
+`test-results/`. Each run writes the JSON report `reports/e2e.json`.
 
 - `pnpm shot` shoots the route `/`.
 - `pnpm shot / /about` shoots two routes.

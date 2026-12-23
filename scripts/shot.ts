@@ -7,7 +7,7 @@ import { type Browser, chromium } from 'playwright'
 const PORT = 5_173
 const ORIGIN_DEFAULT = `http://localhost:${PORT}`
 const OUT_DIR = 'reports/shots'
-const VIEWPORT = { height: 800, width: 1_280 }
+const VIEWPORT = { height: 1_080, width: 1_920 }
 const READY_TRIES_MAX = 120
 const READY_DELAY_MS = 250
 const ROUTES_MAX = 20
@@ -108,7 +108,7 @@ const capture = async (browser: Browser, origin: string, route: string) => {
   const path = `${OUT_DIR}/${fileNameOf(route)}`
 
   await page.goto(`${origin}${route}`, { waitUntil: 'networkidle' })
-  await page.screenshot({ fullPage: true, path })
+  await page.screenshot({ fullPage: false, path })
   await page.close()
 
   assert(Array.isArray(errors))
