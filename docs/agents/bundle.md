@@ -38,7 +38,7 @@ This file uses five words for five things, and it does not interchange them.
 - **BSOT-02 (M, proven).** The command `pnpm bundle` is the one entry point. It runs each gate in the sequence that `gates` gives, and `gates` holds `policy`, `size`, and `attest`. The command `pnpm bundle:write` is not a gate. CI and `.githooks/pre-push` run this one command. Cause: a gate that CI runs and the laptop does not is a gate that no person sees before the push. Test: `pnpm bundle:policy` reads the workflow file. It has one bundle step, and that step is `pnpm bundle` with no gate name.
 - **BSOT-03 (M, proven).** A change to `bundle/policy.yaml` is its own pull request. Six changes can go with other files. They are a smaller budget, a new route record, a removed route record, a new page name, and a stage that moves forward. The sixth is a new gate in `gates`, with the new key that the gate reads. Cause: a limit that moves in the same commit as the code that broke it hides the break. Test: `pnpm bundle:policy` compares the branch with `origin/main`.
 - **BSOT-04 (R, proven).** A number or a list of the policy file moves only in the safe direction with no deviation record. A smaller limit, a larger margin, a longer list of denied packages, and a longer list of gates are safe. BUD-04 controls a budget, and STG-03 controls a stage. Each other key has no safe direction, so each change to it and each removal of it must have a record. A key that the file on `origin/main` does not hold has no earlier value. It cannot loosen, so a record is not necessary for it. Cause: SEC Rule 15c3-5. A control that loosens near a deadline is not a control. Test: `pnpm bundle:policy` compares the policy file with the file on `origin/main`.
-- **BSOT-05 (M, proven).** The file `bundle/sizes.json` holds the measurement of the last build. `pnpm bundle:write` writes it. No person edits it. A pull request of Dependabot that changes the output fails this rule. Check out its branch, run `pnpm bundle:write`, and push. Cause: a measurement that a person types is an estimate. Test: `pnpm bundle:size` measures the build and refuses a file that disagrees.
+- **BSOT-05 (M, proven).** Git holds no measurement of the build. The gate measures the branch, and it measures the base commit of the branch from its own build. The base commit is the merge base of the branch and `origin/main`. Cause: a measurement that a person types is an estimate. A measurement file that each pull request writes gives a merge conflict to each other open pull request. Test: `pnpm bundle:size` builds the base commit in a temporary folder.
 - **BSOT-06 (M, proven).** A no-go line of this pipeline has three parts in this sequence. The symptom, the word `Do:` with one action in the imperative, and the rule. The action is safe in each state and is correct without a diagnosis. Cause: the AED voice prompts and the ATLS primary survey. A reader in an emergency gets the symptom and one action, not a diagnosis. Test: the function `problem` in `scripts/bundle/shared.ts` is the one maker of a no-go line, and it refuses a line of a different shape.
 
 ## 2 Build
@@ -53,8 +53,8 @@ This file uses five words for five things, and it does not interchange them.
 
 - **BYTE-01 (M, proven).** The gate compresses each text file with Brotli at the quality `measure.brotli_quality`. The result is the count of wire bytes of that file. Cause: the size before compression is not what the network sends. Test: `pnpm bundle:size`.
 - **BYTE-02 (M, proven).** Each file of the output matches one group of `files`. A file that matches no group is a refusal. A file that matches two groups is a refusal. Cause: Tiger Style puts a limit on everything. Test: `pnpm bundle:size`.
-- **BYTE-03 (M, proven).** Each count is an integer of bytes. The policy file and `bundle/sizes.json` use no unit such as kB or MiB. Cause: kB means 1000 or 1024, and two readers select different values. Test: `pnpm bundle:policy` refuses a number that is not an integer.
-- **BYTE-04 (M, proven).** `bundle/sizes.json` names each file with no content hash. The keys are in alphabetical sequence. Cause: a hash in the name makes each change look like a new file. Test: `pnpm bundle:size`.
+- **BYTE-03 (M, proven).** Each count is an integer of bytes. The policy file and the notes of `pnpm bundle:size` use no unit such as kB or MiB. Cause: kB means 1000 or 1024, and two readers select different values. Test: `pnpm bundle:policy` refuses a number that is not an integer.
+- **BYTE-04 (M, proven).** The measurement names each file with no content hash. The names are in alphabetical sequence. Cause: a hash in the name makes each change look like a new file. Test: `pnpm bundle:size`.
 - **BYTE-05 (M, proven).** A change of one byte is a change. The gate has no noise floor. Cause: the builds are the same bit for bit, so a small change is a real change. Test: `pnpm bundle:size` compares each count.
 
 ## 4 Routes and stages
@@ -75,7 +75,7 @@ This file uses five words for five things, and it does not interchange them.
 
 ## 6 Growth
 
-- **GROW-01 (R, proven).** A branch increases the total of wire bytes by not more than `growth.branch_max_bytes`, compared with `origin/main`. Cause: the Chromium size gate stops a commit that adds more than 16 KB. Test: `pnpm bundle:size` compares `bundle/sizes.json` with the file on `origin/main`.
+- **GROW-01 (R, proven).** A branch increases the total of wire bytes by not more than `growth.branch_max_bytes`, compared with the base commit of BSOT-05. Cause: the Chromium size gate stops a commit that adds more than 16 KB. The base commit holds no byte of a different open branch. Test: `pnpm bundle:size` compares the measurement of the branch with the measurement of the base commit.
 - **GROW-02 (M, proven).** While `bundle/deviations.yaml` holds a record for BUD-02, a branch does not increase the total of wire bytes. Cause: the Google SRE budget policy stops each release while the budget is spent. Test: `pnpm bundle:size`.
 - **GROW-03 (M, attested).** A branch that uses more than `growth.review_percent` percent of the free space of a route has an issue. The issue holds one action that decreases the route again. Cause: the SRE policy wants a postmortem when one incident uses 20% of the budget. Test: the user reads the link in the body of the pull request. Record: merge.
 
@@ -85,7 +85,7 @@ Rules DEP-01 and DEP-15 of `docs/agents/security.md` give the record and the fix
 
 - **PKG-02 (M, proven).** No package of `packages.denied` is a dependency. Cause: each package on the list adds code for a browser that the target does not include. Test: `pnpm bundle:policy`.
 - **PKG-03 (M, proven).** The output holds one version of each package. Cause: two versions send the same code two times. Test: `pnpm bundle:size` reads the list of modules of each chunk.
-- **PKG-04 (M, proven).** `bundle/sizes.json` gives the bytes of each package in the output, before minification. Cause: the cost of a package that no person measured is an estimate. Test: `pnpm bundle:size`.
+- **PKG-04 (M, proven).** The notes of `pnpm bundle:size` give the bytes of each package in the output, before minification. Cause: the cost of a package that no person measured is an estimate. Test: `pnpm bundle:size`.
 
 ## 8 Code shape
 
@@ -112,7 +112,7 @@ Rules DEP-01 and DEP-15 of `docs/agents/security.md` give the record and the fix
 
 - **FAIL-01 (M, proven).** A gate that cannot finish is no-go. A missing manifest, a build error, and a crash of a tool are each no-go. Cause: Power of Ten Rule 2. A limit that no tool can prove counts as violated. Test: `pnpm bundle` exits with a code that is not 0.
 - **FAIL-02 (M, proven).** The bundle workflow has no `continue-on-error`. Cause: that key changes a red result to green with no change in the code. Test: `pnpm bundle:policy` reads the workflow file.
-- **FAIL-03 (M, attested).** `pnpm bundle` gives the same result on the laptop and in CI for the same commit. The two compare with `origin/main`, and BLD-01 removes the noise of the build. `.githooks/pre-push` refuses a push from a working tree with changes that are not committed. Cause: a gate that is different in two places has two sources of truth. Test: the user compares the output of the two runs. Record: merge.
+- **FAIL-03 (M, attested).** `pnpm bundle` gives the same result on the laptop and in CI for the same commit. The two compare with the base commit of BSOT-05, and BLD-01 removes the noise of the build. `.githooks/pre-push` refuses a push from a working tree with changes that are not committed. Cause: a gate that is different in two places has two sources of truth. Test: the user compares the output of the two runs. Record: merge.
 
 ## 12 Deviations
 

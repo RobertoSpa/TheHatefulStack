@@ -2,6 +2,7 @@ import { type Execution } from './io.ts'
 import { POLICY_PATHS, readPolicy } from './policies.ts'
 import assert from 'node:assert'
 import { spawnSync } from 'node:child_process'
+import { join } from 'node:path'
 
 const VITE = 'node_modules/vite/bin/vite.js'
 const BUILD_BYTES_MAX = 64 * 1_024 * 1_024
@@ -23,16 +24,18 @@ export const bundleBuildEnvironment = (): Record<string, string> => {
 
 // The one vite build of the pipelines. Rule BLD-06.
 export const viteBuild = (
+  folder: string,
   outDirectory: string,
   environment: Record<string, string>,
 ): Execution => {
+  assert(folder.length > 0)
   assert(outDirectory.length > 0)
   assert(Object.keys(environment).length > 0)
 
   const result = spawnSync(
     process.execPath,
     [
-      VITE,
+      join(folder, VITE),
       'build',
       '--mode',
       'production',
@@ -43,6 +46,7 @@ export const viteBuild = (
       'warn',
     ],
     {
+      cwd: folder,
       encoding: 'utf8',
       env: { PATH: process.env.PATH ?? '', ...environment },
       maxBuffer: BUILD_BYTES_MAX,

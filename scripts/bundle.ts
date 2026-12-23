@@ -12,7 +12,7 @@ const GATES: Record<string, Gate<Policy>> = {
   policy: (loaded) => checkPolicy(loaded, Object.keys(GATES)),
   size: checkSize,
 }
-// write is a command and not a gate, the one writer of bundle/sizes.json. Rule BSOT-05.
+// write is a command and not a gate, the one writer of a smaller budget. Rule BUD-03.
 const WRITE = 'write'
 
 const argv = process.argv.slice(2)

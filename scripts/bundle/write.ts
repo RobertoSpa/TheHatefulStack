@@ -3,7 +3,6 @@ import { readText } from '../io.ts'
 import { POLICY_PATHS } from '../policies.ts'
 import { type Budget, KINDS, type Policy, type Sizes } from './shared.ts'
 import { measure } from './size.ts'
-import { sizesTextOf } from './sizeChecks.ts'
 import assert from 'node:assert'
 import { writeFileSync } from 'node:fs'
 import { parseDocument } from 'yaml'
@@ -66,11 +65,11 @@ const lowerBudgets = (policy: Policy, sizes: Sizes): string[] => {
   return notes
 }
 
-// Rules BSOT-05 and BUD-03. The one writer of bundle/sizes.json and of a smaller budget.
+// Rule BUD-03. The one writer of a smaller budget.
 export const writeSizes = async (policy: Policy): Promise<Outcome> => {
-  assert(policy.measure.sizes_file.length > 0)
+  assert(policy.routes.length > 0)
 
-  const measured = measure(policy)
+  const measured = measure(policy, process.cwd())
 
   if (measured.problems.length > 0) {
     return { notes: ['no file written'], problems: measured.problems }
@@ -78,13 +77,10 @@ export const writeSizes = async (policy: Policy): Promise<Outcome> => {
 
   assert(measured.sizes.total.wire > 0)
 
-  writeFileSync(policy.measure.sizes_file, sizesTextOf(measured.sizes))
+  const lowered = lowerBudgets(policy, measured.sizes)
 
   return {
-    notes: [
-      `${policy.measure.sizes_file} written`,
-      ...lowerBudgets(policy, measured.sizes),
-    ],
+    notes: lowered.length > 0 ? lowered : ['no budget gets smaller'],
     problems: [],
   }
 }

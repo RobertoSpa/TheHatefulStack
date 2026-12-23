@@ -28,7 +28,7 @@ const build = (outDirectory: string): string[] => {
   assert(outDirectory.length > 0)
   assert(VITE_CONFIG.length > 0)
 
-  const run = viteBuild(outDirectory, bundleBuildEnvironment())
+  const run = viteBuild(process.cwd(), outDirectory, bundleBuildEnvironment())
 
   if (run.status === 0) {
     return []

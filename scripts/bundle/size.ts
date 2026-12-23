@@ -4,8 +4,9 @@ import {
   readDeviations,
 } from '../deviations.ts'
 import { type Outcome } from '../gates.ts'
-import { onMain } from '../git.ts'
-import { readText, today } from '../io.ts'
+import { mergeBaseOfMain } from '../git.ts'
+import { today } from '../io.ts'
+import { checkoutProblems } from './base.ts'
 import { buildTwice, type Output } from './build.ts'
 import {
   countOf,
@@ -22,13 +23,14 @@ import {
   fileLimitProblems,
   growthProblems,
   routeProblems,
-  sizesFileProblems,
-  sizesTextOf,
+  sizeNotesOf,
   totalOf,
 } from './sizeChecks.ts'
 import { MODULES_FILE } from './viteBuild.ts'
 import assert from 'node:assert'
-import { existsSync } from 'node:fs'
+import { mkdtempSync, realpathSync, rmSync } from 'node:fs'
+import { tmpdir } from 'node:os'
+import { join } from 'node:path'
 
 export type Measurement = {
   groupOf: Record<string, string>
@@ -143,7 +145,11 @@ const textsOf = (output: Output, names: string[]): Record<string, string> => {
   )
 }
 
-const measureOutput = (output: Output, policy: Policy): Measurement => {
+const measureOutput = (
+  output: Output,
+  policy: Policy,
+  folder: string,
+): Measurement => {
   const names = shippedNamesOf(output, policy)
   const counted = countFiles(output, names, policy)
 
@@ -160,7 +166,7 @@ const measureOutput = (output: Output, policy: Policy): Measurement => {
       string,
       Record<string, number>
     >,
-    process.cwd(),
+    folder,
     policy.shake.test_patterns,
   )
   const files = Object.fromEntries(
@@ -172,13 +178,12 @@ const measureOutput = (output: Output, policy: Policy): Measurement => {
   const problems = [...counted.problems, ...modules.problems]
   const routes: Sizes['routes'] = {}
   const loaded = new Set(loadedFilesOf(manifest, [HTML]))
+  const plain = (name: string) => counted.hashless.get(name) ?? name
 
   assert(names.length > 0)
 
   for (const route of policy.routes) {
     const tree = routeFilesOf(manifest, route.page)
-
-    const plain = (name: string) => counted.hashless.get(name) ?? name
 
     problems.push(...tree.problems)
     routes[route.path] = budgetOf(
@@ -211,8 +216,8 @@ const measureOutput = (output: Output, policy: Policy): Measurement => {
   }
 }
 
-export const measure = (policy: Policy): Measurement => {
-  const built = buildTwice(policy)
+export const measure = (policy: Policy, folder: string): Measurement => {
+  const built = buildTwice(policy, folder)
 
   assert(built.problems.length > 0 || built.output !== undefined)
 
@@ -220,7 +225,7 @@ export const measure = (policy: Policy): Measurement => {
     return { groupOf: {}, problems: built.problems, sizes: EMPTY_SIZES }
   }
 
-  return measureOutput(built.output, policy)
+  return measureOutput(built.output, policy, folder)
 }
 
 const deviationsOf = (policy: Policy): Deviation[] => {
@@ -233,24 +238,55 @@ const deviationsOf = (policy: Policy): Deviation[] => {
   return records
 }
 
+type Base = { problems: string[]; sizes?: Sizes }
+
+const baseOf = (policy: Policy, commit: string): Base => {
+  assert(commit.length > 0)
+
+  // The module ids of a build are real paths, so the folder must be one too.
+  const folder = realpathSync(mkdtempSync(join(tmpdir(), 'bundle-base-')))
+
+  try {
+    const failed = checkoutProblems(commit, folder)
+
+    if (failed.length > 0) {
+      return { problems: failed }
+    }
+
+    const { problems, sizes } = measure(policy, folder)
+
+    // The policy of HEAD can refuse an older base, such as for a new route.
+    if (sizes.total.wire > 0) {
+      return { problems: [], sizes }
+    }
+
+    const line = problem(
+      `the base commit ${commit} gives no size`,
+      'Correct the cause that the lines below give',
+      'FAIL-01',
+    )
+
+    return { problems: [line, ...problems] }
+  } finally {
+    rmSync(folder, { force: true, recursive: true })
+  }
+}
+
 const growthOf = (
   policy: Policy,
   sizes: Sizes,
   deviations: Deviation[],
 ): Outcome => {
-  assert(policy.measure.sizes_file.length > 0)
+  assert(sizes.total.wire > 0)
 
-  const {
-    ref,
-    texts: [base],
-  } = onMain([policy.measure.sizes_file])
+  const found = mergeBaseOfMain()
 
-  if (ref === undefined) {
+  if (found === undefined) {
     return {
       notes: [],
       problems: [
         problem(
-          'git has no main and no origin/main to compare with',
+          'git has no merge base with main or origin/main to compare with',
           'Run git fetch origin main',
           'FAIL-01',
         ),
@@ -258,22 +294,21 @@ const growthOf = (
     }
   }
 
-  if (base === undefined) {
-    return {
-      notes: [
-        `${ref} has no ${policy.measure.sizes_file}, so the growth is not measured`,
-      ],
-      problems: [],
-    }
+  const { commit, head, ref } = found
+  const base =
+    commit === head ? { problems: [], sizes } : baseOf(policy, commit)
+
+  if (base.sizes === undefined) {
+    return { notes: [], problems: base.problems }
   }
 
   return {
     notes: [
-      `${sizes.total.wire - (JSON.parse(base) as Sizes).total.wire} wire bytes added to ${ref}`,
+      `${sizes.total.wire - base.sizes.total.wire} wire bytes added to ${commit.slice(0, 12)} on ${ref}`,
     ],
     problems: growthProblems(
       sizes,
-      JSON.parse(base) as Sizes,
+      base.sizes,
       policy.growth.branch_max_bytes,
       deviations,
     ),
@@ -283,15 +318,13 @@ const growthOf = (
 export const checkSize = async (policy: Policy): Promise<Outcome> => {
   assert(policy.routes.length > 0)
 
-  const measured = measure(policy)
+  const measured = measure(policy, process.cwd())
   const deviations = deviationsOf(policy)
 
   if (measured.problems.length > 0) {
     return { notes: [], problems: measured.problems }
   }
 
-  const path = policy.measure.sizes_file
-  const committed = existsSync(path) ? readText(path) : undefined
   const growth = growthOf(policy, measured.sizes, deviations)
 
   assert(measured.sizes.total.wire > 0)
@@ -299,6 +332,7 @@ export const checkSize = async (policy: Policy): Promise<Outcome> => {
   return {
     notes: [
       `${measured.sizes.total.wire} wire bytes in ${Object.keys(measured.sizes.files).length} files`,
+      ...sizeNotesOf(measured.sizes),
       ...growth.notes,
     ],
     problems: [
@@ -309,7 +343,6 @@ export const checkSize = async (policy: Policy): Promise<Outcome> => {
         deviations,
       ),
       ...routeProblems(measured.sizes.routes, policy, deviations),
-      ...sizesFileProblems(sizesTextOf(measured.sizes), committed, path),
       ...growth.problems,
     ],
   }
