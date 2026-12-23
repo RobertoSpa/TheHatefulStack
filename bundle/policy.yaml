@@ -41,7 +41,6 @@ build:
 measure:
   # No source gives this value. Rule BYTE-01 uses it.
   brotli_quality: 11
-  sizes_file: bundle/sizes.json
   # Vite writes the manifest and the module list here. No user downloads them.
   skip_dir: .vite
   # Rule MAP-01. The maps stay on the server.
