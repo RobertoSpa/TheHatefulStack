@@ -4,4 +4,10 @@
 # field place names one route, such as /settings, one file of the output,
 # such as assets/index.js, or one key of bundle/policy.yaml. A mandatory rule
 # takes no record.
-[]
+- rule: BSOT-04
+  place: measure.sizes_file
+  rationale: No code reads the key since the size gate builds the base commit, and git holds no size file.
+  risk: A later pull request in the window can add the key again with no new record.
+  approver: RobertoSpa
+  date: '2026-12-23'
+  expiry: '2027-01-22'
