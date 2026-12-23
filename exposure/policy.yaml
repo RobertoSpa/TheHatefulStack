@@ -195,9 +195,11 @@ output:
   # A path segment that starts with a dot is served only from this list.
   dot_allowed:
     - .well-known
+  # No source gives this value. A file count that jumps signs a leaked folder.
   files_max: 200
   # Rule OUT-05. The gitleaks rules of the served set.
   gitleaks_config: exposure/gitleaks.toml
+  # No source gives this value. 5242880 bytes is 5 MiB. Rule OUT-04 uses it.
   file_bytes_max: 5242880
   # Rule OUT-06. The deploy uploads the files of this list and nothing else.
   manifest: reports/exposure/manifest.json
@@ -205,7 +207,9 @@ output:
   # before its expiry at which the gate refuses it.
   security_txt:
     path: .well-known/security.txt
+    # RFC 9116, section 2.5.5, recommends an expiry less than a year away.
     expires_days_max: 365
+    # No source gives this value. Rule OUT-08 uses it.
     expires_days_min: 30
 
 # Rules PROBE-01 to PROBE-03.
