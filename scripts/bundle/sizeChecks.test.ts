@@ -3,8 +3,7 @@ import {
   fileLimitProblems,
   growthProblems,
   routeProblems,
-  sizesFileProblems,
-  sizesTextOf,
+  sizeNotesOf,
 } from './sizeChecks.ts'
 import { describe, expect, it } from 'vitest'
 
@@ -255,48 +254,26 @@ describe('growthProblems', () => {
   })
 })
 
-describe('sizes.json', () => {
-  it('writes the keys in alphabetical sequence', () => {
+describe('sizeNotesOf', () => {
+  it('gives one note per file, then one note per package, each in name order', () => {
     expect(
-      sizesTextOf({
-        files: { a: { raw: 4, wire: 3 }, b: { raw: 2, wire: 1 } },
-        packages: {},
+      sizeNotesOf({
+        files: Object.fromEntries([
+          ['b.js', { raw: 20, wire: 8 }],
+          ['a.css', { raw: 10, wire: 4 }],
+        ]),
+        packages: Object.fromEntries([
+          ['react-dom', 300],
+          ['react', 100],
+        ]),
         routes: {},
-        total: { raw: 6, wire: 4 },
+        total: { raw: 30, wire: 12 },
       }),
-    ).toBe(
-      `${JSON.stringify(
-        {
-          files: { a: { raw: 4, wire: 3 }, b: { raw: 2, wire: 1 } },
-          packages: {},
-          routes: {},
-          total: { raw: 6, wire: 4 },
-        },
-        null,
-        2,
-      )}\n`,
-    )
-  })
-
-  it.each([
-    ['{}\n', '{}\n', []],
-    [
-      '{}\n',
-      '{ }\n',
-      [
-        'bundle/sizes.json disagrees with the build. Do: Run pnpm bundle:write. Rule BSOT-05.',
-      ],
-    ],
-    [
-      '{}\n',
-      undefined,
-      [
-        'bundle/sizes.json is missing. Do: Run pnpm bundle:write. Rule BSOT-05.',
-      ],
-    ],
-  ])('compares %j with %j', (measured, committed, wanted) => {
-    expect(
-      sizesFileProblems(measured, committed, 'bundle/sizes.json'),
-    ).toStrictEqual(wanted)
+    ).toStrictEqual([
+      'a.css: 4 wire bytes, 10 raw bytes',
+      'b.js: 8 wire bytes, 20 raw bytes',
+      'package react: 100 bytes',
+      'package react-dom: 300 bytes',
+    ])
   })
 })

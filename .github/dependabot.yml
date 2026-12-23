@@ -8,7 +8,7 @@ updates:
     cooldown:
       default-days: 7
     groups:
-      # These packages change the output. Their pull request needs pnpm bundle:write. Rule BSOT-05.
+      # These packages change the output. Rule GROW-01 measures them.
       bundle:
         patterns:
           - '@vitejs/plugin-react'

@@ -50,6 +50,28 @@ export const onMain = (paths: string[]): OnMain => {
   return { ref, texts }
 }
 
+export type MergeBase = { commit: string; head: string; ref: string }
+
+export const mergeBaseOfMain = (): MergeBase | undefined => {
+  const ref = baseRef()
+
+  if (ref === undefined) {
+    return undefined
+  }
+
+  const merged = execute('git', ['merge-base', 'HEAD', ref])
+
+  if (merged.status !== 0) {
+    return undefined
+  }
+
+  const head = execute('git', ['rev-parse', 'HEAD'])
+
+  assert(head.status === 0, 'git rev-parse HEAD failed')
+
+  return { commit: merged.stdout.trim(), head: head.stdout.trim(), ref }
+}
+
 export const diffFiles = (
   ref: string,
   flags: string[],

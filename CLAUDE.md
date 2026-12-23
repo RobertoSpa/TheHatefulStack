@@ -27,7 +27,7 @@ The folder `src/` obeys Feature-Sliced Design (FSD). The command `pnpm lint:fsd`
 | `pnpm gates` | Runs the accessibility, security, resilience, bundle, and timing pipelines. Run it before each merge. |
 | `pnpm bundle` | Does the bundle pipeline. |
 | `pnpm timing` | Does the timing pipeline. The gate `lab` builds and starts a browser. |
-| `pnpm bundle:write` | Writes `bundle/sizes.json` and each smaller budget. |
+| `pnpm bundle:write` | Writes each smaller budget. |
 | `pnpm explain <RULE-ID>` | Prints the rule that has this identifier. |
 | `pnpm shot` | Screenshots the routes into `reports/shots/`. |
 | `pnpm format` | Writes the Prettier and ESLint corrections. |
@@ -115,7 +115,7 @@ The rules are in `docs/agents/resilience.md`. The numbers are in `resilience/pol
 
 ### Bundle pipeline
 
-The rules are in `docs/agents/bundle.md`. The numbers are in `bundle/policy.yaml`. The rules put a byte limit on each route, each file, and each branch. The branch that adds a page also adds its record in `routes`. Only `pnpm bundle:write` writes `bundle/sizes.json` or makes a budget smaller. If a rule of that file and the skills `vercel-react-best-practices` or `impeccable` disagree about bundle size, the rule wins.
+The rules are in `docs/agents/bundle.md`. The numbers are in `bundle/policy.yaml`. The rules put a byte limit on each route, each file, and each branch. The branch that adds a page also adds its record in `routes`. Only `pnpm bundle:write` makes a budget smaller. Git holds no size file, because the gate builds the base commit of the branch and measures it. If a rule of that file and the skills `vercel-react-best-practices` or `impeccable` disagree about bundle size, the rule wins.
 
 ### Exposure pipeline
 

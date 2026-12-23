@@ -18,11 +18,15 @@ const BUILD_BYTES_MAX = 64 * 1_024 * 1_024
 const FILES_MAX = 10_000
 const RUNS = 2
 
-const build = (policy: Policy, outDirectory: string): string | undefined => {
+const build = (
+  policy: Policy,
+  folder: string,
+  outDirectory: string,
+): string | undefined => {
   assert(outDirectory.length > 0)
   assert(Object.keys(policy.build.env).length > 0)
 
-  const result = viteBuild(outDirectory, policy.build.env)
+  const result = viteBuild(folder, outDirectory, policy.build.env)
 
   if (result.status === BUILD_NOT_STARTED_STATUS) {
     const line = problem(
@@ -109,6 +113,7 @@ const sameOutputProblems = (first: Output, second: Output): string[] => {
 // Rules BLD-01, BLD-02, and BLD-06.
 export const buildTwice = (
   policy: Policy,
+  folder: string,
 ): { output?: Output; problems: string[] } => {
   assert(RUNS === 2)
 
@@ -118,7 +123,7 @@ export const buildTwice = (
   try {
     for (let run = 0; run < RUNS; run += 1) {
       const outDirectory = join(root, String(run))
-      const failed = build(policy, outDirectory)
+      const failed = build(policy, folder, outDirectory)
 
       if (failed !== undefined) {
         return { problems: [failed] }

@@ -29,7 +29,6 @@ export type Policy = {
   growth: { branch_max_bytes: number; review_percent: number }
   measure: {
     brotli_quality: number
-    sizes_file: string
     skip_dir: string
     skip_extensions: string[]
   }

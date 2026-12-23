@@ -34,7 +34,6 @@ const policyWith = (changes: Partial<Policy> = {}): Policy => ({
   growth: { branch_max_bytes: 100, review_percent: 20 },
   measure: {
     brotli_quality: 11,
-    sizes_file: 'bundle/sizes.json',
     skip_dir: '.vite',
     skip_extensions: ['.map'],
   },
@@ -123,7 +122,6 @@ describe('policyDirectionProblems', () => {
       {
         measure: {
           brotli_quality: 11,
-          sizes_file: 'bundle/sizes.json',
           skip_dir: '.vite',
           skip_extensions: ['.map', '.js'],
         },

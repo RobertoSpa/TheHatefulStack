@@ -14,6 +14,33 @@ import assert from 'node:assert'
 const FILES_MAX = 10_000
 const WRITE_ACTION = 'Run pnpm bundle:write'
 
+const sortedOf = <T>(record: Record<string, T>): Record<string, T> => {
+  assert(Object.keys(record).length <= FILES_MAX)
+
+  const sorted = Object.fromEntries(
+    Object.entries(record).toSorted(([a], [b]) => (a < b ? -1 : 1)),
+  )
+
+  assert(Object.keys(sorted).length === Object.keys(record).length)
+
+  return sorted
+}
+
+// Rule PKG-04. A person reads the bytes of each file and each package here.
+export const sizeNotesOf = ({ files, packages }: Sizes): string[] => {
+  assert(Object.keys(files).length > 0)
+  assert(Object.keys(files).length <= FILES_MAX)
+
+  const fileNotes = Object.entries(sortedOf(files)).map(
+    ([name, { raw, wire }]) => `${name}: ${wire} wire bytes, ${raw} raw bytes`,
+  )
+  const packageNotes = Object.entries(sortedOf(packages)).map(
+    ([name, bytes]) => `package ${name}: ${bytes} bytes`,
+  )
+
+  return [...fileNotes, ...packageNotes]
+}
+
 const wireOf = (files: Record<string, Count>, name: string): number => {
   const count = files[name]
 
@@ -258,52 +285,4 @@ export const growthProblems = (
   }
 
   return problems
-}
-
-const sortedOf = <T>(record: Record<string, T>): Record<string, T> => {
-  assert(Object.keys(record).length <= FILES_MAX)
-
-  const sorted = Object.fromEntries(
-    Object.entries(record).toSorted(([a], [b]) => (a < b ? -1 : 1)),
-  )
-
-  assert(Object.keys(sorted).length === Object.keys(record).length)
-
-  return sorted
-}
-
-export const sizesTextOf = (sizes: Sizes): string => {
-  assert(sizes.total.wire >= 0)
-
-  const text = `${JSON.stringify(
-    {
-      files: sortedOf(sizes.files),
-      packages: sortedOf(sizes.packages),
-      routes: sortedOf(sizes.routes),
-      total: sizes.total,
-    },
-    null,
-    2,
-  )}\n`
-
-  assert(text.endsWith('\n'))
-
-  return text
-}
-
-export const sizesFileProblems = (
-  measured: string,
-  committed: string | undefined,
-  path: string,
-): string[] => {
-  assert(measured.length > 0)
-  assert(path.length > 0)
-
-  if (committed === undefined) {
-    return [problem(`${path} is missing`, WRITE_ACTION, 'BSOT-05')]
-  }
-
-  return committed === measured
-    ? []
-    : [problem(`${path} disagrees with the build`, WRITE_ACTION, 'BSOT-05')]
 }
