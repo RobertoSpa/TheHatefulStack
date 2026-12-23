@@ -8,6 +8,7 @@ gates:
 
 deviation:
   file: timing/deviations.yaml
+  # No source gives this value for the age of a deviation record.
   max_days: 30
 
 # The lab run. Rules LAB-01 to LAB-03.
@@ -24,7 +25,9 @@ lab:
 
 # The good thresholds of web.dev. Rules LCP-01 and INP-01.
 limits:
+  # web.dev calls an LCP of 2500 ms or less good.
   lcp_ms: 2500
+  # web.dev calls an INP of 200 ms or less good.
   inp_ms: 200
 
 # One record per route of bundle/policy.yaml, in this file. Rule LAB-02.
