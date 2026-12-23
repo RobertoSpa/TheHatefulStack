@@ -62,6 +62,7 @@ clone reports work that no person did in that project.
 - [ ] `walking-skeleton`: The walking skeleton shows a name: write that name at the top of this file. It replaces `# Project name`. Then write one sentence below it.
 - [ ] `domain-has-a-name`: The domain has a name: run the `domain-modeling` skill, which writes `CONTEXT.md` and `docs/adr/`.
 - [ ] `first-feature-has-code`: The first feature has code: do the `graphify` setup.
+- [ ] `first-feature-has-spec`: The first feature has code: copy `docs/spec-skeleton.md` to `docs/spec.md`, and write each section. The test in `scripts/spec.test.ts` names each missing heading and each section above its budget.
 - [ ] `first-screen-renders`: The first screen renders: do the `impeccable` setup.
 - [ ] `first-route-renders`: The first route renders: write its record in `a11y/routes.yaml` with the three axes. Then write the golden files that `a11y/policy.yaml` names. Read `docs/agents/accessibility.md` first.
 - [ ] `first-route-has-no-safe-mode`: The first route has no safe mode: write its record in `resilience/routes.yaml`. The record holds its core text, its safe mode, and its dependencies. Read `docs/agents/resilience.md` first.

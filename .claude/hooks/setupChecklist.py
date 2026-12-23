@@ -145,6 +145,14 @@ def migration_exists(root):
     return len(found) > 0
 
 
+def absent_with_code(path, sources):
+    assert isinstance(path, Path)
+    assert len(sources) <= SOURCE_FILES_MAX
+    if len(sources) == 0:
+        return False
+    return not path.exists()
+
+
 def conditions(root):
     assert isinstance(root, Path)
     sources = source_files(root)
@@ -152,9 +160,9 @@ def conditions(root):
     assert len(screens) <= len(sources)
     live = {
         "walking-skeleton": readme_title_is_default(root) and len(sources) > 0,
-        "domain-has-a-name": not (root / "CONTEXT.md").is_file() and len(sources) > 0,
-        "first-feature-has-code": not (root / "graphify-out").is_dir()
-        and len(sources) > 0,
+        "domain-has-a-name": absent_with_code(root / "CONTEXT.md", sources),
+        "first-feature-has-code": absent_with_code(root / "graphify-out", sources),
+        "first-feature-has-spec": absent_with_code(root / "docs/spec.md", sources),
         "first-screen-renders": not (root / "DESIGN.md").is_file()
         and len(screens) > 0,
         "apps-api": (root / "apps/api").is_dir(),
@@ -180,7 +188,7 @@ def conditions(root):
         )
         and len(ui_primitives(root)) > 0,
     }
-    assert len(live) == 14
+    assert len(live) == 15
     return live
 
 
