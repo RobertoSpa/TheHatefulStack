@@ -20,10 +20,14 @@ test('the head links one icon that the server sends as SVG', async ({
   expect(answer.headers()['content-type']).toContain('image/svg+xml')
 })
 
-test('the head holds one meta description', async ({ page }) => {
-  await page.goto('/')
-  const descriptions = page.locator('head meta[name="description"]')
+test(
+  'the head holds one meta description',
+  { tag: '@phone' },
+  async ({ page }) => {
+    await page.goto('/')
+    const descriptions = page.locator('head meta[name="description"]')
 
-  await expect(descriptions).toHaveCount(1)
-  await expect(descriptions).toHaveAttribute('content', DESCRIPTION)
-})
+    await expect(descriptions).toHaveCount(1)
+    await expect(descriptions).toHaveAttribute('content', DESCRIPTION)
+  },
+)
