@@ -82,6 +82,9 @@ network:
   tiers:
     - critical
     - sheddable
+  # Only the sign-in library of an auth vendor goes in this list, and no data library. Rule NET-02.
+  # Each entry has the keys package and setup_file. The lint permits fetch and retry in the one setup file.
+  sign_in_libraries: []
 
 # The safe state of each route. Rules SAFE-01 to SAFE-06.
 routes:
