@@ -3,6 +3,9 @@ import { contrastRatio } from './tokensChecks.ts'
 import assert from 'node:assert'
 import { type ElementHandle, type Page } from 'playwright'
 
+// The clock refuses a time in the past, and the call itself takes time on a slow machine.
+const PAUSE_LEAD_MS = 1_000
+
 const pictureOf = async (page: Page): Promise<string> => {
   assert(!page.isClosed())
 
@@ -101,6 +104,12 @@ export const indicatorContrastOf = async (
   const active = await registry.evaluateHandle(
     (known) => known.activeOf() as HTMLElement,
   )
+
+  // A route that draws by itself must not draw between two pictures.
+  await page.clock.pauseAt(
+    (await page.evaluate(() => Date.now())) + PAUSE_LEAD_MS,
+  )
+
   const first = await pictureOf(page)
 
   await moveFocus(active, 'blur')
@@ -111,6 +120,7 @@ export const indicatorContrastOf = async (
 
   const third = await pictureOf(page)
 
+  await page.clock.resume()
   await active.dispose()
 
   const pairs = await changedColorsOf(lens, [first, second, third])

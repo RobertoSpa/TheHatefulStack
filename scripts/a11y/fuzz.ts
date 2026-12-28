@@ -219,6 +219,7 @@ export const fuzzRoute = async (
   const page = await context.newPage()
   const guard = { isOpening: true, pendingCount: 0 }
 
+  await page.clock.install()
   await guardServer(context, page, guard)
 
   const run: Run = {

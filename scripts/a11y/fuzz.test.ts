@@ -196,16 +196,28 @@ describe.concurrent('fuzzRoute', { timeout: RUN_MS_MAX }, () => {
     ])
   })
 
-  it('refuses no indicator on a route that draws by itself', async () => {
-    expect(
-      await problemsOf(
-        '<style>button:focus { outline: none }</style><button>Buy</button><canvas id="c"></canvas><script>let n = 0; const draw = () => { n += 1; const p = c.getContext("2d"); p.fillStyle = n % 2 ? "#000" : "#fff"; p.fillRect(n % 300, 0, 40, 150); requestAnimationFrame(draw) }; draw()</script>',
-        '- button "Buy"',
-      ),
-    ).toStrictEqual([
-      'the route / shows no focus indicator with a contrast of 3 to 1 on button "Buy". Rule FOC-02.',
-    ])
-  })
+  it.each([
+    ['on each frame', 'requestAnimationFrame(draw)'],
+    ['with a timer', 'setTimeout(draw, 45)'],
+  ])(
+    'refuses each missing indicator on a route that draws two colors in turn %s',
+    async (_case, next) => {
+      const names = ['A', 'B', 'C', 'D', 'E', 'F', 'G', 'H']
+
+      expect(
+        await problemsOf(
+          `<style>button:focus { outline: none }</style>${names.map((name) => `<button>${name}</button>`).join('')}<canvas id="c"></canvas><script>let n = 0; const draw = () => { n += 1; const p = c.getContext("2d"); p.fillStyle = n % 2 ? "#000" : "#fff"; p.fillRect(0, 0, 300, 150); ${next} }; draw()</script>`,
+          names.map((name) => `- button "${name}"`).join('\n'),
+          { keys: ['Escape'] },
+        ),
+      ).toStrictEqual(
+        names.map(
+          (name) =>
+            `the route / shows no focus indicator with a contrast of 3 to 1 on button "${name}". Rule FOC-02.`,
+        ),
+      )
+    },
+  )
 
   it('refuses a focus that sends a form when the random keys do not get to it', async () => {
     expect(
