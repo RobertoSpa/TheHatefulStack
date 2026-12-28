@@ -3,6 +3,13 @@ import { limitsOf, removedLevelProblems } from './directionChecks.ts'
 import { type Policy } from './policyChecks.ts'
 import { describe, expect, it } from 'vitest'
 
+const FUZZ: Policy['fuzz'] = {
+  invariants: ['no_state_has_no_exit'],
+  keys: ['Tab'],
+  seed: 1,
+  steps_per_route: 400,
+}
+
 describe('limitsOf', () => {
   const policy = (): Policy => ({
     ambiguous_words: ['easy'],
@@ -37,11 +44,7 @@ describe('limitsOf', () => {
       outline_min_css_px: 4,
       perimeter_min_css_px: 2,
     },
-    fuzz: {
-      invariants: ['no_state_has_no_exit'],
-      keys: ['Tab'],
-      steps_per_route: 400,
-    },
+    fuzz: FUZZ,
     gates: ['policy'],
     golden: {
       announce_directory: 'a11y/announce',

@@ -1,32 +1,69 @@
 import { type Outcome } from '../gates.ts'
-import { exists, readYaml } from '../io.ts'
-import { type RouteRecord } from './attestChecks.ts'
+import { exists, readText } from '../io.ts'
+import { runSuite } from '../suite.ts'
+import { missingGoldenProblems, recordPathsOf } from './golden.ts'
+import { goldenDifference, goldenFileOf } from './goldenChecks.ts'
 import { type Policy } from './policyChecks.ts'
 import assert from 'node:assert'
 
-const goldenProblems = (routes: RouteRecord[], directory: string): string[] => {
-  assert(Array.isArray(routes))
-  assert(directory.length > 0)
+// The content of each route. The suite e2e/golden.e2e.ts writes it, and the gate tree reads it.
+export type GoldenReport = { routes: Record<string, GoldenRoute> }
+type GoldenRoute = { aria: string; focus: string }
 
-  const problems: string[] = []
+export const GOLDEN_REPORT = 'reports/golden.json'
+const GOLDEN_SUITE = 'e2e/golden.e2e.ts'
 
-  for (const route of routes) {
-    const path = route.path ?? ''
+const differenceProblems = (
+  path: string,
+  observed: GoldenRoute,
+  golden: Policy['golden'],
+): string[] => {
+  assert(path.startsWith('/'))
+  assert(typeof observed.aria === 'string')
+  assert(typeof observed.focus === 'string')
 
-    if (path.length === 0) {
-      continue
-    }
+  const compares = [
+    [golden.aria_directory, observed.aria, 'accessibility tree', 'NAV-07'],
+    [golden.focus_directory, observed.focus, 'focus order', 'FOC-01'],
+  ] as const
 
-    const file = `${directory}/${path.replaceAll('/', '_')}.yaml`
+  return compares.flatMap(([directory, content, name, rule]) => {
+    const file = goldenFileOf(directory, path)
+    const difference = goldenDifference(readText(file), content)
 
-    if (!exists(file)) {
-      problems.push(
-        `the route ${path} has no golden file at ${file}. A person writes it before the code. Rule EV-01.`,
-      )
+    return difference === undefined
+      ? []
+      : [
+          `the ${name} of the route ${path} is not the same as ${file}: ${difference}. Correct the route, or a person changes the golden file. Rule ${rule}.`,
+        ]
+  })
+}
+
+const compareRoutes = (paths: string[], golden: Policy['golden']): Outcome => {
+  assert(paths.length > 0)
+
+  const run = runSuite(GOLDEN_SUITE, GOLDEN_REPORT)
+
+  if (run.kind !== 'passed') {
+    return {
+      notes: [],
+      problems: [
+        `${run.summary}, so no accessibility tree exists. Correct the first failure of the suite output below. Rule NAV-07.`,
+        ...run.output,
+      ],
     }
   }
 
-  return problems
+  const { routes } = JSON.parse(readText(GOLDEN_REPORT)) as GoldenReport
+
+  assert(Object.keys(routes).length === paths.length)
+
+  return {
+    notes: [`${paths.length} routes read`],
+    problems: Object.entries(routes).flatMap(([path, observed]) =>
+      differenceProblems(path, observed, golden),
+    ),
+  }
 }
 
 export const checkTree = (policy: Policy): Outcome => {
@@ -40,25 +77,23 @@ export const checkTree = (policy: Policy): Outcome => {
     }
   }
 
-  const routes = readYaml<RouteRecord[]>(policy.criticality.file)
+  const paths = recordPathsOf(policy.criticality.file)
 
-  assert(Array.isArray(routes))
-
-  if (routes.length === 0) {
+  if (paths.length === 0) {
     return {
       notes: [
-        'no route has a record, so axe, the aria golden files and the reflow run have nothing to read.',
+        'no route has a record, so the golden files and the reflow run have nothing to read.',
       ],
       problems: [],
     }
   }
 
-  const problems = goldenProblems(routes, policy.golden.aria_directory)
+  const missing = [
+    policy.golden.aria_directory,
+    policy.golden.focus_directory,
+  ].flatMap((directory) => missingGoldenProblems(paths, directory))
 
-  assert(problems.length <= routes.length)
-
-  return {
-    notes: [`${routes.length} routes read`],
-    problems,
-  }
+  return missing.length === 0
+    ? compareRoutes(paths, policy.golden)
+    : { notes: [], problems: missing }
 }

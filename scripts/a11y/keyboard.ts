@@ -1,5 +1,6 @@
 import { type Outcome } from '../gates.ts'
 import { exists, readYaml } from '../io.ts'
+import { checkFuzz } from './fuzzGate.ts'
 import { type Policy } from './policyChecks.ts'
 import assert from 'node:assert'
 
@@ -94,15 +95,20 @@ export const checkKeyboard = (policy: Policy): Outcome => {
   assert(file !== null, `${policy.patterns.file} is empty`)
   assert(typeof file.patterns === 'object')
 
-  const problems = patternProblems(file, policy.patterns.dual_model)
+  const fuzz = checkFuzz(policy)
+  const problems = [
+    ...patternProblems(file, policy.patterns.dual_model),
+    ...fuzz.problems,
+  ]
   const count = Object.keys(file.patterns).length
   const notes = [
     `${count} patterns, ${policy.patterns.dual_model.length} of them with one chosen model`,
+    ...fuzz.notes,
   ]
 
   if (!exists(policy.patterns.primitives_directory)) {
     notes.push(
-      `${policy.patterns.primitives_directory} is missing, so the fuzz run and the consistency compare had nothing to read.`,
+      `${policy.patterns.primitives_directory} is missing, so the consistency compare had nothing to read.`,
     )
   }
 
