@@ -1,8 +1,8 @@
 import assert from 'node:assert'
-import { type ChildProcess, spawn } from 'node:child_process'
 import { mkdirSync } from 'node:fs'
 import { setTimeout as delay } from 'node:timers/promises'
 import { type Browser, chromium } from 'playwright'
+import { createServer } from 'vite'
 
 const PORT = 5_173
 const ORIGIN_DEFAULT = `http://localhost:${PORT}`
@@ -55,15 +55,17 @@ const fileNameOf = (route: string) => {
   return `${name === '' ? 'index' : name}.png`
 }
 
-const startServer = () => {
-  const server = spawn(
-    'pnpm',
-    ['exec', 'vite', '--strictPort', '--port', String(PORT)],
-    { stdio: 'ignore' },
-  )
+const startServer = async () => {
+  const server = await createServer({
+    logLevel: 'silent',
+    server: { port: PORT, strictPort: true },
+  })
 
-  assert(server.pid !== undefined)
-  assert(server.killed === false)
+  assert(server.config.server.port === PORT)
+  assert(server.config.server.strictPort)
+
+  // A busy port rejects here, before the wait loop can accept a different server.
+  await server.listen()
 
   return server
 }
@@ -135,7 +137,7 @@ const main = async () => {
 
   mkdirSync(OUT_DIR, { recursive: true })
 
-  const server: ChildProcess | null = plan.serve ? startServer() : null
+  const server = plan.serve ? await startServer() : null
 
   try {
     await waitForServer(plan.origin)
@@ -150,7 +152,7 @@ const main = async () => {
 
     await browser.close()
   } finally {
-    server?.kill()
+    await server?.close()
   }
 }
 
