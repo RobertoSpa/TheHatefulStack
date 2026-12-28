@@ -43,6 +43,11 @@ To see the template changes after that commit, run `pnpm template:changes`.
 The command gets the template history from GitHub. It shows one line for each
 merged pull request, with the newest line first.
 
+A `SessionStart` hook runs this command and prints the same lines for the
+agent. If there are no template changes, the hook prints nothing. If the
+command fails or continues for more than 10 seconds, the hook prints one
+warning line. Then the session starts.
+
 ## Setup list
 
 Code or a domain is necessary for these steps. Each step is a milestone of
