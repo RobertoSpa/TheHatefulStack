@@ -8,7 +8,7 @@ gates:
 
 deviation:
   file: resilience/deviations.yaml
-  # No source gives 30. The MEL repair categories of 14 CFR 91.213 give the expiry.
+  # No source gives this value for the age of a deviation record.
   max_days: 30
 
 # Each rule sits in one layer. The layer says what refuses the violation.
