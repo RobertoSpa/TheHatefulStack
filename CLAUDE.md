@@ -41,7 +41,7 @@ server.
 
 The browser tests of `playwright.config.ts` have two projects. The project
 `desktop` runs each test with no tag at 1920 by 1080. The project `phone` runs
-each test with the tag `@phone` at 390 by 844. Each test writes a screenshot to
+each test with the tag `@phone` at 360 by 800. Each test writes a screenshot to
 `test-results/`. Each run writes the JSON report `reports/e2e.json`.
 
 - `pnpm shot` shoots the route `/`.

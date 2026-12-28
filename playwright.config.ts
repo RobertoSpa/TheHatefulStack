@@ -12,7 +12,7 @@ export default defineConfig({
     {
       grep: PHONE_TAG,
       name: 'phone',
-      use: { viewport: { height: 844, width: 390 } },
+      use: { viewport: { height: 800, width: 360 } },
     },
   ],
   reporter: [['list'], ['json', { outputFile: 'reports/e2e.json' }]],
