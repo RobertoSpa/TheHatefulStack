@@ -4,6 +4,7 @@ import {
   a11ySinks,
 } from './eslint-rules/accessibilityConfig.js'
 import { bundleBlocks } from './eslint-rules/bundleConfig.js'
+import noFlagGroup from './eslint-rules/noFlagGroup.js'
 import {
   bannedEverywhere,
   bannedInTests,
@@ -197,6 +198,15 @@ export default ts.config(
         ...a11ySinks,
         ...resilienceSinks,
       ],
+    },
+  },
+  {
+    files: ['src/**/*.{ts,tsx}'],
+    ignores: ['**/*.{test,spec,integration}.{ts,tsx}'],
+    plugins: { state: { rules: { 'no-flag-group': noFlagGroup } } },
+    rules: {
+      'eslint-comments/require-description': 'error',
+      'state/no-flag-group': 'error',
     },
   },
   {

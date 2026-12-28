@@ -20,6 +20,7 @@ const ESLINT_RULES = new Map<string, RuleIds>([
   ['@typescript-eslint/no-explicit-any', ['CODE-05']],
   ['@typescript-eslint/no-non-null-assertion', ['CODE-05']],
   ['@typescript-eslint/switch-exhaustiveness-check', ['CODE-06']],
+  ['state/no-flag-group', ['CODE-06']],
 ])
 const ESLINT_PLUGIN_RULES = new Map<string, RuleIds>([
   ['no-unsanitized', ['CODE-02']],

@@ -16,16 +16,23 @@ type Props = {
   readonly resetsMax: number
 }
 
-type State = { error: AppError | null; escalate: boolean; resets: number }
+type State = { resets: number; status: Status }
+
+type Status =
+  | { readonly error: AppError; readonly kind: 'failed' }
+  | { readonly kind: 'alive' }
+  | { readonly kind: 'escalated' }
 
 export class Boundary extends Component<Props, State> {
   constructor(props: Props) {
     super(props)
-    this.state = { error: null, escalate: false, resets: 0 }
+    this.state = { resets: 0, status: { kind: 'alive' } }
   }
 
-  static getDerivedStateFromError(caught: Error): Partial<State> {
-    return { error: toAppError(caught, 'render') }
+  static getDerivedStateFromError(caught: Error): Pick<State, 'status'> {
+    return {
+      status: { error: toAppError(caught, 'render'), kind: 'failed' },
+    }
   }
 
   componentDidCatch(caught: Error): void {
@@ -35,40 +42,43 @@ export class Boundary extends Component<Props, State> {
   }
 
   handleReset = (): void => {
-    assert(this.state.error !== null, 'a reset follows an error')
+    assert(this.state.status.kind === 'failed', 'a reset follows an error')
     assert(
       this.state.resets <= this.props.resetsMax,
       'the resets stay in the limit',
     )
 
     if (this.state.resets < this.props.resetsMax) {
-      this.setState((state) => ({ error: null, resets: state.resets + 1 }))
+      this.setState((state) => ({
+        resets: state.resets + 1,
+        status: { kind: 'alive' },
+      }))
 
       return
     }
 
-    this.setState({ escalate: true })
+    this.setState({ status: { kind: 'escalated' } })
   }
 
   render(): ReactNode {
-    const { error, escalate } = this.state
+    const { status } = this.state
     const { level, resetsMax } = this.props
 
-    if (escalate && level === 'root') {
-      return <p role="alert">{FALLBACK_TEXT}</p>
-    }
-
-    if (escalate) {
-      throw new Error(`the ${level} boundary passed ${resetsMax} resets`)
-    }
-
-    if (error === null) {
+    if (status.kind === 'alive') {
       return this.props.children
+    }
+
+    if (status.kind === 'escalated') {
+      if (level === 'root') {
+        return <p role="alert">{FALLBACK_TEXT}</p>
+      }
+
+      throw new Error(`the ${level} boundary passed ${resetsMax} resets`)
     }
 
     return (
       <div role="alert">
-        <p>{messageOf(error.code)}</p>
+        <p>{messageOf(status.error.code)}</p>
         <button
           onClick={this.handleReset}
           type="button"
