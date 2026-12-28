@@ -178,6 +178,34 @@ describe('unparsedProblems', () => {
       unparsedProblems(rulesText, parseRules(rulesText), 'DOC-01'),
     ).toHaveLength(1)
   })
+
+  it.each(['pendin', 'xpending', 'pendingx'])(
+    'counts a rule bullet with the misspelled layer %s',
+    (layer) => {
+      const rulesText = [
+        '- **SOT-01 (M, proven).** The rule.',
+        `- **SOT-02 (M, ${layer}).** The rule with a misspelled layer.`,
+        '',
+      ].join('\n')
+
+      expect(
+        unparsedProblems(rulesText, parseRules(rulesText), 'DOC-01'),
+      ).toStrictEqual([
+        '1 bullet lines do not parse as a rule line. Read the shape in the section "How to read a rule". Rule DOC-01.',
+      ])
+    },
+  )
+
+  it.each(['impossible', 'proven', 'attested', 'pending', 'retired'])(
+    'gives no problem for the layer %s',
+    (layer) => {
+      const rulesText = `- **SOT-01 (M, ${layer}).** The rule.\n`
+
+      expect(
+        unparsedProblems(rulesText, parseRules(rulesText), 'DOC-01'),
+      ).toStrictEqual([])
+    },
+  )
 })
 
 describe('uncausedNumberProblems', () => {

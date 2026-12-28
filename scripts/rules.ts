@@ -13,7 +13,7 @@ const IDENTIFIER = /^[A-Z]+-\d{2}$/u
 const RULE_LINE = /^- \*\*([A-Z]+-\d{2}) \(/gmu
 const RULE_FIELDS = /^- \*\*([A-Z]+-\d{2}) \(([^)]+)\)\.\*\* /gmu
 const CATEGORY = /^[AMR]$/u
-const LAYER = /^[a-z]+$/u
+const LAYER = /^(?:attested|impossible|pending|proven|retired)$/u
 const FIELD_SEPARATOR = ', '
 // A bullet that opens with an identifier is a rule line. A different bullet is
 // prose, and the count of the rules does not hold it.
