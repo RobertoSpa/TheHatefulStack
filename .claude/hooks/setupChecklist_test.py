@@ -4,6 +4,7 @@
 import contextlib
 import io
 import os
+import subprocess
 import sys
 import tempfile
 import unittest
@@ -17,7 +18,7 @@ REPO_ROOT = Path(__file__).resolve().parents[2]
 WARNING = "Warning: no condition matches this step: "
 
 
-def run_hook(readme, files=()):
+def run_hook(readme, files=(), remote=None):
     with tempfile.TemporaryDirectory() as directory:
         root = Path(directory)
         (root / "README.md").write_text(readme, encoding="utf-8")
@@ -25,10 +26,15 @@ def run_hook(readme, files=()):
         for file in files:
             (root / file).parent.mkdir(parents=True, exist_ok=True)
             (root / file).write_text("x\n", encoding="utf-8")
+        # A clean environment keeps the GIT_DIR of a git hook away from the real repo.
+        environment = {key: value for key, value in os.environ.items() if not key.startswith("GIT_")}
+        environment["CLAUDE_PROJECT_DIR"] = directory
+        if remote is not None:
+            for arguments in (["init", "--quiet"], ["remote", "add", "origin", remote]):
+                subprocess.run(["git", "-C", directory, *arguments], env=environment, check=True)
         stdout = io.StringIO()
-        environment = {"CLAUDE_PROJECT_DIR": directory}
         with (
-            patch.dict(os.environ, environment),
+            patch.dict(os.environ, environment, clear=True),
             patch.object(setupChecklist, "LOG_PATH", root / "hook.log"),
             contextlib.redirect_stdout(stdout),
         ):
@@ -109,6 +115,37 @@ class SpecStepTest(unittest.TestCase):
         lines = run_hook(f"# Project name\n\n- [ ] {self.STEP}\n")
 
         self.assertEqual(lines, [])
+
+
+class SecurityUpdatesStepTest(unittest.TestCase):
+    STEP = "`github-security-updates`: The project has its own GitHub repository: turn on the settings."
+
+    def test_project_with_its_own_github_repository_prints_the_step(self) -> None:
+        remotes = (
+            "https://github.com/someone/shop.git",
+            "https://github.com/someone/shop",
+            "git@github.com:someone/shop.git",
+            "https://github.com/someone/TheHatefulStack-shop.git",
+        )
+        for remote in remotes:
+            with self.subTest(remote):
+                lines = run_hook(f"# Project name\n\n- [ ] {self.STEP}\n", remote=remote)
+
+                self.assertIn(f"- {self.STEP}", lines)
+
+    def test_repository_that_is_not_a_github_project_does_not_print_the_step(self) -> None:
+        remotes = (
+            None,
+            "https://gitlab.com/someone/shop.git",
+            "https://github.com/RobertoSpa/TheHatefulStack.git",
+            "https://github.com/RobertoSpa/TheHatefulStack",
+            "git@github.com:robertospa/thehatefulstack.git",
+        )
+        for remote in remotes:
+            with self.subTest(remote):
+                lines = run_hook(f"# Project name\n\n- [ ] {self.STEP}\n", remote=remote)
+
+                self.assertEqual(lines, [])
 
 
 if __name__ == "__main__":

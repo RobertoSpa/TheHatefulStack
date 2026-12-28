@@ -3,6 +3,7 @@
 
 import os
 import re
+import subprocess
 import sys
 from itertools import islice
 from pathlib import Path
@@ -13,6 +14,8 @@ SOURCE_FILES_MAX = 5000
 STEP_PREFIX = "- [ ] "
 DEPLOY_FILES = ("vercel.json", ".vercel", "netlify.toml", "wrangler.toml", "fly.toml")
 MIGRATION_FILES = ("supabase/migrations", "firestore.rules")
+GITHUB_REMOTE = re.compile(r"github\.com[:/](?P<repository>[^/]+/[^/]+?)(?:\.git)?/?$", re.IGNORECASE)
+TEMPLATE_REPOSITORY = "robertospa/thehatefulstack"
 
 
 def log(message):
@@ -145,6 +148,19 @@ def migration_exists(root):
     return len(found) > 0
 
 
+def github_repository_is_own(root):
+    """True when origin is a GitHub repository that is not the template."""
+    assert isinstance(root, Path)
+    command = ["git", "-C", str(root), "config", "--get", "remote.origin.url"]
+    result = subprocess.run(command, capture_output=True, text=True, check=False)
+    found = GITHUB_REMOTE.search(result.stdout.strip())
+    if found is None:
+        return False
+    repository = found["repository"].lower()
+    assert "/" in repository
+    return repository != TEMPLATE_REPOSITORY
+
+
 def absent_with_code(path, sources):
     assert isinstance(path, Path)
     assert len(sources) <= SOURCE_FILES_MAX
@@ -159,6 +175,7 @@ def conditions(root):
     screens = [path for path in sources if path.suffix == ".tsx"]
     assert len(screens) <= len(sources)
     live = {
+        "github-security-updates": github_repository_is_own(root),
         "walking-skeleton": readme_title_is_default(root) and len(sources) > 0,
         "domain-has-a-name": absent_with_code(root / "CONTEXT.md", sources),
         "first-feature-has-code": absent_with_code(root / "graphify-out", sources),
@@ -188,7 +205,7 @@ def conditions(root):
         )
         and len(ui_primitives(root)) > 0,
     }
-    assert len(live) == 15
+    assert len(live) == 16
     return live
 
 

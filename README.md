@@ -59,6 +59,7 @@ Delete that step with its condition in `.claude/hooks/setupChecklist.py`. A
 clone of the template inherits the work, and a check that travels with the
 clone reports work that no person did in that project.
 
+- [ ] `github-security-updates`: The project has its own GitHub repository: turn on the Dependabot alerts in the repository settings. Then turn on the Dependabot security updates.
 - [ ] `walking-skeleton`: The walking skeleton shows a name: write that name at the top of this file. It replaces `# Project name`. Then write one sentence below it.
 - [ ] `domain-has-a-name`: The domain has a name: run the `domain-modeling` skill, which writes `CONTEXT.md` and `docs/adr/`.
 - [ ] `first-feature-has-code`: The first feature has code: do the `graphify` setup.
