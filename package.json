@@ -39,6 +39,7 @@
     "gates": "node scripts/pipelines.ts",
     "lint": "prettier --check . && eslint . --max-warnings 0",
     "lint:fsd": "steiger ./src",
+    "mutation:budget": "node scripts/mutationBudget.ts",
     "prepare": "git config core.hooksPath .githooks && node scripts/template.ts stamp && playwright install chromium",
     "preview": "vite preview",
     "resilience": "node scripts/resilience.ts",
