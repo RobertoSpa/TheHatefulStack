@@ -42,6 +42,37 @@ describe('eslintProblems', () => {
     )
   })
 
+  it('names rule CODE-06 for a group of flags, and not for an exception with no cause', () => {
+    const stdout = JSON.stringify([
+      {
+        filePath: 'src/shared/ui/panel.tsx',
+        messages: [
+          {
+            column: 3,
+            line: 5,
+            message: '`isOpen` and `isBusy` can hold a combination.',
+            ruleId: 'state/no-flag-group',
+            severity: ERROR,
+          },
+          {
+            column: 3,
+            line: 9,
+            message: 'Unexpected undescribed directive comment.',
+            ruleId: 'eslint-comments/require-description',
+            severity: ERROR,
+          },
+        ],
+      },
+    ])
+
+    expect(eslintProblems({ output: stdout, status: 1, stdout })).toStrictEqual(
+      [
+        'CODE-06 eslint: src/shared/ui/panel.tsx:5:3 state/no-flag-group `isOpen` and `isBusy` can hold a combination.',
+        'CODE-08 eslint: src/shared/ui/panel.tsx:9:3 eslint-comments/require-description Unexpected undescribed directive comment.',
+      ],
+    )
+  })
+
   it('names rule CODE-08 for a warning and for a rule that no other rule names', () => {
     const stdout = JSON.stringify([
       {
