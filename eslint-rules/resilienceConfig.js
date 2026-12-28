@@ -8,11 +8,13 @@ import {
 } from './pennoConfig.js'
 import requireBoundary from './requireBoundary.js'
 import requireFetchTimeout from './requireFetchTimeout.js'
+import assert from 'node:assert'
 import { readFileSync } from 'node:fs'
 import { parse as parseYaml } from 'yaml'
 
 const RESILIENCE = 'See docs/agents/resilience.md'
 const POLICY_PATH = 'resilience/policy.yaml'
+const SYNTAX_RULE = 'no-restricted-syntax'
 
 // The path is relative to this file, so a tool that starts in a different folder reads the same policy.
 const resilience = parseYaml(
@@ -73,6 +75,10 @@ const retrySink = {
   message: `Only the client in ${resilience.network.client} retries. A second retry loop multiplies the load. Rule NET-02. ${RESILIENCE}`,
   selector: 'Identifier[name=/retr(y|ies)/i]',
 }
+
+const networkSinks = new Set([...fetchSinks, retrySink])
+
+export const signInLibraries = resilience.network.sign_in_libraries
 
 // The logic layer, the pages, the widgets, and the features.
 export const resilienceSinks = [
@@ -161,3 +167,51 @@ export const resilienceBlocks = [
     rules: { 'no-console': 'off' },
   },
 ]
+
+const withoutNetworkSinks = (block, setupFile) => {
+  assert(block.files.length > 0)
+
+  const [severity, ...sinks] = block.rules[SYNTAX_RULE]
+
+  assert(severity === 'error')
+
+  return {
+    // A nested list matches only a file that matches each of its patterns.
+    files: block.files.map((pattern) => [pattern, setupFile]),
+    ignores: block.ignores ?? [],
+    rules: {
+      [SYNTAX_RULE]: [
+        severity,
+        ...sinks.filter((sink) => !networkSinks.has(sink)),
+      ],
+    },
+  }
+}
+
+const hasNetworkSinks = (block) => {
+  const options = block.rules?.[SYNTAX_RULE]
+
+  return (
+    Array.isArray(options) && options.some((sink) => networkSinks.has(sink))
+  )
+}
+
+// Each folder block keeps its other sinks, so the setup file can be in any folder. Rule NET-02.
+export const allowSignInLibraries = (config, libraries) => {
+  assert(Array.isArray(config))
+  assert(
+    Array.isArray(libraries),
+    `${POLICY_PATH} has no list network.sign_in_libraries`,
+  )
+
+  return config.flatMap((block) =>
+    hasNetworkSinks(block)
+      ? [
+          block,
+          ...libraries.map((library) =>
+            withoutNetworkSinks(block, library.setup_file),
+          ),
+        ]
+      : [block],
+  )
+}

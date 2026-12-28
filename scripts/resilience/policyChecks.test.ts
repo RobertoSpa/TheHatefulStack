@@ -6,6 +6,7 @@ import {
   fallbackProblems,
   limitsOf,
   messageProblems,
+  setupImportProblems,
 } from './policyChecks.ts'
 import { describe, expect, it } from 'vitest'
 
@@ -174,6 +175,36 @@ describe('fallbackProblems', () => {
       fallbackProblems(html, 'The page cannot load.', 3_000),
     ).toStrictEqual([
       'index.html does not hold the fallback delay 0s 3s. Rule BND-04.',
+    ])
+  })
+})
+
+describe('setupImportProblems', () => {
+  const library = {
+    package: '@vendor/sign-in',
+    setup_file: 'src/features/auth/setup.ts',
+  }
+
+  it.each([
+    ['the package', "import { start } from '@vendor/sign-in'\n"],
+    ['a path of the package', "import { start } from '@vendor/sign-in/web'\n"],
+    [
+      'the package when it runs',
+      "export const load = async () => await import('@vendor/sign-in')\n",
+    ],
+  ])('gives no problem when the setup file imports %s', (_name, text) => {
+    expect(setupImportProblems(text, library)).toStrictEqual([])
+  })
+
+  it.each([
+    ['no package', 'export const start = 1\n'],
+    [
+      'a package with a longer name',
+      "import { start } from '@vendor/sign-in-data'\n",
+    ],
+  ])('names a setup file that imports %s', (_name, text) => {
+    expect(setupImportProblems(text, library)).toStrictEqual([
+      'the policy names src/features/auth/setup.ts as the setup file of @vendor/sign-in, and the file does not import that package. Rule NET-02.',
     ])
   })
 })

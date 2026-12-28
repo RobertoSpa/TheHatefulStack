@@ -1,4 +1,5 @@
 import { type Schedule } from '../schedule.ts'
+import { type SignInLibrary } from './policyChecks.ts'
 
 export type Policy = {
   boundary: {
@@ -26,6 +27,7 @@ export type Policy = {
     retry_budget_per_tab: number
     retry_max: number
     retry_methods: string[]
+    sign_in_libraries: SignInLibrary[]
     tiers: string[]
     timeout_ms: number
   }

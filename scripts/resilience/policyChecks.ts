@@ -9,6 +9,7 @@ export type SafeNumbers = {
     timeout_ms: number
   }
 }
+export type SignInLibrary = { package: string; setup_file: string }
 type Wanted = Record<string, number | string[]>
 
 const CONSTANT_MAX = 100
@@ -193,4 +194,22 @@ export const fallbackProblems = (
   }
 
   return problems
+}
+
+export const setupImportProblems = (
+  text: string,
+  library: SignInLibrary,
+): string[] => {
+  assert(library.package.length > 0)
+  assert(library.setup_file.length > 0)
+
+  const names = [`'${library.package}'`, `'${library.package}/`]
+
+  if (names.some((name) => text.includes(name))) {
+    return []
+  }
+
+  return [
+    `the policy names ${library.setup_file} as the setup file of ${library.package}, and the file does not import that package. Rule NET-02.`,
+  ]
 }
