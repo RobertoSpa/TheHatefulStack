@@ -24,7 +24,7 @@ attestation:
 
 deviation:
   file: bundle/deviations.yaml
-  # No source gives 30. The MEL repair categories of 14 CFR 91.213 give the expiry.
+  # No source gives this value for the age of a deviation record.
   max_days: 30
 
 # Vite reads this block through scripts/bundle/viteBuild.ts. Rule BSOT-01.
