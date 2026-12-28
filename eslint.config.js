@@ -16,9 +16,11 @@ import {
 } from './eslint-rules/pennoConfig.js'
 import requireCreateNull from './eslint-rules/requireCreateNull.js'
 import {
+  allowSignInLibraries,
   infrastructureSinks,
   resilienceBlocks,
   resilienceSinks,
+  signInLibraries,
 } from './eslint-rules/resilienceConfig.js'
 import vitest from '@vitest/eslint-plugin'
 import auto from 'eslint-config-canonical/auto'
@@ -51,7 +53,7 @@ const canonical = auto
 const [, prettierOptions] = auto.find((config) => config.plugins?.prettier)
   .rules['prettier/prettier']
 
-export default ts.config(
+const blocks = ts.config(
   ...canonical,
   {
     files: ['**/*.{js,cjs,mjs,ts,tsx}'],
@@ -286,3 +288,5 @@ export default ts.config(
   },
   { ignores: ['dist/', '.vercel/', '.stryker-tmp/', 'reports/'] },
 )
+
+export default allowSignInLibraries(blocks, signInLibraries)

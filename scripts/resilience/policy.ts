@@ -17,6 +17,7 @@ import {
   fallbackProblems,
   limitsOf,
   messageProblems,
+  setupImportProblems,
 } from './policyChecks.ts'
 import { type Policy } from './shared.ts'
 import assert from 'node:assert'
@@ -41,6 +42,7 @@ const recordFilesProblems = (policy: Policy): string[] => {
     policy.fault.suite,
     policy.network.client,
     policy.routes.file,
+    ...policy.network.sign_in_libraries.map((library) => library.setup_file),
   ]
 
   return paths
@@ -48,6 +50,16 @@ const recordFilesProblems = (policy: Policy): string[] => {
     .map(
       (path) =>
         `the policy names ${path} and the file is missing. Rule RSOT-01.`,
+    )
+}
+
+const signInProblems = (policy: Policy): string[] => {
+  assert(Array.isArray(policy.network.sign_in_libraries))
+
+  return policy.network.sign_in_libraries
+    .filter((library) => exists(library.setup_file))
+    .flatMap((library) =>
+      setupImportProblems(readText(library.setup_file), library),
     )
 }
 
@@ -128,6 +140,7 @@ export const checkPolicy = (policy: Policy): Outcome => {
     ...unparsedProblems(rulesText, rules, 'DOC-01'),
     ...recordFilesProblems(policy),
     ...nativeProblems(policy),
+    ...signInProblems(policy),
     ...workflowScheduleProblems(policy.schedule, WORKFLOW_PATH, 'RSOT-01'),
     ...codeProblems(policy),
     ...directionProblems(policy, deviations),
