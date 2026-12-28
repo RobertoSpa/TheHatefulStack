@@ -378,7 +378,7 @@ attestation:
 
 deviation:
   file: a11y/deviations.yaml
-  # No source gives 30. The MEL repair categories of 14 CFR 91.213 give the expiry.
+  # No source gives this value for the age of a deviation record.
   max_days: 30
 
 # INCOSE rejects these words in a requirement. No tool can decide them. The
