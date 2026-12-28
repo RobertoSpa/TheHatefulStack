@@ -8,7 +8,7 @@ export default {
   ],
   packageManager: 'pnpm',
   plugins: ['@stryker-mutator/vitest-runner'],
-  reporters: ['progress', 'clear-text', 'html'],
+  reporters: ['progress', 'clear-text', 'html', 'json'],
   tempDirName: '.stryker-tmp',
   testRunner: 'vitest',
   thresholds: {
