@@ -45,6 +45,7 @@ export default defineConfig({
   resolve: { tsconfigPaths: true },
   test: {
     expect: { requireAssertions: true },
+    maxConcurrency: 13,
     passWithNoTests: true,
     projects: [
       {

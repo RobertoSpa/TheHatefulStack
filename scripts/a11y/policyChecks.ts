@@ -41,7 +41,12 @@ export type Policy = {
     outline_min_css_px: number
     perimeter_min_css_px: number
   }
-  fuzz: { invariants: string[]; keys: string[]; steps_per_route: number }
+  fuzz: {
+    invariants: string[]
+    keys: string[]
+    seed: number
+    steps_per_route: number
+  }
   gates: string[]
   golden: {
     announce_directory: string

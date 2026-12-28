@@ -48,7 +48,7 @@ jobs:
         with:
           cache: pnpm
       - run: pnpm install --frozen-lockfile
-      - run: pnpm a11y
       - run: pnpm exec playwright install chromium
+      - run: pnpm a11y
       # The gate axe starts a browser, so it runs here and not in the pre-push hook.
       - run: pnpm a11y:axe
