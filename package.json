@@ -41,6 +41,7 @@
     "lint:fsd": "steiger ./src",
     "mutation:budget": "node scripts/mutationBudget.ts",
     "prepare": "git config core.hooksPath .githooks && node scripts/template.ts stamp && playwright install chromium",
+    "prepr": "node scripts/prepr.ts",
     "preview": "vite preview",
     "resilience": "node scripts/resilience.ts",
     "resilience:fault": "node scripts/resilience.ts fault",
