@@ -1,5 +1,6 @@
 import { readRoute } from './treeRoute.ts'
 import { type RouteLimits } from './treeShared.ts'
+import { setTimeout } from 'node:timers/promises'
 import { type Browser, chromium } from 'playwright'
 import { afterAll, beforeAll, describe, expect, it } from 'vitest'
 
@@ -27,6 +28,7 @@ const LIMITS: RouteLimits = {
   },
 }
 const RUN_MS_MAX = 60_000
+const SLOW_MS = 1_200
 const BIG = 'min-width: 44px; min-height: 44px'
 
 let browser: Browser
@@ -48,6 +50,11 @@ const readingOf = (body: string, limits: Partial<RouteLimits> = {}) =>
     })
 
     await context.route('**', async (route) => {
+      // A synchronous request stops the page for this time, also when its clock is not the real one.
+      if (route.request().url().endsWith('/slow')) {
+        await setTimeout(SLOW_MS)
+      }
+
       await route.fulfill({
         body: `<!doctype html><meta name="viewport" content="width=device-width"><title>Cart - Shop</title><style>body { background: #fff; color: #000 } button:focus, a:focus, input:focus { outline: 3px solid #036 }</style><body>${body}`,
         contentType: 'text/html; charset=utf-8',
@@ -283,6 +290,14 @@ describe.concurrent('readRoute', { timeout: RUN_MS_MAX }, () => {
     ],
   ])('accepts %s', async (_case, body) => {
     expect(await problemsOf(body)).toStrictEqual([])
+  })
+
+  it('reads the indicator on a route that keeps the browser busy for more than one second', async () => {
+    expect(
+      await problemsOf(
+        `<button style="${BIG}" onfocus="for (let n = 0; n < 6; n += 1) setTimeout(() => { const request = new XMLHttpRequest(); request.open('GET', '/slow', false); request.send() }, n * 10)">Buy</button>`,
+      ),
+    ).toStrictEqual([])
   })
 
   it('refuses a sticky header that hides the focus on the way back', async () => {

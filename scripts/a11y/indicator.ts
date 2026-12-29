@@ -10,9 +10,33 @@ type ColorChange = { contrast: number; pixelsCount: number }
 type Indicator = { areaPx: number; neededPx: number }
 type Size = { height: number; width: number }
 
-// The clock refuses a time in the past, and the call itself takes time on a slow machine.
 const PAUSE_LEAD_MS = 1_000
+const PAUSE_TRIES_MAX = 5
+const PAST_ERROR = 'Cannot fast-forward to the past'
 const PERCENT = 100
+
+// The clock refuses a time in the past, and a busy page can use the full lead before the call, so each try has a longer lead.
+const pauseClock = async (page: Page): Promise<void> => {
+  let leadMs = PAUSE_LEAD_MS
+
+  for (let count = 1; count <= PAUSE_TRIES_MAX; count += 1) {
+    const now = await page.evaluate(() => Date.now())
+
+    try {
+      await page.clock.pauseAt(now + leadMs)
+
+      return
+    } catch (error) {
+      assert(error instanceof Error)
+
+      if (count === PAUSE_TRIES_MAX || !error.message.includes(PAST_ERROR)) {
+        throw error
+      }
+
+      leadMs *= 2
+    }
+  }
+}
 
 const pictureOf = async (page: Page): Promise<string> => {
   assert(!page.isClosed())
@@ -171,9 +195,7 @@ const readChanges = async (
   )
 
   // A route that draws by itself must not draw between two pictures.
-  await page.clock.pauseAt(
-    (await page.evaluate(() => Date.now())) + PAUSE_LEAD_MS,
-  )
+  await pauseClock(page)
 
   const first = await pictureOf(page)
 
