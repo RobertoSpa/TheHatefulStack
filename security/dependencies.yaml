@@ -56,6 +56,7 @@
   since: 2026-09-20
 - name: eslint-config-canonical
   cause: the base rule set of the linter
+  unmaintained: the template is built on this rule set, so it stays with a Maintained score of 0
   since: 2026-09-20
 - name: eslint-import-resolver-typescript
   cause: resolves TypeScript paths for the import rules

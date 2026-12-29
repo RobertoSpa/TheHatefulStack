@@ -16,6 +16,7 @@ export type DependencyRecord = {
   name: string
   since?: string
   trust?: string
+  unmaintained?: string
   without?: string
 }
 

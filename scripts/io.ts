@@ -8,6 +8,33 @@ export type Execution = { output: string; status: number; stdout: string }
 const OUTPUT_BYTES_MAX = 67_108_864
 const TAIL_LINES = 20
 const MISSING_TOOL_STATUS = 127
+const REQUEST_TIMEOUT_MS = 30_000
+
+// A request with no HTTP answer, such as a timeout, has the status 1.
+export const requestText = async (url: string): Promise<Execution> => {
+  assert(url.startsWith('https://'))
+
+  try {
+    const response = await fetch(url, {
+      signal: AbortSignal.timeout(REQUEST_TIMEOUT_MS),
+    })
+    const text = await response.text()
+
+    return response.ok
+      ? { output: text, status: 0, stdout: text }
+      : {
+          output: `HTTP ${response.status}`,
+          status: response.status,
+          stdout: '',
+        }
+  } catch (error) {
+    assert(error instanceof Error)
+
+    const cause = error.cause instanceof Error ? `, ${error.cause.message}` : ''
+
+    return { output: `${error.message}${cause}`, status: 1, stdout: '' }
+  }
+}
 
 export const readText = (path: string): string => {
   assert(path.length > 0)
