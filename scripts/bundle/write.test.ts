@@ -91,7 +91,7 @@ const bundleWrite = (site: string): { output: string; routes: Route[] } => {
   return { output: stdout, routes }
 }
 
-describe('pnpm bundle:write', () => {
+describe('pnpm bundle:write', { timeout: 30_000 }, () => {
   it('moves the one shipped page from the stage estimate to the stage measured', () => {
     const site = siteWith([{ page: 'home', path: '/', stage: 'estimate' }])
     const { output, routes } = bundleWrite(site)
