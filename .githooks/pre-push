@@ -64,36 +64,9 @@ for push in "${pushes[@]}"; do
   fi
 done
 
-if ! mise exec -- pnpm security; then
-  fail 'HPT-05: a gate is no-go. Read the lines above.'
-fi
-
-if ! pnpm a11y; then
-  fail 'ASOT-02: an accessibility gate is no-go. Read the lines above.'
-fi
-
-if ! pnpm resilience policy routes; then
-  fail 'RSOT-02: a resilience gate is no-go. Read the lines above.'
-fi
-
-# The check of Rule BSOT-03 is in pnpm bundle, because a smaller budget goes with code.
-if ! pnpm bundle; then
-  fail 'BSOT-02: a bundle gate is no-go. Read the lines above.'
-fi
-
-# Only the gate policy runs here. The gate lab starts a browser and runs for minutes.
-if ! pnpm timing policy; then
-  fail 'TSOT-02: a timing gate is no-go. Read the lines above.'
-fi
-
-# The gate output builds, and the gate probe starts a browser. CI runs them.
-if ! pnpm exposure policy data adapters; then
-  fail 'ESOT-02: an exposure gate is no-go. Read the lines above.'
-fi
-
-# A route with no baseline gets one written to disk, and the push stops until you commit it.
-if ! pnpm test:visual; then
-  fail 'REPO-06: the visual run failed. Read the lines above: Docker must run. A changed route leaves a diff image in test-results/. If the new look is correct, run pnpm test:visual --update-snapshots and commit the PNG.'
+# The list of the checks is in scripts/prepr.ts, so a person can run the same list before the push.
+if ! pnpm --silent prepr; then
+  fail 'HPT-05: a check is no-go. Read the lines above. If pnpm test:visual failed, Docker must run. A changed route leaves a diff image in test-results/. A route with no baseline gets one written to disk. If the new look is correct, run pnpm test:visual --update-snapshots and commit the PNG.'
 fi
 
 log "OK $(git rev-parse --abbrev-ref HEAD)"
