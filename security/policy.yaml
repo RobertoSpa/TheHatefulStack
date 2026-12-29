@@ -88,8 +88,6 @@ dependency:
     - Python-2.0
     - Unlicense
     - WTFPL
-  # No source gives this value. Scorecard Maintained reads 90 days.
-  max_unmaintained_days: 365
   # No source gives this value. Rule DEP-13 uses it.
   scorecard_min: 5
   pin_exact: true
