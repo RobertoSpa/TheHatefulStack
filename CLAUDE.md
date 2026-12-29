@@ -108,7 +108,7 @@ Single-context: `CONTEXT.md` and `docs/adr/` at the repo root. See `docs/agents/
 
 ### Security pipeline
 
-The rules are in `docs/agents/security.md`. The numbers are in `security/policy.yaml`. Each rule has a layer. A tool refuses each rule of the proven layer, and each no-go line names its rule. Read the rules of the attested layer before a dependency, a workflow, a secret, a release, or a merge. The command `grep attested docs/agents/security.md` lists them. To read one rule, run `pnpm explain <RULE-ID>`. Write the sign-in of that file in the first message of each task.
+The rules are in `docs/agents/security.md`. The numbers are in `security/policy.yaml`. Each rule has a layer. A tool refuses each rule of the proven layer, and each no-go line names its rule. Read the rules of the attested layer before a dependency, a workflow, a secret, a release, or a merge. The command `grep attested docs/agents/security.md` lists them. To read one rule, run `pnpm explain <RULE-ID>`. Write the sign-in of that file at the top of the first message of each task. The hook `.claude/hooks/signInGate.py` holds a message after a file change until the chat has the sign-in.
 
 ### Resilience pipeline
 
