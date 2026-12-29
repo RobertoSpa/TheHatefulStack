@@ -62,12 +62,18 @@ export type Policy = {
   motion: {
     flashes_per_second_max: number
     reduced_motion_duration_ms_max: number
+    reduced_motion_spatial_allowed: boolean
   }
   patterns: {
     dual_model: string[]
     elements_reserved: string[]
     file: string
     primitives_directory: string
+  }
+  reflow: {
+    height_css_px: number
+    width_css_px: number
+    zoom_percent: number
   }
   schedule?: Schedule
   target: { min_css_px: number; spacing_css_px: number }

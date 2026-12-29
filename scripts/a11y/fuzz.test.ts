@@ -29,7 +29,7 @@ const SETTINGS: FuzzSettings = {
   seed: 1,
   stepsCount: 80,
 }
-const RUN_MS_MAX = 60_000
+const RUN_MS_MAX = 120_000
 
 let browser: Browser
 

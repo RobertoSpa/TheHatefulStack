@@ -47,7 +47,7 @@ const keySequenceOf = ({ keys, seed, stepsCount }: FuzzSettings): string[] => {
 }
 
 // Two frames let the page render. A change that waits for the end of an animation then has its end.
-const waitForFrames = (page: Page): Promise<void> =>
+export const waitForFrames = (page: Page): Promise<void> =>
   page.evaluate(async () => {
     const WAIT_MS_MAX = 500
     const frames = () =>
