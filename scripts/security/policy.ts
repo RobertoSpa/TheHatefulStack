@@ -10,7 +10,7 @@ import { onMain, trackedFiles } from '../git.ts'
 import { exists, parseJson, readText, readYaml, today } from '../io.ts'
 import { missingCheckProblems } from '../namedChecks.ts'
 import { POLICY_PATHS } from '../policies.ts'
-import { bundlePathsOf } from '../routes.ts'
+import { bundlePathsOf, readRecords } from '../routes.ts'
 import {
   citationProblems,
   collisionProblems,
@@ -21,6 +21,7 @@ import {
   unparsedProblems,
 } from '../rules.ts'
 import { workflowScheduleProblems } from '../schedule.ts'
+import { routeStatesOf, STATES_PATH, type StatesRecord } from '../states.ts'
 import { limitsOf, removedLevelProblems } from './directionChecks.ts'
 import {
   type AcceptedVulnerability,
@@ -224,6 +225,8 @@ export const checkPolicy = (policy: Policy): Outcome => {
   const tracked = trackedFiles()
   const deviations = readDeviations(policy.deviation.file)
   const date = today()
+  const paths = bundlePathsOf()
+  const states = routeStatesOf(readRecords<StatesRecord>(STATES_PATH), paths)
   const problems = [
     ...unparsedProblems(rulesText, rules, 'DOC-01'),
     ...citationProblems(citedSources(tracked), known, 'DOC-02'),
@@ -253,11 +256,10 @@ export const checkPolicy = (policy: Policy): Outcome => {
       date,
     ),
     ...forbiddenIgnoreFileProblems(),
-    ...binaryArtifactProblems(
-      policy,
-      tracked,
-      bundlePathsOf().map(baselinePathOf),
-    ),
+    ...binaryArtifactProblems(policy, tracked, [
+      ...paths.map((path) => baselinePathOf(path)),
+      ...states.map(({ path, state }) => baselinePathOf(path, state.name)),
+    ]),
   ]
 
   assert(categories.size > 0, `${RULES_PATH} holds no rule`)

@@ -1,0 +1,28 @@
+# The states of each route that the visual test compares with a baseline.
+# A state is a screen that the first paint does not show. Rule REPO-06 in docs/agents/security.md.
+# The branch that adds such a screen adds its state here.
+#
+# A record has two fields.
+#   path: the route, as bundle/policy.yaml names it.
+#   states: the list of states of the route.
+#
+# A state has a name and one or more of the other fields.
+#   name: letters, digits, and dashes. The baseline of the state edit-platform
+#     of the route / is index.edit-platform.png.
+#   storage: the values of localStorage before the page loads. A saved sign-in
+#     value is an example. Write a fake value here, and no real token.
+#   answers: the JSON answer of each address. The address is a glob pattern.
+#     The test fails if the page does not request an address of this list.
+#   clicks: the visible text of each control to click, in sequence. A text must
+#     be on the page one time only. A click on an icon with no text is not possible.
+#
+# The clock of each screenshot stops at 2026-01-15T12:00:00Z.
+#
+# Example of a record:
+#   - path: /
+#     states:
+#       - name: edit-platform
+#         storage: { app.token: fake }
+#         answers: { '**/api/games': { games: [] } }
+#         clicks: [Edit, Platform]
+[]
