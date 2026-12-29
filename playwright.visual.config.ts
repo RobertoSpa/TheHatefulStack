@@ -13,7 +13,8 @@ assert(import.meta.dirname.length > 0)
 
 // Each baseline comes from the browser and the fonts of this one image, on any host with Docker.
 const browserServer = [
-  `docker run --rm --init --publish 127.0.0.1:${BROWSER_PORT}:${BROWSER_PORT}`,
+  // run-server exits when its standard input closes, also after SIGKILL stops the Docker client.
+  `docker run --rm --init --interactive --publish 127.0.0.1:${BROWSER_PORT}:${BROWSER_PORT}`,
   `--volume "${import.meta.dirname}:/work:ro" --workdir /work`,
   `mcr.microsoft.com/playwright:v${playwrightVersion}-noble`,
   `node node_modules/@playwright/test/cli.js run-server --host 0.0.0.0 --port ${BROWSER_PORT}`,
