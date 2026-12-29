@@ -13,6 +13,7 @@ export type DependencyRecord = {
   build?: string
   cause?: string
   lines?: number
+  low_score?: string
   name: string
   since?: string
   trust?: string

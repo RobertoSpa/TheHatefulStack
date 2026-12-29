@@ -12,7 +12,10 @@ export type MaintainedAnswers = {
 }
 
 type Project = {
-  scorecard?: { checks?: Array<{ name: string; score: number }> }
+  scorecard?: {
+    checks?: Array<{ name: string; score: number }>
+    overallScore?: number
+  }
 }
 
 type Version = {
@@ -23,7 +26,8 @@ type Version = {
 }
 
 const MAINTAINED_RULE = 'DEP-12'
-const MAINTAINED_RULES: RuleIds = [MAINTAINED_RULE]
+const SCORECARD_RULE = 'DEP-13'
+const REQUEST_RULES: RuleIds = [MAINTAINED_RULE, SCORECARD_RULE]
 const SCORE_LOWEST = 0
 // deps.dev holds no data for the package or the repository, which is not a failure.
 const NOT_FOUND_STATUS = 404
@@ -59,7 +63,7 @@ const errorsOf = (answer: Execution): string[] => {
     : []
 }
 
-const scoresOf = (project: Execution): number[] => {
+const maintainedScoresOf = (project: Execution): number[] => {
   assert(Number.isInteger(project.status))
 
   const checks = parseJson<Project>(project.stdout)?.scorecard?.checks ?? []
@@ -73,31 +77,52 @@ const scoresOf = (project: Execution): number[] => {
     .filter((score) => score >= SCORE_LOWEST)
 }
 
-const problemsOf = (
-  { name, projects, version }: MaintainedAnswers,
+const scorecardScoresOf = (project: Execution): number[] => {
+  assert(Number.isInteger(project.status))
+
+  const score = parseJson<Project>(project.stdout)?.scorecard?.overallScore
+  // Scorecard gives -1 when no check has a result.
+  const scores = score !== undefined && score >= SCORE_LOWEST ? [score] : []
+
+  assert(scores.length <= 1)
+
+  return scores
+}
+
+const requestProblems = ({
+  name,
+  projects,
+  version,
+}: MaintainedAnswers): string[] => {
+  assert(name.length > 0)
+  assert(Array.isArray(projects))
+
+  const [error] = [version, ...projects].flatMap((answer) => errorsOf(answer))
+
+  return error === undefined
+    ? []
+    : [
+        ruleLine(
+          REQUEST_RULES,
+          'deps.dev',
+          `the request for ${name} failed: ${error}`,
+        ),
+      ]
+}
+
+const maintainedProblems = (
+  { name, projects }: MaintainedAnswers,
   kept: Set<string>,
 ): string[] => {
   assert(name.length > 0)
   assert(kept instanceof Set)
 
-  const [error] = [version, ...projects].flatMap((answer) => errorsOf(answer))
-
-  if (error !== undefined) {
-    return [
-      ruleLine(
-        MAINTAINED_RULES,
-        'deps.dev',
-        `the request for ${name} failed: ${error}`,
-      ),
-    ]
-  }
-
-  const scores = projects.flatMap((project) => scoresOf(project))
+  const scores = projects.flatMap((project) => maintainedScoresOf(project))
 
   return scores.includes(SCORE_LOWEST) && !kept.has(name)
     ? [
         ruleLine(
-          MAINTAINED_RULES,
+          [MAINTAINED_RULE],
           'deps.dev',
           `${name} has a source repository with the Maintained score ${SCORE_LOWEST}`,
         ),
@@ -105,27 +130,63 @@ const problemsOf = (
     : []
 }
 
-const hasNoScore = ({ projects, version }: MaintainedAnswers): boolean => {
-  assert(Number.isInteger(version.status))
-  assert(Array.isArray(projects))
+const scorecardProblems = (
+  { name, projects }: MaintainedAnswers,
+  kept: Set<string>,
+  scoreMin: number,
+): string[] => {
+  assert(name.length > 0)
+  assert(kept instanceof Set)
 
-  const errors = [version, ...projects].flatMap((answer) => errorsOf(answer))
-  const scores = projects.flatMap((project) => scoresOf(project))
+  const lowest = Math.min(
+    ...projects.flatMap((project) => scorecardScoresOf(project)),
+  )
 
-  return errors.length === 0 && scores.length === 0
+  return lowest < scoreMin && !kept.has(name)
+    ? [
+        ruleLine(
+          [SCORECARD_RULE],
+          'deps.dev',
+          `${name} has a source repository with the Scorecard score ${lowest}, policy wants ${scoreMin} or more`,
+        ),
+      ]
+    : []
+}
+
+const unscoredNotes = (
+  answers: MaintainedAnswers[],
+  label: string,
+  scoresOf: (project: Execution) => number[],
+): string[] => {
+  assert(Array.isArray(answers))
+  assert(label.length > 0)
+
+  const unscored = answers
+    .filter((answer) => requestProblems(answer).length === 0)
+    .filter(({ projects }) => projects.flatMap(scoresOf).length === 0)
+    .map(({ name }) => name)
+
+  return unscored.length > 0
+    ? [
+        `${unscored.length} of ${answers.length} dependencies have no ${label} score: ${unscored.join(', ')}`,
+      ]
+    : []
 }
 
 const keptNamesOf = (
   records: DependencyRecord[],
   deviations: Deviation[],
+  field: 'low_score' | 'unmaintained',
+  rule: string,
 ): Set<string> => {
   assert(Array.isArray(records))
   assert(Array.isArray(deviations))
 
   const names = records
     .filter(
-      ({ name, unmaintained = '' }) =>
-        unmaintained.length > 0 || deviates(deviations, MAINTAINED_RULE, name),
+      (record) =>
+        (record[field] ?? '').length > 0 ||
+        deviates(deviations, rule, record.name),
     )
     .map(({ name }) => name)
 
@@ -136,24 +197,36 @@ export const maintainedOutcome = (
   answers: MaintainedAnswers[],
   records: DependencyRecord[],
   deviations: Deviation[],
+  scoreMin: number,
 ): Outcome => {
   assert(Array.isArray(answers))
-  assert(Array.isArray(records))
+  assert(scoreMin >= SCORE_LOWEST)
 
-  const kept = keptNamesOf(records, deviations)
-  const problems = answers.flatMap((answer) => problemsOf(answer, kept))
-  const unscored = answers
-    .filter((answer) => hasNoScore(answer))
-    .map(({ name }) => name)
+  const unmaintained = keptNamesOf(
+    records,
+    deviations,
+    'unmaintained',
+    MAINTAINED_RULE,
+  )
+  const lowScore = keptNamesOf(records, deviations, 'low_score', SCORECARD_RULE)
+  const problems = answers.flatMap((answer) => {
+    const failures = requestProblems(answer)
 
-  assert(problems.length + unscored.length <= answers.length)
-
-  const notes =
-    unscored.length > 0
-      ? [
-          `${unscored.length} of ${answers.length} dependencies have no Maintained score: ${unscored.join(', ')}`,
+    return failures.length > 0
+      ? failures
+      : [
+          ...maintainedProblems(answer, unmaintained),
+          ...scorecardProblems(answer, lowScore, scoreMin),
         ]
-      : []
+  })
 
-  return { notes, problems }
+  assert(problems.every((problem) => problem.length > 0))
+
+  return {
+    notes: [
+      ...unscoredNotes(answers, 'Maintained', maintainedScoresOf),
+      ...unscoredNotes(answers, 'Scorecard', scorecardScoresOf),
+    ],
+    problems,
+  }
 }

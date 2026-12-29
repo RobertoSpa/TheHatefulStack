@@ -108,6 +108,7 @@ export const checkDeps = async (policy: Policy): Promise<Outcome> => {
     ),
     records,
     liveDeviations(readDeviations(policy.deviation.file), today()),
+    policy.dependency.scorecard_min,
   )
   const problems = [
     ...recordProblems(policy.dependency, packageJson, records),

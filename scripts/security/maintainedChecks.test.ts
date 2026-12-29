@@ -14,7 +14,7 @@ const version = answer(
     ],
   }),
 )
-const scored = (score: number) =>
+const scored = (score: number, overallScore = 5) =>
   answer(
     JSON.stringify({
       scorecard: {
@@ -22,6 +22,7 @@ const scored = (score: number) =>
           { name: 'Code-Review', score: 0 },
           { name: 'Maintained', score },
         ],
+        overallScore,
       },
     }),
   )
@@ -66,6 +67,7 @@ describe('maintainedOutcome', () => {
         [{ name: 'left-pad', projects: [scored(0)], version }],
         [],
         [],
+        5,
       ),
     ).toStrictEqual({
       notes: [],
@@ -81,6 +83,7 @@ describe('maintainedOutcome', () => {
         [{ name: 'left-pad', projects: [scored(1)], version }],
         [],
         [],
+        5,
       ),
     ).toStrictEqual({ notes: [], problems: [] })
   })
@@ -90,13 +93,121 @@ describe('maintainedOutcome', () => {
     ['a version that deps.dev does not hold', notFound, []],
     ['a repository that deps.dev does not hold', version, [notFound]],
     ['a repository with no Scorecard data', version, [answer('{}')]],
-    ['a score of -1, which is no result', version, [scored(-1)]],
+    ['a score of -1, which is no result', version, [scored(-1, -1)]],
   ])('passes and names a dependency with %s', (_name, found, projects) => {
     expect(
-      maintainedOutcome([{ name: 'react', projects, version: found }], [], []),
+      maintainedOutcome(
+        [{ name: 'react', projects, version: found }],
+        [],
+        [],
+        5,
+      ),
     ).toStrictEqual({
-      notes: ['1 of 1 dependencies have no Maintained score: react'],
+      notes: [
+        '1 of 1 dependencies have no Maintained score: react',
+        '1 of 1 dependencies have no Scorecard score: react',
+      ],
       problems: [],
+    })
+  })
+
+  it.each([
+    ['less than', 4.9],
+    ['far less than', 0],
+  ])(
+    'refuses a dependency with a Scorecard score %s the limit',
+    (_name, score) => {
+      expect(
+        maintainedOutcome(
+          [{ name: 'left-pad', projects: [scored(10, score)], version }],
+          [],
+          [],
+          5,
+        ),
+      ).toStrictEqual({
+        notes: [],
+        problems: [
+          `DEP-13 deps.dev: left-pad has a source repository with the Scorecard score ${score}, policy wants 5 or more`,
+        ],
+      })
+    },
+  )
+
+  it('refuses one time a dependency with one of two repositories below the limit', () => {
+    expect(
+      maintainedOutcome(
+        [
+          {
+            name: 'left-pad',
+            projects: [scored(10, 7), scored(10, 3.5)],
+            version,
+          },
+        ],
+        [],
+        [],
+        5,
+      ),
+    ).toStrictEqual({
+      notes: [],
+      problems: [
+        'DEP-13 deps.dev: left-pad has a source repository with the Scorecard score 3.5, policy wants 5 or more',
+      ],
+    })
+  })
+
+  it('refuses under the two rules when the two scores are low and no field is in the record', () => {
+    expect(
+      maintainedOutcome(
+        [{ name: 'left-pad', projects: [scored(0, 3.5)], version }],
+        [{ name: 'left-pad' }],
+        [],
+        5,
+      ),
+    ).toStrictEqual({
+      notes: [],
+      problems: [
+        'DEP-12 deps.dev: left-pad has a source repository with the Maintained score 0',
+        'DEP-13 deps.dev: left-pad has a source repository with the Scorecard score 3.5, policy wants 5 or more',
+      ],
+    })
+  })
+
+  it.each([
+    [{ name: 'left-pad', unmaintained: 'no other package pads' }, 'DEP-13'],
+    [{ low_score: 'no other package pads', name: 'left-pad' }, 'DEP-12'],
+    [{ low_score: '', name: 'left-pad' }, 'DEP-12,DEP-13'],
+  ])(
+    'keeps a dependency only for the score that its record explains: %o',
+    (record, rules) => {
+      const { problems } = maintainedOutcome(
+        [{ name: 'left-pad', projects: [scored(0, 3.5)], version }],
+        [record],
+        [],
+        5,
+      )
+
+      expect(problems.map((problem) => problem.split(' ')[0]).join(',')).toBe(
+        rules,
+      )
+    },
+  )
+
+  it('passes a low Scorecard score only for the package that a deviation names', () => {
+    expect(
+      maintainedOutcome(
+        [
+          { name: 'left-pad', projects: [scored(10, 3.5)], version },
+          { name: 'right-pad', projects: [scored(10, 3.5)], version },
+        ],
+        [{ name: 'left-pad' }, { name: 'right-pad' }],
+        [{ place: 'left-pad', rule: 'DEP-13' }],
+        5,
+      ),
+    ).toStrictEqual({
+      notes: [],
+      problems: [
+        'DEP-13 deps.dev: right-pad has a source repository with the Scorecard score 3.5, policy wants 5 or more',
+      ],
     })
   })
 
@@ -112,10 +223,13 @@ describe('maintainedOutcome', () => {
           [{ name: 'react', projects, version: found }],
           [],
           [],
+          5,
         ),
       ).toStrictEqual({
         notes: [],
-        problems: [`DEP-12 deps.dev: the request for react failed: ${error}`],
+        problems: [
+          `DEP-12 DEP-13 deps.dev: the request for react failed: ${error}`,
+        ],
       })
     },
   )
@@ -131,6 +245,7 @@ describe('maintainedOutcome', () => {
         answers,
         [{ name: 'left-pad' }, { name: 'right-pad' }],
         [{ place: 'left-pad', rule: 'DEP-12' }],
+        5,
       ),
     ).toStrictEqual({
       notes: [],
@@ -150,7 +265,7 @@ describe('maintainedOutcome', () => {
       { cause: 'pads the other side', name: 'right-pad' },
     ]
 
-    expect(maintainedOutcome(answers, records, [])).toStrictEqual({
+    expect(maintainedOutcome(answers, records, [], 5)).toStrictEqual({
       notes: [],
       problems: [
         'DEP-12 deps.dev: right-pad has a source repository with the Maintained score 0',
@@ -162,12 +277,21 @@ describe('maintainedOutcome', () => {
     expect(
       maintainedOutcome(
         [{ name: 'left-pad', projects: [], version: unavailable }],
-        [{ name: 'left-pad', unmaintained: 'no other package pads' }],
+        [
+          {
+            low_score: 'no other package pads',
+            name: 'left-pad',
+            unmaintained: 'no other package pads',
+          },
+        ],
         [],
+        5,
       ),
     ).toStrictEqual({
       notes: [],
-      problems: ['DEP-12 deps.dev: the request for left-pad failed: HTTP 503'],
+      problems: [
+        'DEP-12 DEP-13 deps.dev: the request for left-pad failed: HTTP 503',
+      ],
     })
   })
 })
