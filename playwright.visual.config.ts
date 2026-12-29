@@ -36,7 +36,8 @@ export default defineConfig({
     {
       command: browserServer,
       gracefulShutdown: { signal: 'SIGTERM', timeout: SHUTDOWN_MS_MAX },
-      port: BROWSER_PORT,
+      // Docker opens the port before run-server listens, so only an HTTP answer shows that it is ready.
+      url: `http://127.0.0.1:${BROWSER_PORT}/`,
     },
   ],
 })
