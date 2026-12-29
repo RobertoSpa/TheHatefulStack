@@ -93,7 +93,7 @@ Read this file before you change a rule. Read it also when you must know if the 
 - [The Google SRE workbook, error budget policy](https://sre.google/workbook/error-budget-policy/). The releases stop while the budget is spent. One incident that uses 20% of the budget gets a postmortem. Rules GROW-02 and GROW-03.
 - [TigerBeetle, Tiger Style](https://github.com/tigerbeetle/tigerbeetle/blob/main/docs/TIGER_STYLE.md). Put a limit on everything. Rule BYTE-02.
 - [Reproducible Builds, definition](https://reproducible-builds.org/docs/definition/). Two builds of the same source give the same bits. Rule BLD-01.
-- [The Chromium binary size trybot](https://chromium.googlesource.com/chromium/src/+/master/docs/speed/binary_size/android_binary_size_trybot.md). A commit adds 16 KB or less, and no symbol for a test goes into a release. Rules GROW-01 and SHAKE-04.
+- [The Chromium binary size trybot](https://chromium.googlesource.com/chromium/src/+/master/docs/speed/binary_size/android_binary_size_trybot.md). A commit adds 16 KB or less, and no symbol for a test goes into a release. Rules BUD-03, GROW-01, and SHAKE-04.
 - [Alex Russell, the performance inequality gap of 2026](https://infrequently.org/2025/11/performance-inequality-gap-2026/). The byte budgets for a load in 3 seconds on the P75 phone. Rule BUD-01.
 - [V8, the cost of JavaScript in 2019](https://v8.dev/blog/cost-of-javascript-2019). Divide a script of more than 50 to 100 kB, and do not inline a script of more than 1 kB. Rules BUD-05 and ASSET-01.
 - [RFC 6928](https://www.rfc-editor.org/rfc/rfc6928.html). The first answer of a TCP connection has 10 packets or fewer. The limit of the HTML file comes from that number. Rule BUD-06.

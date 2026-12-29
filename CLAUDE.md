@@ -28,7 +28,7 @@ The folder `src/` obeys Feature-Sliced Design (FSD). The command `pnpm lint:fsd`
 | `pnpm --silent prepr` | Runs `pnpm bundle:write`, `pnpm build:dist`, the gates that start no browser, `pnpm test:visual`, and `pnpm test:mutation`. Stops at the first failure. The push hook runs it on each push, and a failure stops the push. |
 | `pnpm bundle` | Does the bundle pipeline. |
 | `pnpm timing` | Does the timing pipeline. The gate `lab` builds and starts a browser. |
-| `pnpm bundle:write` | Writes each smaller budget. |
+| `pnpm bundle:write` | Writes each smaller budget. Moves the first route with a page to the stage `measured`. |
 | `pnpm explain <RULE-ID>` | Prints the rule that has this identifier. |
 | `pnpm shot` | Screenshots the routes into `reports/shots/`. |
 | `pnpm format` | Writes the Prettier and ESLint corrections. |
