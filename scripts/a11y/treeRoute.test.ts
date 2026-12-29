@@ -43,7 +43,7 @@ const readingOf = (body: string, limits: Partial<RouteLimits> = {}) =>
   readRoute('/', { ...LIMITS, ...limits }, async (options) => {
     const context = await browser.newContext({
       baseURL: 'http://fixture.test',
-      viewport: { height: 1_080, width: 1_920 },
+      viewport: { height: 600, width: 800 },
       ...options,
     })
 
@@ -288,7 +288,7 @@ describe.concurrent('readRoute', { timeout: RUN_MS_MAX }, () => {
   it('refuses a sticky header that hides the focus on the way back', async () => {
     expect(
       await problemsOf(
-        `<header style="position: sticky; top: 0; height: 300px; background: #ddd"></header>${Array.from({ length: 60 }, (_, index) => `<button style="display: block; ${BIG}">B${index}</button>`).join('')}`,
+        `<header style="position: sticky; top: 0; height: 200px; background: #ddd"></header>${Array.from({ length: 16 }, (_, index) => `<button style="display: block; ${BIG}">B${index}</button>`).join('')}`,
       ),
     ).toContainEqual(
       expect.stringMatching(
