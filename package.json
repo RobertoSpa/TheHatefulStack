@@ -57,6 +57,7 @@
     "shot": "node scripts/shot.ts",
     "stops": "node scripts/stops.ts",
     "template:changes": "node scripts/template.ts changes",
+    "template:move": "node scripts/template.ts move",
     "test": "pnpm test:unit -- --run && pnpm test:e2e",
     "test:e2e": "playwright test --pass-with-no-tests && pnpm test:visual",
     "test:hooks": "python3 -m unittest discover --start-directory .claude/hooks --pattern '*_test.py'",
