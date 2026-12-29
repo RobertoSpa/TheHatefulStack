@@ -10,7 +10,8 @@ const FIELD = 'templateCommit'
 const FIELD_SEPARATOR = '\u001F'
 const TEMPLATE_REF = 'refs/template/main'
 const COMMITS_MAX = 100_000
-const USAGE = 'usage: node scripts/template.ts stamp|changes'
+const SHA_PATTERN = /^[\da-f]{12,40}$/u
+const USAGE = 'usage: node scripts/template.ts stamp|changes|move <commit>'
 
 type Manifest = Record<string, boolean | null | number | object | string>
 
@@ -76,23 +77,32 @@ const readManifest = (): Manifest => {
   return manifest
 }
 
-// The field goes after "version", or first when no version exists.
+// A new field goes after "version", or first when no version exists.
 const stampedManifest = (
   manifest: Manifest,
   templateCommit: string,
 ): string => {
-  assert(!(FIELD in manifest))
+  assert(templateCommit.length > 0)
 
-  const entries = Object.entries(manifest)
-  const versionIndex = entries.findIndex(([key]) => key === 'version')
+  const entries = Object.entries({ ...manifest, [FIELD]: templateCommit })
 
-  entries.splice(versionIndex + 1, 0, [FIELD, templateCommit])
+  if (!(FIELD in manifest)) {
+    const versionIndex = entries.findIndex(([key]) => key === 'version')
+    const newField = entries.splice(-1)
+
+    entries.splice(versionIndex + 1, 0, ...newField)
+  }
 
   const stamped = JSON.stringify(Object.fromEntries(entries), null, 2) + '\n'
 
   assert(stamped.includes(`"${FIELD}": "${templateCommit}"`))
 
   return stamped
+}
+
+const writeStamp = (manifest: Manifest, templateCommit: string): void => {
+  writeFileSync(MANIFEST, stampedManifest(manifest, templateCommit))
+  console.log(`${FIELD}: ${templateCommit}. Commit package.json.`)
 }
 
 const createdAtOf = (): string | undefined => {
@@ -140,23 +150,18 @@ const stamp = (): number => {
     return 0
   }
 
-  writeFileSync(MANIFEST, stampedManifest(manifest, templateCommit))
-  console.log(`${FIELD}: ${templateCommit}. Commit package.json.`)
+  writeStamp(manifest, templateCommit)
 
   return 0
 }
 
-const changes = (): number => {
-  const templateCommit = readManifest()[FIELD]
+// Prints each change after the stamp, up to the target.
+const printChanges = (manifest: Manifest, target: string): number => {
+  assert(target.length > 0)
+
+  const templateCommit = manifest[FIELD]
   const range =
-    typeof templateCommit === 'string'
-      ? `${templateCommit}..${TEMPLATE_REF}`
-      : TEMPLATE_REF
-
-  if (fetchTemplate() === undefined) {
-    return 1
-  }
-
+    typeof templateCommit === 'string' ? `${templateCommit}..${target}` : target
   const listed = commitsOf(range)
 
   if (listed === undefined) {
@@ -176,12 +181,49 @@ const changes = (): number => {
   return 0
 }
 
+const changes = (): number => {
+  const manifest = readManifest()
+
+  if (fetchTemplate() === undefined) {
+    return 1
+  }
+
+  return printChanges(manifest, TEMPLATE_REF)
+}
+
+const move = (commit: string): number => {
+  assert(SHA_PATTERN.test(commit))
+
+  const manifest = readManifest()
+  const history = fetchTemplate()
+
+  if (history === undefined) {
+    return 1
+  }
+
+  const target = history.find(({ sha }) => sha.startsWith(commit))
+
+  if (target === undefined) {
+    console.error(`${commit} is not a commit of the template branch main.`)
+
+    return 1
+  }
+
+  if (printChanges(manifest, target.sha) !== 0) {
+    return 1
+  }
+
+  writeStamp(manifest, target.sha)
+
+  return 0
+}
+
 const main = (argv: string[]): number => {
   assert(argv.length < 100)
 
   process.env.GIT_TERMINAL_PROMPT = '0'
 
-  const command = argv[0]
+  const [command, commit = ''] = argv
 
   if (command === 'stamp') {
     return stamp()
@@ -189,6 +231,10 @@ const main = (argv: string[]): number => {
 
   if (command === 'changes') {
     return changes()
+  }
+
+  if (command === 'move' && argv.length === 2 && SHA_PATTERN.test(commit)) {
+    return move(commit)
   }
 
   console.error(USAGE)

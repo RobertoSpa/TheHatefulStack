@@ -43,6 +43,14 @@ To see the template changes after that commit, run `pnpm template:changes`.
 The command gets the template history from GitHub. It shows one line for each
 merged pull request, with the newest line first.
 
+After you add template changes to this project, run
+`pnpm template:move <commit>`. For `<commit>`, use the 12 characters at the
+start of the line of the newest change that you added. The command writes the
+full commit in `templateCommit`. It also shows each change from the previous
+value to the new value. `pnpm template:changes` does not show these changes
+again. Make sure that this project has each of them. Then commit
+`package.json`.
+
 A `SessionStart` hook runs this command and prints the same lines for the
 agent. If there are no template changes, the hook prints nothing. If the
 command fails or continues for more than 10 seconds, the hook prints one
