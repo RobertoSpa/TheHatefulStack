@@ -30,6 +30,7 @@ const LIMITS: RouteLimits = {
 const RUN_MS_MAX = 60_000
 const SLOW_MS = 1_200
 const BIG = 'min-width: 44px; min-height: 44px'
+const ROW = 'display: flex; width: 200px; height: 44px'
 
 let browser: Browser
 
@@ -68,6 +69,15 @@ const problemsOf = async (
   body: string,
   limits: Partial<RouteLimits> = {},
 ): Promise<string[]> => (await readingOf(body, limits)).problems
+
+// Two inputs that share a name attribute.
+const optionsOf = (type: 'checkbox' | 'radio', name: string): string =>
+  ['A', 'B']
+    .map(
+      (text) =>
+        `<label style="${ROW}"><input type="${type}" name="${name}"> ${text}</label>`,
+    )
+    .join('')
 
 describe.concurrent('readRoute', { timeout: RUN_MS_MAX }, () => {
   it('reads the title of the route', async () => {
@@ -142,6 +152,85 @@ describe.concurrent('readRoute', { timeout: RUN_MS_MAX }, () => {
     expect(await problemsOf(body)).toContainEqual(
       expect.stringMatching(problem),
     )
+  })
+
+  it.each([
+    [
+      'radio buttons in a fieldset with a legend',
+      `<fieldset><legend>Size</legend>${optionsOf('radio', 'size')}</fieldset>`,
+    ],
+    [
+      'checkboxes in a fieldset with a legend',
+      `<fieldset><legend>Extras</legend>${optionsOf('checkbox', 'extra')}</fieldset>`,
+    ],
+    [
+      'radio buttons in a radiogroup with a label',
+      `<div role="radiogroup" aria-label="Size">${optionsOf('radio', 'size')}</div>`,
+    ],
+    [
+      'radio buttons in a group that a heading names',
+      `<h2 id="size">Size</h2><div role="group" aria-labelledby="size">${optionsOf('radio', 'size')}</div>`,
+    ],
+    [
+      'radio buttons in a fieldset with no legend, in a fieldset with a legend',
+      `<fieldset><legend>Size</legend><fieldset>${optionsOf('radio', 'size')}</fieldset></fieldset>`,
+    ],
+    [
+      'one checkbox with a name attribute',
+      `<label style="${ROW}"><input type="checkbox" name="agree"> Agree</label>`,
+    ],
+    [
+      'checkboxes with different name attributes',
+      `<label style="${ROW}"><input type="checkbox" name="news"> News</label><label style="${ROW}"><input type="checkbox" name="offers"> Offers</label>`,
+    ],
+    [
+      'checkboxes with an empty name attribute',
+      `<label style="${ROW}"><input type="checkbox" name=""> News</label><label style="${ROW}"><input type="checkbox" name=""> Offers</label>`,
+    ],
+    [
+      'one checkbox with the same name attribute in each of two forms',
+      `<form><label style="${ROW}"><input type="checkbox" name="agree"> A</label></form><form><label style="${ROW}"><input type="checkbox" name="agree"> B</label></form>`,
+    ],
+    [
+      'radio buttons that the page hides',
+      `<div hidden>${optionsOf('radio', 'size')}</div>`,
+    ],
+  ])('accepts %s', async (_case, body) => {
+    expect(await problemsOf(body)).toStrictEqual([])
+  })
+
+  it.each([
+    ['in no group element', optionsOf('radio', 'size')],
+    [
+      'in a fieldset with no legend',
+      `<fieldset>${optionsOf('radio', 'size')}</fieldset>`,
+    ],
+    [
+      'in a fieldset with an empty legend',
+      `<fieldset><legend> </legend>${optionsOf('radio', 'size')}</fieldset>`,
+    ],
+    [
+      'in a radiogroup with no name',
+      `<div role="radiogroup">${optionsOf('radio', 'size')}</div>`,
+    ],
+    [
+      'in a region with a name',
+      `<section aria-label="Size">${optionsOf('radio', 'size')}</section>`,
+    ],
+    [
+      'when the group with a name holds one of them only',
+      `<fieldset><legend>Size</legend><label style="${ROW}"><input type="radio" name="size"> S</label></fieldset><label style="${ROW}"><input type="radio" name="size"> M</label>`,
+    ],
+  ])('refuses radio buttons %s', async (_case, body) => {
+    expect(await problemsOf(body)).toStrictEqual([
+      'the 2 radio buttons with the name attribute "size" of the route / are in no group that has a name. Put them in a fieldset with a legend. Rule FORM-10.',
+    ])
+  })
+
+  it('refuses checkboxes in no group element', async () => {
+    expect(await problemsOf(optionsOf('checkbox', 'extra'))).toStrictEqual([
+      'the 2 checkboxes with the name attribute "extra" of the route / are in no group that has a name. Put them in a fieldset with a legend. Rule FORM-10.',
+    ])
   })
 
   it('refuses a cut text when a different place cuts the same text on purpose', async () => {

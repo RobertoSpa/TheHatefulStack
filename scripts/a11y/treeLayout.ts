@@ -1,5 +1,6 @@
 import { openRoute } from './focus.ts'
 import { waitForFrames } from './fuzz.ts'
+import { groupProblemsOf } from './treeGroups.ts'
 import {
   type OpenContext,
   type RouteLimits,
@@ -104,6 +105,7 @@ export const readFullSize = async (
     path,
     limits.layout.cumulative_layout_shift_max,
   )
+  const groupProblems = await groupProblemsOf(page, path)
   const lines = await longLinesOf(page, limits.line_length)
   const targetProblems = await targetProblemsOf(
     focusPage,
@@ -121,6 +123,7 @@ export const readFullSize = async (
   return {
     problems: [
       ...shiftProblems,
+      ...groupProblems,
       ...lines.map(
         ({ count, max, text }) =>
           `the text "${text}" of the route ${path} has a line of ${count} characters, and the maximum is ${max}. Rule SIZE-05.`,
