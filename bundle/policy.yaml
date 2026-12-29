@@ -145,8 +145,9 @@ stage:
     # No source gives this value. GSFC-STD-1000 gives 0% at flight.
     released: 5
   lock_from: measured
-  # No source gives this value. Rule BUD-03 uses it.
-  slack_bytes: 2048
+  # The Chromium size gate stops a commit that adds more than 16 KB. The room of a
+  # locked route is the same number, so one branch can add its maximum.
+  slack_bytes: 16384
 
 # Rules GROW-01 and GROW-03. The Chromium size gate and the SRE budget policy.
 growth:
