@@ -35,13 +35,26 @@ No answer is no-go. If a test gives no answer, the answer is no.
 
 The WHO surgical checklist stops the work before the first cut. The person that reads the list is not the person that does the work. Here the agent writes the list, and the user reads it. The answer to each item is the state that the agent sees, and not the word "done".
 
-The agent writes these five answers in its first message of the task.
+The agent finds these five answers before its first change to a file. It writes them at the top of its first message to the user, and the work does not stop for a reply.
 
 1. Make sure that the task has a written goal and a test command. If not, put the question to the user.
 2. Make sure that the branch is not `main`. If it is, make a branch.
 3. Make sure that `git status` is clean. If not, stop and put the question to the user.
 4. Name the files that the task will touch. Name the worst outcome if the change is incorrect.
 5. Name the stop condition. This is the observation that makes the agent stop and put a question to the user.
+
+The message has this form. Keep each label word for word, because the hook searches for the labels. A table with one row for each label is also correct.
+
+```text
+Sign-in
+1. Goal: <the written goal>. Test command: <the command>
+2. Branch: <the branch, not main>
+3. git status: <what it showed before the first change>
+4. Files: <the files that the task touches>. Worst outcome: <if the change is incorrect>
+5. Stop condition: <what makes you stop and put a question to the user>
+```
+
+The hook `.claude/hooks/signInGate.py` reads each message that the agent sends after a change to a project file. If the chat has no sign-in, the hook holds the message one time, and the agent sends it again with the sign-in. The hook reads only that each answer is there. The user reads if the answer is good. The hook does not see a file change of a shell command or of a subagent.
 
 The time-out before the merge is the command `pnpm gates`, which runs each pipeline. Its output is one line per gate, with the word `go` or `no-go`. The user reads that output in the proof paragraph of the pull request. No other list exists.
 
