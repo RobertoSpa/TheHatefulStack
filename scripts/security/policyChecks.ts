@@ -26,7 +26,6 @@ export type Policy = {
   dependency: {
     allow_builds: string[]
     licenses_allowed: string[]
-    max_unmaintained_days: number
     min_lines_replaced: number
     minimum_release_age_days: number
     records: string

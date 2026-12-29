@@ -23,7 +23,6 @@ const policy = (): Policy => ({
   dependency: {
     allow_builds: ['esbuild'],
     licenses_allowed: ['MIT'],
-    max_unmaintained_days: 365,
     min_lines_replaced: 200,
     minimum_release_age_days: 7,
     records: 'security/dependencies.yaml',

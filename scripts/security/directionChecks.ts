@@ -10,11 +10,6 @@ const numbersOf = (policy: Policy): Array<[string, number, Direction]> => {
   const numbers: Array<[string, number, Direction]> = [
     ['change.revert_hours', policy.change.revert_hours, 'smaller'],
     [
-      'dependency.max_unmaintained_days',
-      policy.dependency.max_unmaintained_days,
-      'smaller',
-    ],
-    [
       'dependency.min_lines_replaced',
       policy.dependency.min_lines_replaced,
       'larger',
