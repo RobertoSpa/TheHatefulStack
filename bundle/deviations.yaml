@@ -11,3 +11,12 @@
   approver: RobertoSpa
   date: '2026-12-23'
   expiry: '2027-01-22'
+- rule: BSOT-04
+  place: stage.slack_bytes
+  rationale: >-
+    A locked route has 2048 bytes of room, so most features need a budget pull
+    request first. The new value is 16384 bytes, the same as growth.branch_max_bytes.
+  risk: One change or more can add 16384 bytes to a locked route with no alarm from its budget.
+  approver: RobertoSpa
+  date: '2026-12-29'
+  expiry: '2027-01-28'
