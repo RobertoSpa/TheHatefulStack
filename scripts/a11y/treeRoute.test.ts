@@ -235,7 +235,7 @@ describe.concurrent('readRoute', { timeout: RUN_MS_MAX }, () => {
   it('refuses a layout that moves after the first paint', async () => {
     expect(
       await problemsOf(
-        '<p id="p">Total</p><script>setTimeout(() => { p.style.marginTop = "300px" }, 200)</script>',
+        '<p id="p">Total</p><script>new PerformanceObserver(() => { p.style.marginTop = "300px" }).observe({ buffered: true, type: "paint" })</script>',
       ),
     ).toStrictEqual([
       expect.stringMatching(

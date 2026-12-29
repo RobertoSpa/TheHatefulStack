@@ -94,6 +94,10 @@ export const readFullSize = async (
   const focusPage = await openRoute(await context.newPage(), path)
   const { page } = focusPage
   const title = await page.title()
+
+  // The browser reports a shift only after it draws the frame.
+  await waitForFrames(page)
+
   // The shift comes first, because each step after it changes the page.
   const shiftProblems = await shiftProblemsOf(
     page,
