@@ -2,13 +2,13 @@
 """Stop hook: hold a message to the user until the chat holds the sign-in.
 
 The sign-in is the five answers of docs/agents/security.md. The gate starts
-when the agent changed a project file. It then reads the message that the agent
-sends, and each earlier message. One of them must hold each label with an
-answer. The gate stops no file change, and it holds one message one time only.
+when the agent called a tool, also a tool that only reads. It then reads the
+message that the agent sends, and each earlier message. One of them must hold
+each label with an answer. The gate stops no tool call, and it holds one message
+one time only.
 
 The gate reads that an answer is there, and not that it is good. The user reads
-the answers. The gate does not see a file change of a shell command or of a
-subagent.
+the answers.
 
 Exit 0 with no output = the message goes out. Exit 0 with a block = held.
 """
@@ -23,9 +23,6 @@ LOG = Path.home() / ".local" / "state" / "script-logs" / "sign-in-gate.log"
 LOG_LINES_MAX = 2000
 TRANSCRIPT_BYTES_MAX = 64 * 1024 * 1024
 
-ROOT = Path(__file__).resolve().parents[2]
-WRITE_TOOLS = ("Write", "Edit", "NotebookEdit")
-PATH_FIELDS = ("file_path", "notebook_path")
 TEXT_FIELDS = ("transcript_path", "last_assistant_message")
 
 LABELS = ("Goal", "Test command", "Branch", "git status", "Files", "Worst outcome", "Stop condition")
@@ -106,26 +103,26 @@ def verdict(transcript_path: str, message: str) -> str:
         return no_answer(f"the transcript path {transcript_path!r} names no file")
 
     try:
-        file_changed, missing = read_chat(path, message)
+        tool_called, missing = read_chat(path, message)
     except OSError as error:
         return no_answer(f"the transcript {transcript_path!r} is unreadable: {error}")
 
-    if not file_changed or not missing:
+    if not tool_called or not missing:
         return ""
 
     assert set(missing) <= set(LABELS)
 
     if len(missing) == len(LABELS):
-        return f"Held: this chat changed a project file and has no sign-in.\n\n{REASON}"
+        return f"Held: this chat has no sign-in.\n\n{REASON}"
 
     return f"Held: the sign-in has no answer to: {', '.join(missing)}.\n\n{REASON}"
 
 
 def read_chat(path: Path, message: str) -> tuple[bool, list[str]]:
-    """True when the agent changed a project file, and the labels with no answer in its most complete message."""
+    """True when the agent called a tool, and the labels with no answer in its most complete message."""
     assert path.is_file()
 
-    file_changed = False
+    tool_called = False
     fewest = unanswered(message)
     read = 0
 
@@ -139,14 +136,15 @@ def read_chat(path: Path, message: str) -> tuple[bool, list[str]]:
                 return False, fewest  # a transcript this long outlived the gate
 
             for block in agent_blocks(line):
-                file_changed = file_changed or changes_project_file(block)
+                if block.get("type") == "tool_use":
+                    tool_called = True
 
                 if block.get("type") == "text":
                     fewest = min(fewest, unanswered(str(block.get("text", ""))), key=len)
 
     assert len(fewest) <= len(LABELS)
 
-    return file_changed, fewest
+    return tool_called, fewest
 
 
 def agent_blocks(line: str) -> list[dict]:
@@ -171,24 +169,6 @@ def agent_blocks(line: str) -> list[dict]:
         return []
 
     return [block for block in content if isinstance(block, dict)]
-
-
-def changes_project_file(block: dict) -> bool:
-    """True for a write call on a path in this project. A scratch file and a memory are not files of the task."""
-    assert ROOT.is_absolute()
-
-    if block.get("type") != "tool_use" or block.get("name") not in WRITE_TOOLS:
-        return False
-
-    arguments = block.get("input")
-
-    if not isinstance(arguments, dict):
-        return False
-
-    paths = [str(arguments[field]) for field in PATH_FIELDS if arguments.get(field)]
-    assert len(paths) <= len(PATH_FIELDS)
-
-    return any((ROOT / path).resolve().is_relative_to(ROOT) for path in paths)
 
 
 def unanswered(text: str) -> list[str]:

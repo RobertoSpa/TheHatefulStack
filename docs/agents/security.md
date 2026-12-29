@@ -54,7 +54,7 @@ Sign-in
 5. Stop condition: <what makes you stop and put a question to the user>
 ```
 
-The hook `.claude/hooks/signInGate.py` reads each message that the agent sends after a change to a project file. If the chat has no sign-in, the hook holds the message one time, and the agent sends it again with the sign-in. The hook reads only that each answer is there. The user reads if the answer is good. The hook does not see a file change of a shell command or of a subagent.
+The hook `.claude/hooks/signInGate.py` reads each message that the agent sends after its first tool call. A tool call that only reads also counts. If the chat has no sign-in, the hook holds the message one time, and the agent sends it again with the sign-in. The hook reads only that each answer is there. The user reads if the answer is good. If the task is a question, the goal is the answer to that question, and the answer to `Files` is `none`.
 
 The time-out before the merge is the command `pnpm gates`, which runs each pipeline. Its output is one line per gate, with the word `go` or `no-go`. The user reads that output in the proof paragraph of the pull request. No other list exists.
 

@@ -12,8 +12,6 @@ from unittest.mock import patch
 sys.path.insert(0, str(Path(__file__).parent))
 import signInGate  # noqa: E402
 
-ROOT = Path(__file__).resolve().parents[2]
-
 SIGN_IN = """Sign-in
 1. Goal: the page has a favicon. Test command: `pnpm verify`
 2. Branch: `feat/favicon`
@@ -35,8 +33,12 @@ def said(text: str, speaker: str = "assistant") -> dict:
     return {"type": speaker, "message": {"content": [{"type": "text", "text": text}]}}
 
 
-def wrote(file_path: str = "README.md", tool: str = "Write", field: str = "file_path") -> dict:
-    return {"type": "assistant", "message": {"content": [{"type": "tool_use", "id": "t1", "name": tool, "input": {field: file_path}}]}}
+def wrote() -> dict:
+    return {"type": "assistant", "message": {"content": [{"type": "tool_use", "id": "t1", "name": "Write", "input": {"file_path": "README.md"}}]}}
+
+
+def ran(command: str) -> dict:
+    return {"type": "assistant", "message": {"content": [{"type": "tool_use", "id": "t1", "name": "Bash", "input": {"command": command}}]}}
 
 
 def tool_output(text: str) -> dict:
@@ -78,8 +80,10 @@ CHATS = [
     ("Markdown marks around the labels", [wrote()], SIGN_IN.replace("git status:", "`git status`:").replace("Goal:", "**Goal:**"), True),
     ("an answer in angle brackets", [wrote()], SIGN_IN.replace("`index.html`", "<Button>"), True),
     ("the sign-in in an earlier message",[said(SIGN_IN), wrote()], "Done.", True),
-    ("no file change", [said("The ticket is about an icon.")], "Which icon?", True),
+    ("no tool call", [said("The ticket is about an icon.")], "Which icon?", True),
     ("a file change and no sign-in", [wrote()], "The page has a favicon.", False),
+    ("a shell command and no sign-in", [ran("gh issue view 7")], "Which icon?", False),
+    ("a shell command and the sign-in", [ran("gh issue view 7")], f"{SIGN_IN}\n\nWhich icon?", True),
     ("the user wrote the sign-in", [said(SIGN_IN, "user"), wrote()], "Done.", False),
     ("a tool printed the sign-in", [tool_output(SIGN_IN), wrote()], "Done.", False),
     ("half in an earlier message", [said(SIGN_IN[: SIGN_IN.index("4.")]), wrote()], SIGN_IN[SIGN_IN.index("4.") :], False),
@@ -88,7 +92,7 @@ CHATS = [
 
 
 class SignInTest(unittest.TestCase):
-    def test_a_message_after_a_file_change_needs_the_sign_in(self) -> None:
+    def test_a_message_after_a_tool_call_needs_the_sign_in(self) -> None:
         for name, entries, message, passes in CHATS:
             with self.subTest(name):
                 self.assertEqual(hold_reason(entries, message) == "", passes)
@@ -106,23 +110,6 @@ class SignInTest(unittest.TestCase):
 
     def test_a_message_is_held_one_time_only(self) -> None:
         self.assertEqual(hold_reason([wrote()], stop_hook_active=True), "")
-
-
-class FileChangeTest(unittest.TestCase):
-    def test_only_a_write_to_a_project_file_counts(self) -> None:
-        cases = [
-            ("an edit", wrote(tool="Edit"), False),
-            ("a notebook", wrote("a.ipynb", "NotebookEdit", "notebook_path"), False),
-            ("a full path in the project", wrote(str(ROOT / "src/app/main.tsx")), False),
-            ("a read", wrote(tool="Read"), True),
-            ("a scratch file", wrote("/tmp/notes.txt"), True),
-            ("a sibling folder with the same start", wrote(f"{ROOT}-notes/a.md"), True),
-            ("a path that leaves the project", wrote("../a.md"), True),
-        ]
-
-        for name, entry, passes in cases:
-            with self.subTest(name):
-                self.assertEqual(hold_reason([entry]) == "", passes)
 
 
 class NoAnswerTest(unittest.TestCase):
