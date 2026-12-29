@@ -26,9 +26,11 @@
   since: 2026-10-26
 - name: '@stryker-mutator/core'
   cause: the mutation test runner
+  low_score: the command pnpm test:mutation is built on this runner, so it stays with a low Scorecard score
   since: 2026-09-20
 - name: '@stryker-mutator/vitest-runner'
   cause: runs the vitest suite inside stryker
+  low_score: stryker cannot run the vitest suite without this plugin, so it stays with a low Scorecard score
   since: 2026-09-20
 - name: '@types/node'
   cause: the types of the node API for scripts
@@ -56,6 +58,7 @@
   since: 2026-09-20
 - name: eslint-config-canonical
   cause: the base rule set of the linter
+  low_score: the template is built on this rule set, so it stays with a low Scorecard score
   unmaintained: the template is built on this rule set, so it stays with a Maintained score of 0
   since: 2026-09-20
 - name: eslint-import-resolver-typescript
@@ -66,6 +69,7 @@
   cause: the static gate of the accessibility pipeline, Rule ASOT-03
   without: 36 rules that read the accessibility props of each JSX element
   lines: 4000
+  low_score: the static gate of the accessibility pipeline is built on this plugin, so it stays with a low Scorecard score
   since: 2026-09-20
 - name: eslint-plugin-no-unsanitized
   cause: refuses innerHTML and the other DOM script sinks, rule CODE-02
@@ -75,6 +79,7 @@
   since: 2026-09-20
 - name: globals
   cause: the global names for the linter
+  low_score: eslint.config.js reads the browser and node names from this package, so it stays with a low Scorecard score
   since: 2026-09-20
 - name: knip
   cause: finds unused dependencies, exports, and files, rule DEP-14
