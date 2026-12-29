@@ -1,5 +1,5 @@
 import { exists } from '../io.ts'
-import { readRecords } from '../routes.ts'
+import { bundlePathsOf, readRecords } from '../routes.ts'
 import { type RouteRecord } from './attestChecks.ts'
 import { goldenFileOf } from './goldenChecks.ts'
 import assert from 'node:assert'
@@ -12,6 +12,15 @@ export const recordPathsOf = (file: string): string[] => {
   assert(paths.every((path) => path.startsWith('/')))
 
   return paths
+}
+
+// A route with no record has no golden file, but each rule of the browser run applies to it.
+export const treePathsOf = (file: string): string[] => {
+  const paths = new Set([...bundlePathsOf(), ...recordPathsOf(file)])
+
+  assert(paths.size > 0)
+
+  return [...paths]
 }
 
 export const missingGoldenProblems = (

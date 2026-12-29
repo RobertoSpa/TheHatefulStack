@@ -1,10 +1,18 @@
 import { type FocusPage } from './focus.ts'
+import { type Policy } from './policyChecks.ts'
 import { contrastRatio } from './tokensChecks.ts'
 import assert from 'node:assert'
-import { type ElementHandle, type Page } from 'playwright'
+import { type ElementHandle, type JSHandle, type Page } from 'playwright'
+
+type Box = { bottom: number; left: number; right: number; top: number }
+type ColorChange = { contrast: number; pixelsCount: number }
+// areaPx counts the pixels with the minimum contrast. neededPx is the area of the smallest perimeter.
+type Indicator = { areaPx: number; neededPx: number }
+type Size = { height: number; width: number }
 
 // The clock refuses a time in the past, and the call itself takes time on a slow machine.
 const PAUSE_LEAD_MS = 1_000
+const PERCENT = 100
 
 const pictureOf = async (page: Page): Promise<string> => {
   assert(!page.isClosed())
@@ -47,11 +55,11 @@ const moveFocus = (
     }
   }, method)
 
-// The two colors of each pixel that changes with the focus and then changes back. A clock does not change back.
+// The two colors of the pixels that change with the focus and then change back, with their count. A clock does not change back.
 const changedColorsOf = (
   lens: Page,
   pictures: [string, string, string],
-): Promise<string[]> =>
+): Promise<Array<[string, number]>> =>
   lens.evaluate(async (all) => {
     const colorsOf = async (picture: string) => {
       const response = await fetch(`data:image/png;base64,${picture}`)
@@ -73,7 +81,7 @@ const changedColorsOf = (
     const first = await colorsOf(all[0])
     const second = await colorsOf(all[1])
     const third = await colorsOf(all[2])
-    const pairs = new Set<string>()
+    const counts = new Map<string, number>()
 
     // Each pixel is 4 bytes: red, green, blue, and alpha.
     for (let offset = 0; offset < first.byteLength; offset += 4) {
@@ -81,25 +89,82 @@ const changedColorsOf = (
       const two = second.getUint32(offset)
 
       if (one !== two && one === third.getUint32(offset)) {
-        pairs.add(
-          [one, two]
-            .map(
-              (color) => `#${color.toString(16).padStart(8, '0').slice(0, 6)}`,
-            )
-            .join(' '),
-        )
+        const pair = [one, two]
+          .map((color) => `#${color.toString(16).padStart(8, '0').slice(0, 6)}`)
+          .join(' ')
+
+        counts.set(pair, (counts.get(pair) ?? 0) + 1)
       }
     }
 
-    return [...pairs]
+    return [...counts]
   }, pictures)
 
+// The length of the sides that the window shows, because the picture holds the window only.
+const visibleLengthOf = (
+  { bottom, left, right, top }: Box,
+  { height: heightMax, width: widthMax }: Size,
+): number => {
+  const height = Math.min(bottom, heightMax) - Math.max(top, 0)
+  const width = Math.min(right, widthMax) - Math.max(left, 0)
+  // A side on the edge of the window has its ring outside the window.
+  const sidesX = [left > 0, right < widthMax].filter(Boolean)
+  const sidesY = [top > 0, bottom < heightMax].filter(Boolean)
+
+  return (
+    Math.max(0, height) * sidesX.length + Math.max(0, width) * sidesY.length
+  )
+}
+
+const radiusOf = (value: string, side: number): number => {
+  const amount = Number.parseFloat(value)
+  const radius = value.includes('%') ? (side * amount) / PERCENT : amount
+
+  assert(radius >= 0)
+
+  return Math.min(radius, side / 2)
+}
+
+// The area of a perimeter in the element. A round corner is shorter than a square corner.
+const perimeterAreaOf = async (
+  active: JSHandle<HTMLElement>,
+  thicknessPx: number,
+): Promise<number> => {
+  const { boxes, radius, size } = await active.evaluate((element) => ({
+    boxes: [element.getBoundingClientRect(), ...element.getClientRects()].map(
+      ({ bottom, left, right, top }) => ({ bottom, left, right, top }),
+    ),
+    radius: getComputedStyle(element).borderTopLeftRadius,
+    size: { height: window.innerHeight, width: window.innerWidth },
+  }))
+  const [box, ...parts] = boxes
+
+  assert(box !== undefined)
+
+  let partsLength = 0
+
+  for (const part of parts) {
+    partsLength += visibleLengthOf(part, size)
+  }
+
+  const side = Math.min(box.bottom - box.top, box.right - box.left)
+  // A link on two lines has two boxes, and the box around the two can be longer than the two.
+  const length = Math.min(visibleLengthOf(box, size), partsLength)
+  const roundLength = length - (8 - 2 * Math.PI) * radiusOf(radius, side)
+  const cornersArea = 4 * thicknessPx ** 2
+
+  // One pixel at least, because an element of 1 pixel must also show a change.
+  return Math.max(1, roundLength * thicknessPx - cornersArea)
+}
+
 // The whole window, because the indicator can be on a label that is far from its control.
-export const indicatorContrastOf = async (
+const readChanges = async (
   { page, registry }: FocusPage,
   lens: Page,
-): Promise<number> => {
+  thicknessPx: number,
+): Promise<{ changes: ColorChange[]; neededPx: number }> => {
   assert(page !== lens)
+  assert(thicknessPx >= 0)
 
   const active = await registry.evaluateHandle(
     (known) => known.activeOf() as HTMLElement,
@@ -115,6 +180,7 @@ export const indicatorContrastOf = async (
   await moveFocus(active, 'blur')
 
   const second = await pictureOf(page)
+  const neededPx = await perimeterAreaOf(active, thicknessPx)
 
   await moveFocus(active, 'focus')
 
@@ -123,16 +189,51 @@ export const indicatorContrastOf = async (
   await page.clock.resume()
   await active.dispose()
 
-  const pairs = await changedColorsOf(lens, [first, second, third])
+  const counts = await changedColorsOf(lens, [first, second, third])
+
+  return {
+    changes: counts.map(([pair, pixelsCount]) => {
+      const [one = '', two = ''] = pair.split(' ')
+
+      return { contrast: contrastRatio(one, two), pixelsCount }
+    }),
+    neededPx,
+  }
+}
+
+export const indicatorContrastOf = async (
+  focusPage: FocusPage,
+  lens: Page,
+): Promise<number> => {
+  const { changes } = await readChanges(focusPage, lens, 0)
   let contrastMax = 1
 
-  for (const pair of pairs) {
-    const [one = '', two = ''] = pair.split(' ')
-
-    contrastMax = Math.max(contrastMax, contrastRatio(one, two))
+  for (const { contrast } of changes) {
+    contrastMax = Math.max(contrastMax, contrast)
   }
 
   assert(contrastMax >= 1)
 
   return contrastMax
+}
+
+// WCAG 2.2 SC 2.4.13: the area of the change is the area of a perimeter of the element with no focus.
+export const indicatorOf = async (
+  focusPage: FocusPage,
+  lens: Page,
+  limits: Policy['focus'],
+): Promise<Indicator> => {
+  assert(limits.contrast_min > 1)
+  assert(limits.perimeter_min_css_px > 0)
+
+  const { changes, neededPx } = await readChanges(
+    focusPage,
+    lens,
+    limits.perimeter_min_css_px,
+  )
+  const areaPx = changes
+    .filter(({ contrast }) => contrast >= limits.contrast_min)
+    .reduce((sum, { pixelsCount }) => sum + pixelsCount, 0)
+
+  return { areaPx, neededPx }
 }

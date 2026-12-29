@@ -4,9 +4,10 @@ import {
   STOPS_MAX,
   walkFocus,
 } from '../scripts/a11y/focus.ts'
-import { recordPathsOf } from '../scripts/a11y/golden.ts'
+import { treePathsOf } from '../scripts/a11y/golden.ts'
 import { type Policy } from '../scripts/a11y/policyChecks.ts'
 import { GOLDEN_REPORT, type GoldenReport } from '../scripts/a11y/tree.ts'
+import { readRoute } from '../scripts/a11y/treeRoute.ts'
 import { POLICY_PATHS, readPolicy } from '../scripts/policies.ts'
 import { expect, test } from '@playwright/test'
 import assert from 'node:assert'
@@ -14,16 +15,20 @@ import { mkdirSync, writeFileSync } from 'node:fs'
 import { dirname } from 'node:path'
 import { stringify } from 'yaml'
 
+const RUN_MS_MAX = 600_000
+
 const policy = readPolicy<Policy>(POLICY_PATHS.a11y)
 const routes: GoldenReport['routes'] = {}
 
 assert(policy.golden.aria_directory.length > 0)
 assert(policy.golden.focus_directory.length > 0)
 
-for (const path of recordPathsOf(policy.criticality.file)) {
-  test(`the suite reads the accessibility tree and the focus order of ${path}`, async ({
+for (const path of treePathsOf(policy.criticality.file)) {
+  test(`the suite reads the accessibility tree, the focus order, and the browser rules of ${path}`, async ({
     browser,
   }) => {
+    test.setTimeout(RUN_MS_MAX)
+
     const context = await browser.newContext({
       reducedMotion: 'reduce',
       serviceWorkers: 'block',
@@ -38,7 +43,11 @@ for (const path of recordPathsOf(policy.criticality.file)) {
 
     await context.close()
 
-    routes[path] = { aria, focus: stringify(names) }
+    const reading = await readRoute(path, policy, (options) =>
+      browser.newContext(options),
+    )
+
+    routes[path] = { ...reading, aria, focus: stringify(names) }
 
     expect(names.length).toBeLessThan(STOPS_MAX)
   })

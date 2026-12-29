@@ -1,14 +1,16 @@
 import { type Outcome } from '../gates.ts'
 import { exists, readText } from '../io.ts'
 import { runSuite } from '../suite.ts'
-import { missingGoldenProblems, recordPathsOf } from './golden.ts'
+import { missingGoldenProblems, recordPathsOf, treePathsOf } from './golden.ts'
 import { goldenDifference, goldenFileOf } from './goldenChecks.ts'
 import { type Policy } from './policyChecks.ts'
+import { titleProblems } from './treeChecks.ts'
+import { type RouteReading } from './treeShared.ts'
 import assert from 'node:assert'
 
 // The content of each route. The suite e2e/golden.e2e.ts writes it, and the gate tree reads it.
 export type GoldenReport = { routes: Record<string, GoldenRoute> }
-type GoldenRoute = { aria: string; focus: string }
+type GoldenRoute = RouteReading & { aria: string; focus: string }
 
 export const GOLDEN_REPORT = 'reports/golden.json'
 const GOLDEN_SUITE = 'e2e/golden.e2e.ts'
@@ -39,9 +41,8 @@ const differenceProblems = (
   })
 }
 
-const compareRoutes = (paths: string[], golden: Policy['golden']): Outcome => {
-  assert(paths.length > 0)
-
+// recordPaths holds the routes that have golden files.
+const compareRoutes = (recordPaths: string[], policy: Policy): Outcome => {
   const run = runSuite(GOLDEN_SUITE, GOLDEN_REPORT)
 
   if (run.kind !== 'passed') {
@@ -55,14 +56,26 @@ const compareRoutes = (paths: string[], golden: Policy['golden']): Outcome => {
   }
 
   const { routes } = JSON.parse(readText(GOLDEN_REPORT)) as GoldenReport
+  const observed = Object.entries(routes)
 
-  assert(Object.keys(routes).length === paths.length)
+  assert(observed.length === treePathsOf(policy.criticality.file).length)
+  assert(observed.length >= recordPaths.length)
 
   return {
-    notes: [`${paths.length} routes read`],
-    problems: Object.entries(routes).flatMap(([path, observed]) =>
-      differenceProblems(path, observed, golden),
-    ),
+    notes: [
+      `${observed.length} routes read, ${recordPaths.length} of them with golden files`,
+    ],
+    problems: [
+      ...titleProblems(
+        Object.fromEntries(observed.map(([path, { title }]) => [path, title])),
+      ),
+      ...observed.flatMap(([path, route]) => [
+        ...route.problems,
+        ...(recordPaths.includes(path)
+          ? differenceProblems(path, route, policy.golden)
+          : []),
+      ]),
+    ],
   }
 }
 
@@ -79,21 +92,12 @@ export const checkTree = (policy: Policy): Outcome => {
 
   const paths = recordPathsOf(policy.criticality.file)
 
-  if (paths.length === 0) {
-    return {
-      notes: [
-        'no route has a record, so the golden files and the reflow run have nothing to read.',
-      ],
-      problems: [],
-    }
-  }
-
   const missing = [
     policy.golden.aria_directory,
     policy.golden.focus_directory,
   ].flatMap((directory) => missingGoldenProblems(paths, directory))
 
   return missing.length === 0
-    ? compareRoutes(paths, policy.golden)
+    ? compareRoutes(paths, policy)
     : { notes: [], problems: missing }
 }

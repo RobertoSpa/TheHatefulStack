@@ -9,6 +9,22 @@ const FUZZ: Policy['fuzz'] = {
   seed: 1,
   steps_per_route: 400,
 }
+const MOTION: Policy['motion'] = {
+  flashes_per_second_max: 3,
+  reduced_motion_duration_ms_max: 200,
+  reduced_motion_spatial_allowed: false,
+}
+const REFLOW: Policy['reflow'] = {
+  height_css_px: 256,
+  width_css_px: 320,
+  zoom_percent: 400,
+}
+const TEXT_SPACING: Policy['text_spacing'] = {
+  letter_min: 0.12,
+  line_height_min: 1.5,
+  paragraph_min: 2,
+  word_min: 0.16,
+}
 
 describe('limitsOf', () => {
   const policy = (): Policy => ({
@@ -57,20 +73,16 @@ describe('limitsOf', () => {
     layout: { cumulative_layout_shift_max: 0 },
     line_length: { max_characters: 80, max_characters_cjk: 40 },
     markup: { rules_required: ['duplicate-id'] },
-    motion: { flashes_per_second_max: 3, reduced_motion_duration_ms_max: 200 },
+    motion: MOTION,
     patterns: {
       dual_model: ['tabs'],
       elements_reserved: ['button'],
       file: 'a11y/patterns.yaml',
       primitives_directory: 'src/shared/ui',
     },
+    reflow: REFLOW,
     target: { min_css_px: 44, spacing_css_px: 24 },
-    text_spacing: {
-      letter_min: 0.12,
-      line_height_min: 1.5,
-      paragraph_min: 2,
-      word_min: 0.16,
-    },
+    text_spacing: TEXT_SPACING,
     timing: {
       doherty_ms: 400,
       limit_extension_count: 10,
