@@ -64,6 +64,7 @@ describe('the proven rules that name pnpm a11y:tree', () => {
       'MOT-03',
       'NAV-03',
       'NAV-07',
+      'FORM-10',
     ])
   })
 })
