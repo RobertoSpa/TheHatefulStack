@@ -1,4 +1,5 @@
 # The states of each route that the visual test compares with a baseline.
+# The size rule of e2e/controlSize.e2e.ts measures each control of each state too.
 # A state is a screen that the first paint does not show. Rule REPO-06 in docs/agents/security.md.
 # The branch that adds such a screen adds its state here.
 #
