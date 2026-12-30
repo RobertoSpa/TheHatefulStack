@@ -31,7 +31,7 @@ describe('routeStatesOf', () => {
     [
       'a path that is not a route',
       [{ path: '/gone', states: [OPEN] }],
-      '/gone of e2e/states.yaml is not a route of bundle/policy.yaml',
+      '/gone of e2e/states.yaml is not a route of route-list.yaml',
     ],
     [
       'a second state with the same name',

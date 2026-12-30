@@ -1,3 +1,4 @@
+import { ROUTE_LIST_PATH } from '../routes.ts'
 import {
   type FileGroup,
   KINDS,
@@ -223,10 +224,41 @@ const marginProblems = (route: Route, policy: Policy): string[] => {
   })
 }
 
+// The records and the route list name the same paths.
+const routeListProblems = (
+  recordPaths: string[],
+  routePaths: string[],
+): string[] => {
+  assert(recordPaths.length > 0)
+  assert(routePaths.length > 0)
+
+  return [
+    ...routePaths
+      .filter((path) => !recordPaths.includes(path))
+      .map((path) =>
+        problem(
+          `${path} of ${ROUTE_LIST_PATH} has no record in routes`,
+          `Add a record for ${path} to routes`,
+          'STG-01',
+        ),
+      ),
+    ...recordPaths
+      .filter((path) => !routePaths.includes(path))
+      .map((path) =>
+        problem(
+          `${path} has a record in routes and is not in ${ROUTE_LIST_PATH}`,
+          `Add ${path} to ${ROUTE_LIST_PATH}, or remove its record from routes`,
+          'STG-01',
+        ),
+      ),
+  ]
+}
+
 export const routeRecordProblems = (
   policy: Policy,
   pages: string[],
   resiliencePaths: string[],
+  routePaths: string[],
 ): string[] => {
   assert(policy.routes.length > 0)
   assert(pages.length <= RECORDS_MAX)
@@ -252,6 +284,7 @@ export const routeRecordProblems = (
           'STG-01',
         ),
       ),
+    ...routeListProblems(paths, routePaths),
     ...paths
       .filter((path, index) => paths.indexOf(path) !== index)
       .map((path) =>

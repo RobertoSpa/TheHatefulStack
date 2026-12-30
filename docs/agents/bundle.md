@@ -10,6 +10,7 @@ Each source states one principle in its own words. Put a limit on each resource.
 
 - `docs/agents/security.md` owns the record and the fixed version of each dependency. It also owns the deviation machinery, the attestation records, the change control, the warnings of the build, and the conduct of the agent.
 - `docs/agents/accessibility.md` owns the test of the words of each rule file.
+- `route-list.yaml` holds the list of the routes. No pipeline owns that file. This pipeline owns the byte limits of each path in it.
 - `docs/agents/resilience.md` owns the records of `resilience/routes.yaml`.
 - `bulletproof-pr` owns the text of a commit message and a pull request. `bulletproof-issue` owns the text of an issue.
 - `tiger-style` owns the shape of the code. `penno` owns the tests.
@@ -59,7 +60,7 @@ This file uses five words for five things, and it does not interchange them.
 
 ## 4 Routes and stages
 
-- **STG-01 (M, proven).** Each folder of `src/pages/` has one record in `routes`, and the field `page` of that record names the folder. Each record of `resilience/routes.yaml` has one record in `routes`. The branch that adds a page adds its record. Cause: a route with no record has no budget. Test: `pnpm bundle:policy`.
+- **STG-01 (M, proven).** Each folder of `src/pages/` has one record in `routes`, and the field `page` of that record names the folder. Each record of `resilience/routes.yaml` has one record in `routes`. Each path of `route-list.yaml` has one record in `routes`, and `routes` holds no other path. The branch that adds a page adds its path and its record. Cause: a route with no record has no budget. Test: `pnpm bundle:policy`.
 - **STG-02 (M, proven).** Each record of `routes` has a path, a stage, an owner, and a budget. The owner is a GitHub handle. Cause: a budget with no owner is a budget that no person defends. Test: `pnpm bundle:policy`.
 - **STG-03 (M, proven).** A stage moves forward only, in the sequence of `stage.order`. If no route is at `stage.lock_from` or after it, `pnpm bundle:write` moves the first route with a `page` to that stage. A person moves each subsequent route. Cause: GSFC-STD-1000 selects the margin from the method of the measurement. A method does not become less accurate. Test: `pnpm bundle:policy` compares the branch with `origin/main`.
 - **STG-04 (M, proven).** Each type of a budget is not more than the same type of the ceiling, less the margin of its stage. The margins are in `stage.margin`, in percent of the ceiling. The division rounds down. Cause: GSFC-STD-1000 Table 3.07-1 and SMC-T-002 Table 2. Test: `pnpm bundle:policy`.

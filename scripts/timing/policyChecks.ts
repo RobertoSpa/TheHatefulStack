@@ -1,4 +1,5 @@
 import { type Direction, type Limits } from '../directions.ts'
+import { ROUTE_LIST_PATH } from '../routes.ts'
 import { type Policy, problem, type RouteRecord } from './shared.ts'
 import assert from 'node:assert'
 
@@ -95,10 +96,10 @@ const recordProblems = (record: RouteRecord, index: number): string[] => {
 
 export const routeRecordProblems = (
   records: RouteRecord[],
-  bundlePaths: string[],
+  routePaths: string[],
 ): string[] => {
   assert(records.length <= RECORDS_MAX)
-  assert(bundlePaths.length <= RECORDS_MAX)
+  assert(routePaths.length <= RECORDS_MAX)
 
   const seen = new Set<string>()
   const problems: string[] = []
@@ -119,10 +120,10 @@ export const routeRecordProblems = (
     seen.add(record.path)
   }
 
-  for (const path of bundlePaths.filter((one) => !seen.has(one))) {
+  for (const path of routePaths.filter((one) => !seen.has(one))) {
     problems.push(
       problem(
-        `the route ${path} has a record in bundle/policy.yaml and no record in routes`,
+        `the route ${path} is in ${ROUTE_LIST_PATH} and has no record in routes`,
         `Add a record for ${path} to routes.file`,
         'LAB-02',
       ),

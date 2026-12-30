@@ -1,4 +1,4 @@
-import { HASH } from '../bundle/measure.ts'
+import { HASH } from '../assetHash.ts'
 import { type ManifestEntry, type Policy, problem } from './shared.ts'
 import { styleHashProblems } from './styleChecks.ts'
 import assert from 'node:assert'

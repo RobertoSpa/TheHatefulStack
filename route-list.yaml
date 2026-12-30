@@ -1,0 +1,9 @@
+# The routes of the site. Each pipeline reads this list, and no pipeline owns it.
+# The branch that adds a page adds its path here.
+#
+# A record has one field.
+#   path: the route, as the router names it.
+#
+# Example of a record:
+#   - path: /checkout
+- path: /

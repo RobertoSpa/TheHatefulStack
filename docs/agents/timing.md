@@ -8,7 +8,7 @@ The pipeline controls two times of a route. The time until the route paints its 
 
 - `docs/agents/security.md` owns the deviation machinery, the change control, and the conduct of the agent.
 - `docs/agents/accessibility.md` owns the test of the words of each rule file. It also owns the layout shift of a route, Rule SIZE-08, and the answer to a keystroke, Rule MOT-08.
-- `docs/agents/bundle.md` owns the list of the routes. Each route of `bundle/policy.yaml` has a record in this pipeline.
+- `route-list.yaml` holds the list of the routes. No pipeline owns that file. Each route of the list has a record in this pipeline.
 - `docs/agents/resilience.md` owns the core text of each route, which its fault suite asserts.
 - `bulletproof-pr` owns the text of a commit message and a pull request. `bulletproof-issue` owns the text of an issue.
 - `tiger-style` owns the shape of the code. `penno` owns the tests.
@@ -39,7 +39,7 @@ This file uses four words for four things, and it does not interchange them.
 ## 2 The lab run
 
 - **LAB-01 (M, proven).** The suite `lab.suite` loads each route of `routes` `lab.runs` times, against the production build, in the Chromium of the end-to-end suite. Each load starts with an empty cache. The suite writes one sample per load to `lab.report`. The gate `lab` compares the median of the samples of each route with the limits. A suite that fails and a report that is missing are no-go. A route with fewer samples than `lab.runs`, and a route that paints content in some loads only, are no-go too. Cause: Power of Ten Rule 2. A limit that no tool can prove counts as violated. The median removes the noise of one slow load on the CI runner. Test: `pnpm timing:lab`.
-- **LAB-02 (M, proven).** Each route of `bundle/policy.yaml` has one record in `routes.file`. The path of a record starts with `/`, and no path has two records. The branch that adds a page adds its record. Cause: a route with no record has no timing. Test: `pnpm timing:policy`.
+- **LAB-02 (M, proven).** Each route of `route-list.yaml` has one record in `routes.file`. The path of a record starts with `/`, and no path has two records. The branch that adds a page adds its record. Cause: a route with no record has no timing. Test: `pnpm timing:policy`.
 - **LAB-03 (M, proven).** The suite makes one interaction on each load, after the paint. If the record has a `control`, the suite clicks the control with that visible text. If not, the suite presses the Tab key and clicks the body. Chrome reports an interaction of `lab.interaction_threshold_ms` or more, and the smallest value that Chrome accepts is 16. A load with no reported interaction has an INP of 0 ms. Cause: the user flows of Lighthouse CI. The author of the page names the press that is important. Test: `pnpm timing:policy` refuses a threshold below 16 and an empty `control`.
 
 ## 3 Limits

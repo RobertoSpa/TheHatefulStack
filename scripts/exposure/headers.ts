@@ -1,4 +1,4 @@
-import { HASH } from '../bundle/measure.ts'
+import { HASH } from '../assetHash.ts'
 import { type Policy } from './shared.ts'
 import assert from 'node:assert'
 

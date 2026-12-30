@@ -1,6 +1,4 @@
-import { type Policy } from '../scripts/bundle/shared.ts'
-import { POLICY_PATHS, readPolicy } from '../scripts/policies.ts'
-import { readRecords } from '../scripts/routes.ts'
+import { readRecords, routePathsOf } from '../scripts/routes.ts'
 import {
   routeStatesOf,
   STATES_PATH,
@@ -14,21 +12,18 @@ import assert from 'node:assert'
 const ROUTES_MAX = 100
 const LONG = 'The Legend of Zelda: Twilight Princess'
 
-const policy = readPolicy<Policy>(POLICY_PATHS.bundle)
-const states = routeStatesOf(
-  readRecords<StatesRecord>(STATES_PATH),
-  policy.routes.map((route) => route.path),
-)
+const paths = routePathsOf()
+const states = routeStatesOf(readRecords<StatesRecord>(STATES_PATH), paths)
 
-assert(policy.routes.length > 0)
-assert(policy.routes.length <= ROUTES_MAX)
+assert(paths.length > 0)
+assert(paths.length <= ROUTES_MAX)
 
 // A test with no tag runs in the desktop project, and a test with the tag runs in the phone project.
 for (const { size, tag } of [
   { size: 'desktop', tag: [] },
   { size: 'phone', tag: '@phone' },
 ]) {
-  for (const { path } of policy.routes) {
+  for (const path of paths) {
     test(
       `each control of ${path} shows its value at the ${size} width`,
       { tag },

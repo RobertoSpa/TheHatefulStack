@@ -4,7 +4,7 @@
 # The branch that adds such a screen adds its state here.
 #
 # A record has two fields.
-#   path: the route, as bundle/policy.yaml names it.
+#   path: the route, as route-list.yaml names it.
 #   states: the list of states of the route.
 #
 # A state has a name and one or more of the other fields.
