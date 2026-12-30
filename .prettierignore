@@ -1,7 +1,6 @@
 pnpm-lock.yaml
 
-# Markdown follows the simple-english and technical-writing rules, and
-# prettier rewrites the sample payloads inside its fenced code blocks.
+# Prettier rewrites the sample payloads inside the fenced code blocks of Markdown.
 *.md
 
 .impeccable

@@ -19,7 +19,6 @@ The pipeline controls what an anonymous visitor gets from a deployed build. It h
 - `route-list.yaml` holds the list of the routes. No pipeline owns that file.
 - `docs/agents/bundle.md` owns the build of the output and the maps. Rule MAP-01 keeps each map in the output, and this pipeline keeps each map out of the served set.
 - `docs/agents/resilience.md` owns the error of a route and the one client that calls `fetch`.
-- `bulletproof-pr` owns the text of a commit message and a pull request. `bulletproof-issue` owns the text of an issue.
 - `tiger-style` owns the shape of the code. `penno` owns the tests.
 
 If a rule here and one of these files disagree, the other file wins. Then correct the rule here.

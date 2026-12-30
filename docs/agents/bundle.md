@@ -12,12 +12,11 @@ Each source states one principle in its own words. Put a limit on each resource.
 - `docs/agents/accessibility.md` owns the test of the words of each rule file.
 - `route-list.yaml` holds the list of the routes. No pipeline owns that file. This pipeline owns the byte limits of each path in it.
 - `docs/agents/resilience.md` owns the records of `resilience/routes.yaml`.
-- `bulletproof-pr` owns the text of a commit message and a pull request. `bulletproof-issue` owns the text of an issue.
 - `tiger-style` owns the shape of the code. `penno` owns the tests.
 
 If a rule here and one of these files disagree, the other file wins. Then correct the rule here.
 
-The skills `vercel-react-best-practices` and `impeccable` also give advice about bundle size. In this project, if that advice and a rule of this file disagree, the rule wins.
+If advice about bundle size from a source external to this repository disagrees with a rule of this file, the rule wins.
 
 ## How to read a rule
 
