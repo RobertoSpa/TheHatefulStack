@@ -12,8 +12,8 @@ export default {
   tempDirName: '.stryker-tmp',
   testRunner: 'vitest',
   thresholds: {
-    // A start value. README step first-module-has-logic raises it to the real score.
-    break: 60,
+    // The full pnpm test:mutation of the template scored 72.31 on 2026-12-30. A clone writes its own score here.
+    break: 72.3,
     high: 80,
     low: 70,
   },

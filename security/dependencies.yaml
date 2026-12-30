@@ -18,6 +18,9 @@
 - name: '@feature-sliced/steiger-plugin'
   cause: the FSD rules for steiger
   since: 2026-09-20
+- name: '@guidepup/virtual-screen-reader'
+  cause: gives the announcement of each route for pnpm a11y:tree, rule EV-07
+  since: 2026-12-30
 - name: '@playwright/test'
   cause: the end-to-end test runner
   since: 2026-09-20
@@ -50,9 +53,15 @@
 - name: '@vitest/eslint-plugin'
   cause: the vitest rules that penno names
   since: 2026-09-20
+- name: axe-core
+  cause: gives the axe version that pnpm a11y:axe runs on each route
+  since: 2026-12-30
 - name: babel-plugin-react-compiler
   cause: the React Compiler, which memoizes each component at build time
   since: 2026-10-26
+- name: colorjs.io
+  cause: gives the APCA value of each color pair for pnpm a11y:tokens, rule COLOR-07
+  since: 2026-12-30
 - name: eslint
   cause: the linter
   since: 2026-09-20
@@ -81,6 +90,9 @@
   cause: the global names for the linter
   low_score: eslint.config.js reads the browser and node names from this package, so it stays with a low Scorecard score
   since: 2026-09-20
+- name: html-validate
+  cause: reads the built markup for pnpm a11y:static, rule UI-07
+  since: 2026-12-30
 - name: knip
   cause: finds unused dependencies, exports, and files, rule DEP-14
   since: 2026-09-20
