@@ -6,3 +6,8 @@ name = "@graphql-tools/executor-http"
 ecosystem = "npm"
 license.override = ["MIT"]
 reason = "osv-scanner reads no license for this package, and its package.json says MIT"
+
+[[IgnoredVulns]]
+id = "GHSA-p9q2-3w37-w9wr"
+ignoreUntil = 2027-01-02
+reason = "S4: only development tools use minimatch, and the install cooldown accepts version 11.0.25 on 2027-01-01"
