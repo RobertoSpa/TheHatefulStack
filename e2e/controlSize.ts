@@ -1,6 +1,7 @@
 import { type JSHandle, type Locator, type Page } from '@playwright/test'
 import assert from 'node:assert'
 
+type TextBox = { box: HTMLElement; text: DOMRect }
 type Widths = { actualPx: number; neededPx: number }
 
 const CONTROLS_MAX = 1_000
@@ -52,33 +53,50 @@ const scrollWidthsOf = async (input: Locator): Promise<Widths> =>
     neededPx: scrollWidth,
   }))
 
-// Each drawn text of a button, with each box around it. A badge on the corner stops at its own box.
-const textBoxesOf = async (
-  button: Locator,
-): Promise<JSHandle<Array<{ box: HTMLElement; text: DOMRect }>>> =>
+// Each drawn text of a button, with the box that holds it.
+const drawnTextsOf = async (button: Locator): Promise<JSHandle<TextBox[]>> =>
   button.evaluateHandle((element) => {
     const nodes = document.createTreeWalker(element, NodeFilter.SHOW_TEXT)
-    const found: Array<{ box: HTMLElement; text: DOMRect }> = []
+    const found: TextBox[] = []
 
     while (nodes.nextNode()) {
       const range = document.createRange()
+      const box = nodes.currentNode.parentElement
 
       range.selectNodeContents(nodes.currentNode)
 
       const text = range.getBoundingClientRect()
-      let box = text.width > 0 ? nodes.currentNode.parentElement : null
 
-      // A box of 1 px holds a text for a screen reader only.
-      while (box !== null && element.contains(box) && box.clientWidth !== 1) {
-        const isBadge = getComputedStyle(box).position === 'absolute'
-
+      if (box !== null && text.width > 0) {
         found.push({ box, text })
-        box = isBadge ? null : box.parentElement
       }
     }
 
     return found
   })
+
+// Each drawn text of a button, with each box around it. A badge on the corner stops at its own box.
+const textBoxesOf = async (button: Locator): Promise<JSHandle<TextBox[]>> =>
+  button.evaluateHandle(
+    (element, drawnTexts) => {
+      const found: TextBox[] = []
+
+      for (const { box: ownBox, text } of drawnTexts) {
+        let box: HTMLElement | null = ownBox
+
+        // A box of 1 px holds a text for a screen reader only.
+        while (box !== null && element.contains(box) && box.clientWidth !== 1) {
+          const isBadge: boolean = getComputedStyle(box).position === 'absolute'
+
+          found.push({ box, text })
+          box = isBadge ? null : box.parentElement
+        }
+      }
+
+      return found
+    },
+    await drawnTextsOf(button),
+  )
 
 // The scrollWidth of a button misses a text that is cut on the left, and it counts a badge on the corner.
 const textWidthsOf = async (button: Locator): Promise<Widths> => {

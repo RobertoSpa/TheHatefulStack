@@ -7,6 +7,7 @@ import { spawnSync } from 'node:child_process'
 const STEPS = [
   'pnpm bundle:write',
   'pnpm build:dist',
+  'mise exec -- pnpm limits',
   'mise exec -- pnpm security',
   'pnpm a11y',
   // Only CI runs the slow gates, which are fault, lab, output, and probe.

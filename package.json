@@ -37,6 +37,7 @@
     "format": "prettier --write . && eslint . --fix",
     "gate:flaky": "bash scripts/repeatChangedTests.sh",
     "gates": "node scripts/pipelines.ts",
+    "limits": "node scripts/limits.ts",
     "lint": "prettier --check . && eslint . --max-warnings 0",
     "lint:fsd": "steiger ./src",
     "mutation:budget": "node scripts/mutationBudget.ts",

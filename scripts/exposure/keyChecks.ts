@@ -89,18 +89,16 @@ export const keyProblems = (raw: Record<string, unknown>): string[] => {
 
   for (const [block, known] of Object.entries(KNOWN_KEYS)) {
     const value = block === '' ? raw : blockOf(raw, block)
+    const prefix = block === '' ? '' : `${block}.`
+    const unknownKeys = Object.keys(value ?? {}).filter(
+      (key) => !known.includes(key),
+    )
 
-    if (value === undefined) {
-      continue
-    }
-
-    for (const key of Object.keys(value).filter(
-      (one) => !known.includes(one),
-    )) {
+    for (const key of unknownKeys) {
       problems.push(
         problem(
-          `${block === '' ? key : `${block}.${key}`} is not a key of the policy file`,
-          `Remove ${block === '' ? key : `${block}.${key}`} from exposure/policy.yaml`,
+          `${prefix}${key} is not a key of the policy file`,
+          `Remove ${prefix}${key} from exposure/policy.yaml`,
           'ESOT-01',
         ),
       )
