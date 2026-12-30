@@ -1,5 +1,6 @@
 import { type Outcome } from '../gates.ts'
 import { exists, readText } from '../io.ts'
+import { convexProblems, folderProblems } from './convexChecks.ts'
 import {
   firestoreProblems,
   migrationProblems,
@@ -10,11 +11,13 @@ import {
 import { type Policy, problem } from './shared.ts'
 import assert from 'node:assert'
 import { readdirSync } from 'node:fs'
-import { join } from 'node:path'
+import { basename, dirname, join } from 'node:path'
 
 const PACKAGE_PATH = 'package.json'
 const FILES_MAX = 10_000
-const KINDS = ['none', 'postgres', 'firestore']
+const KINDS = ['none', 'postgres', 'firestore', 'convex']
+const CONVEX_CONFIG = 'convex.json'
+const COMPONENT_FILE = 'convex.config.ts'
 
 type Package = {
   dependencies?: Record<string, string>
@@ -77,9 +80,63 @@ const postgresProblems = (postgres: Policy['data']['postgres']): string[] => {
   ]
 }
 
+// The files of a folder and its subfolders. A nested component is not an API of the app, so it stays out.
+const convexFilesOf = (folder: string): TextFile[] => {
+  assert(folder.length > 0)
+
+  if (!exists(folder)) {
+    return []
+  }
+
+  const paths = readdirSync(folder, { recursive: true, withFileTypes: true })
+    .filter((entry) => entry.isFile())
+    .map((entry) => join(entry.parentPath, entry.name))
+    .toSorted()
+  const components = paths
+    .filter((path) => basename(path) === COMPONENT_FILE)
+    .map((path) => `${dirname(path)}/`)
+    .filter((component) => component !== `${join(folder)}/`)
+
+  assert(paths.length <= FILES_MAX)
+
+  return paths
+    .filter(
+      (path) => !components.some((component) => path.startsWith(component)),
+    )
+    .map((path) => [path, readText(path)])
+}
+
+const convexLayerProblems = (convex: Policy['data']['convex']): string[] => {
+  assert(CONVEX_CONFIG.endsWith('.json'))
+
+  if (convex === undefined) {
+    return [
+      problem(
+        'data.kind is convex and data.convex is missing',
+        'Add data.convex with functions, guard, and anon_callable to exposure/policy.yaml',
+        'DATA-09',
+      ),
+    ]
+  }
+
+  assert(convex.functions.length > 0)
+
+  return [
+    ...folderProblems(
+      convex,
+      exists(CONVEX_CONFIG) ? readText(CONVEX_CONFIG) : undefined,
+    ),
+    ...convexProblems(convex, convexFilesOf(convex.functions)),
+  ]
+}
+
 const kindProblems = (data: Policy['data']): string[] => {
-  assert(KINDS.length === 3)
+  assert(KINDS.length === 4)
   assert(typeof data.kind === 'string')
+
+  if (data.kind === 'convex') {
+    return convexLayerProblems(data.convex)
+  }
 
   if (data.kind === 'postgres') {
     return postgresProblems(data.postgres)
