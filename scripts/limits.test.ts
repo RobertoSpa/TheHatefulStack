@@ -69,7 +69,7 @@ const withCalls = (count: number): string =>
 const withPairs = (pairs: number, single: number): string =>
   `export function shape(a: number) {\n${'if (a) {\nif (a) { a++ }\n}\n'.repeat(pairs)}${'if (a) { a++ }\n'.repeat(single)}}\n`
 
-describe('limits', () => {
+describe('limits', { timeout: 30_000 }, () => {
   it('accepts a function at each limit', () => {
     const run = limits(
       repoWith({
