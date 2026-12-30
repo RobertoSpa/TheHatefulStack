@@ -21,4 +21,9 @@
   harm: degraded
   exposure: every_session
   escape: none
-  cause: the starter page is the one page, and each session opens it.
+  cause: each session opens the starter page.
+- path: /not-found
+  harm: degraded
+  exposure: rare
+  escape: alternate_route
+  cause: only an incorrect address opens the page, and the address bar gives the same way out.

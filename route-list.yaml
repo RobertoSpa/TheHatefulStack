@@ -7,3 +7,5 @@
 # Example of a record:
 #   - path: /checkout
 - path: /
+# Each path that this list does not hold also renders the page of /not-found.
+- path: /not-found

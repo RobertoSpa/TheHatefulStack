@@ -172,6 +172,19 @@ routes:
       total: 77594
       # The build size plus stage.slack_bytes, from pnpm bundle:write.
       loaded: 77594
+  - path: /not-found
+    page: notFound
+    stage: estimate
+    owner: RobertoSpa
+    budget:
+      # The ceiling of 307,200 bytes less the margin of 50%.
+      js: 153600
+      # The ceiling of 20,480 bytes less the margin of 50%.
+      css: 10240
+      # The ceiling of 1,258,291 bytes less the margin of 50%, rounded down.
+      total: 629145
+      # The ceiling of 1,258,291 bytes less the margin of 50%, rounded down.
+      loaded: 629145
 
 # The record of each dependency lives in security/dependencies.yaml, and each
 # version is fixed. Rules DEP-01 and DEP-15 of docs/agents/security.md.
