@@ -140,7 +140,7 @@ target:
   minimum: 44
   comfortable: 48
 
-# Rule MOT-02 gives each duration. The reduced run sets each one to 0.
+# Each duration in milliseconds. The reduced run sets each one to 0. Rule MOT-02.
 duration_ms:
   instant: 0
   fast: 120

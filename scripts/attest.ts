@@ -1,5 +1,5 @@
-import { AGENT_NAMES } from './a11y/attest.ts'
 import {
+  AGENT_NAMES,
   type AttestationPolicy,
   type AttestRecord,
   type Due,

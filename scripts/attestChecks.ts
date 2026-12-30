@@ -1,4 +1,3 @@
-import { ageInDays, isEmptyAnswer } from './a11y/attestChecks.ts'
 import assert from 'node:assert'
 
 export type AttestationPolicy = {
@@ -54,6 +53,46 @@ const REQUIRED_FIELDS = [
 const ISO_DATE = /^\d{4}-\d{2}-\d{2}$/u
 const OBJECT_ID = /^[0-9a-f]{7,40}$/u
 const LINES_MAX = 100_000
+const MS_PER_DAY = 86_400_000
+const EMPTY_ANSWERS = [
+  'pass',
+  'passed',
+  'ok',
+  'okay',
+  'done',
+  'yes',
+  'good',
+  'fine',
+  'n/a',
+  'none',
+]
+
+export const AGENT_NAMES = ['agent', 'assistant', 'claude', 'copilot', 'bot']
+
+export const isEmptyAnswer = (value: string): boolean => {
+  assert(typeof value === 'string')
+
+  const normalized = value.trim().toLowerCase()
+  const empty = normalized.length === 0 || EMPTY_ANSWERS.includes(normalized)
+
+  assert(typeof empty === 'boolean')
+
+  return empty
+}
+
+export const ageInDays = (date: string, todayIso: string): number => {
+  assert(ISO_DATE.test(date))
+  assert(ISO_DATE.test(todayIso))
+
+  const start = Date.parse(date)
+  const end = Date.parse(todayIso)
+
+  assert(Number.isFinite(start))
+  assert(Number.isFinite(end))
+
+  // The division rounds to the nearest whole day.
+  return Math.round((end - start) / MS_PER_DAY)
+}
 
 const isKind = (value: string): value is RecordKind =>
   (KINDS as string[]).includes(value)

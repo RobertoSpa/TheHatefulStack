@@ -1,8 +1,8 @@
 import { diffFiles } from '../git.ts'
 import { execute, parseJson } from '../io.ts'
+import { policyIsolationProblems } from '../policies.ts'
 import {
   type CommitVerification,
-  policyIsolationProblems,
   unsignedCommitProblems,
 } from './pullRequestChecks.ts'
 import assert from 'node:assert'

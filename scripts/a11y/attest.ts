@@ -1,3 +1,4 @@
+import { AGENT_NAMES } from '../attestChecks.ts'
 import { type Outcome } from '../gates.ts'
 import { exists, readText, readYaml, today } from '../io.ts'
 import { parseRules } from '../rules.ts'
@@ -12,7 +13,6 @@ import { type Policy } from './policyChecks.ts'
 import assert from 'node:assert'
 
 const RULES_PATH = 'docs/agents/accessibility.md'
-export const AGENT_NAMES = ['agent', 'assistant', 'claude', 'copilot', 'bot']
 const ATTESTED = 'attested'
 
 const readRoutes = (policy: Policy): RouteRecord[] => {

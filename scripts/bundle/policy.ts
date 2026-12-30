@@ -6,9 +6,9 @@ import {
 import { gateProblems, workflowProblems } from '../gateChecks.ts'
 import { type Outcome } from '../gates.ts'
 import { changedFiles, onMain } from '../git.ts'
-import { exists, folders, readText, readYaml, today } from '../io.ts'
+import { exists, folders, readText, today } from '../io.ts'
 import { POLICY_PATHS, readPolicy } from '../policies.ts'
-import { routePathsOf } from '../routes.ts'
+import { readRecords, routePathsOf } from '../routes.ts'
 import { parseRules, unparsedProblems } from '../rules.ts'
 import { workflowScheduleProblems } from '../schedule.ts'
 import {
@@ -33,14 +33,19 @@ import { parse as parseYaml } from 'yaml'
 
 const WORKFLOW_PATH = '.github/workflows/bundle.yml'
 const PAGES_PATH = 'src/pages'
+const RESILIENCE_PATH = 'resilience/policy.yaml'
 
+// A project with no resilience pipeline has no resilience route.
 const resiliencePathsOf = (): string[] => {
-  const { routes } = readPolicy<{ gates: string[]; routes: { file: string } }>(
-    POLICY_PATHS.resilience,
-  )
-  const records = readYaml<Array<{ path: string }> | null>(routes.file) ?? []
+  if (!exists(RESILIENCE_PATH)) {
+    return []
+  }
 
-  assert(Array.isArray(records))
+  const { routes } = readPolicy<{ gates: string[]; routes: { file: string } }>(
+    RESILIENCE_PATH,
+  )
+  const records = readRecords<{ path: string }>(routes.file)
+
   assert(records.every((record) => typeof record.path === 'string'))
 
   return records.map((record) => record.path)

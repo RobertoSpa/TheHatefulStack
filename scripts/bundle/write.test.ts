@@ -61,7 +61,7 @@ const siteWith = (
       "void import('../pages/home/home.ts')\nvoid import('../pages/about/about.ts')\n",
     'src/pages/about/about.ts': "document.title = 'about'\n",
     'src/pages/home/home.ts': "document.title = 'home'\n",
-    'vite.config.ts': `import { bundleBuild, bundleModules } from '${ROOT}/scripts/bundle/viteBuild.ts'\nexport default { build: bundleBuild(), plugins: [bundleModules()] }\n`,
+    'vite.config.ts': `import { bundleBuild } from '${ROOT}/scripts/build.ts'\nimport { bundleModules } from '${ROOT}/scripts/bundle/viteBuild.ts'\nexport default { build: bundleBuild(), plugins: [bundleModules()] }\n`,
   }
 
   for (const [path, text] of Object.entries(files)) {

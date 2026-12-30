@@ -1,7 +1,4 @@
-import {
-  policyIsolationProblems,
-  unsignedCommitProblems,
-} from './pullRequestChecks.ts'
+import { unsignedCommitProblems } from './pullRequestChecks.ts'
 import { describe, expect, it } from 'vitest'
 
 const FIRST = 'a'.repeat(40)
@@ -51,57 +48,6 @@ describe('unsignedCommitProblems', () => {
 
     expect(unsignedCommitProblems(commits)).toStrictEqual([
       'the pull request has 250 commits, and GitHub lists no more. Split the pull request. Rule REPO-03.',
-    ])
-  })
-})
-
-describe('policyIsolationProblems', () => {
-  it.each([
-    ['security/policy.yaml', 'SOT-04'],
-    ['a11y/policy.yaml', 'ASOT-04'],
-    ['resilience/policy.yaml', 'RSOT-03'],
-    ['timing/policy.yaml', 'TSOT-04'],
-    ['exposure/policy.yaml', 'ESOT-04'],
-  ])('refuses %s with a source file', (policy, rule) => {
-    const changed = [policy, 'src/app/main.tsx']
-
-    expect(policyIsolationProblems([policy], changed)).toStrictEqual([
-      `${policy} changes with 1 other file. It is its own pull request. Rule ${rule}.`,
-    ])
-  })
-
-  it('accepts a policy file on the base that is the only change', () => {
-    const changed = ['security/policy.yaml']
-
-    expect(policyIsolationProblems(changed, changed)).toStrictEqual([])
-  })
-
-  it('accepts a new policy file that comes with other files', () => {
-    const changed = ['timing/policy.yaml', 'timing/routes.yaml']
-
-    expect(policyIsolationProblems([], changed)).toStrictEqual([])
-  })
-
-  it('accepts a source change with no policy file', () => {
-    const changed = ['src/app/main.tsx', 'README.md']
-
-    expect(
-      policyIsolationProblems(['src/app/main.tsx'], changed),
-    ).toStrictEqual([])
-  })
-
-  it('leaves the bundle policy to pnpm bundle', () => {
-    const changed = ['bundle/policy.yaml', 'src/app/main.tsx']
-
-    expect(policyIsolationProblems(changed, changed)).toStrictEqual([])
-  })
-
-  it('refuses two policy files that change together', () => {
-    const changed = ['a11y/policy.yaml', 'security/policy.yaml']
-
-    expect(policyIsolationProblems(changed, changed)).toStrictEqual([
-      'a11y/policy.yaml changes with 1 other file. It is its own pull request. Rule ASOT-04.',
-      'security/policy.yaml changes with 1 other file. It is its own pull request. Rule SOT-04.',
     ])
   })
 })

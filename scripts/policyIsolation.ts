@@ -1,5 +1,5 @@
-import { diffFiles } from '../git.ts'
-import { policyIsolationProblems } from './pullRequestChecks.ts'
+import { diffFiles } from './git.ts'
+import { policyIsolationProblems } from './policies.ts'
 import assert from 'node:assert'
 
 const USAGE = 'usage: policyIsolation.ts <base ref> <head sha>'

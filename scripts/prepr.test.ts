@@ -1,3 +1,4 @@
+import { POLICY_PATHS } from './policies.ts'
 import { spawnSync } from 'node:child_process'
 import {
   chmodSync,
@@ -14,7 +15,7 @@ import { afterEach, describe, expect, it } from 'vitest'
 const SCRIPT = join(import.meta.dirname, 'prepr.ts')
 const PUSH_HOOK = join(import.meta.dirname, '../.githooks/pre-push')
 const SYSTEM_PATH = '/usr/bin:/bin'
-const LIMITS = 'bundle/policy.yaml'
+const LIMITS = Object.values(POLICY_PATHS).slice(0, 1).join('')
 const COMMANDS = [
   'pnpm bundle:write',
   'pnpm build:dist',
@@ -103,7 +104,7 @@ describe('prepr', () => {
     const run = prepr(cleanRepo())
 
     expect(run.commands).toStrictEqual(COMMANDS)
-    expect(run.lines.at(-1)).toBe(`${LIMITS} did not change`)
+    expect(run.lines.at(-1)).toBe('no policy file changed')
     expect(run.status).toBe(0)
   })
 
@@ -120,7 +121,7 @@ describe('prepr', () => {
   it('names the limits file in the last line and exits with 1 when a limit got smaller', () => {
     const run = prepr(
       cleanRepo(),
-      `if [ "$command" = 'pnpm bundle:write' ]; then echo 'js: 400' > ${LIMITS}; fi`,
+      `if [ "$command" = 'pnpm build:dist' ]; then echo 'js: 400' > ${LIMITS}; fi`,
     )
 
     expect(run.commands).toStrictEqual(COMMANDS)
@@ -140,14 +141,14 @@ describe('prepr', () => {
     const run = prepr(
       cleanRepo(),
       `case "$command" in
-  'pnpm bundle:write') echo 'js: 400' > ${LIMITS} ;;
-  'pnpm a11y') exit 3 ;;
+  'pnpm build:dist') echo 'js: 400' > ${LIMITS} ;;
+  'pnpm test:visual') exit 3 ;;
 esac`,
     )
 
-    expect(run.commands).toStrictEqual(COMMANDS.slice(0, 5))
+    expect(run.commands).toStrictEqual(COMMANDS.slice(0, -1))
     expect(run.lines.at(-2)).toMatch(
-      /^no-go pnpm a11y exited with 3 \(\d+\.\d s\)$/u,
+      /^no-go pnpm test:visual exited with 3 \(\d+\.\d s\)$/u,
     )
     expect(run.lines.at(-1)).toBe(`${LIMITS} changed. Do: Commit ${LIMITS}.`)
     expect(run.status).toBe(1)
@@ -166,10 +167,10 @@ esac`,
   it('exits with 1 when a signal ends a step', () => {
     const run = prepr(
       cleanRepo(),
-      `if [ "$command" = 'pnpm a11y' ]; then kill -KILL $$; fi`,
+      `if [ "$command" = 'pnpm build:dist' ]; then kill -KILL $$; fi`,
     )
 
-    expect(run.lines.at(-2)).toContain('no-go pnpm a11y ended by SIGKILL')
+    expect(run.lines.at(-2)).toContain('no-go pnpm build:dist ended by SIGKILL')
     expect(run.status).toBe(1)
   })
 })

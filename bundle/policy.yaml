@@ -27,7 +27,7 @@ deviation:
   # No source gives this value for the age of a deviation record.
   max_days: 30
 
-# Vite reads this block through scripts/bundle/viteBuild.ts. Rule BSOT-01.
+# Vite reads this block through scripts/build.ts. Rule BSOT-01.
 build:
   target: es2023
   sourcemap: hidden
