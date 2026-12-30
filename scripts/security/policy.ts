@@ -10,7 +10,7 @@ import { onMain, trackedFiles } from '../git.ts'
 import { exists, parseJson, readText, readYaml, today } from '../io.ts'
 import { missingCheckProblems } from '../namedChecks.ts'
 import { POLICY_PATHS } from '../policies.ts'
-import { bundlePathsOf, readRecords } from '../routes.ts'
+import { readRecords, routePathsOf } from '../routes.ts'
 import {
   citationProblems,
   collisionProblems,
@@ -225,7 +225,7 @@ export const checkPolicy = (policy: Policy): Outcome => {
   const tracked = trackedFiles()
   const deviations = readDeviations(policy.deviation.file)
   const date = today()
-  const paths = bundlePathsOf()
+  const paths = routePathsOf()
   const states = routeStatesOf(readRecords<StatesRecord>(STATES_PATH), paths)
   const problems = [
     ...unparsedProblems(rulesText, rules, 'DOC-01'),

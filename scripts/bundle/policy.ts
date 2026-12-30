@@ -8,6 +8,7 @@ import { type Outcome } from '../gates.ts'
 import { changedFiles, onMain } from '../git.ts'
 import { exists, folders, readText, readYaml, today } from '../io.ts'
 import { POLICY_PATHS, readPolicy } from '../policies.ts'
+import { routePathsOf } from '../routes.ts'
 import { parseRules, unparsedProblems } from '../rules.ts'
 import { workflowScheduleProblems } from '../schedule.ts'
 import {
@@ -117,7 +118,12 @@ export const checkPolicy = async (
     ...extensionProblems(policy.files),
     ...fileRuleProblems(policy.files),
     ...manifestProblems(manifest, policy),
-    ...routeRecordProblems(policy, folders(PAGES_PATH), resiliencePathsOf()),
+    ...routeRecordProblems(
+      policy,
+      folders(PAGES_PATH),
+      resiliencePathsOf(),
+      routePathsOf(),
+    ),
     ...viteProblems(await resolvedViteOf(), policy),
     ...(exists(WORKFLOW_PATH)
       ? [

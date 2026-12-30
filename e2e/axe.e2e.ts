@@ -2,7 +2,7 @@ import { AXE_REPORT } from '../scripts/a11y/axe.ts'
 import { type AxeRoute } from '../scripts/a11y/axeChecks.ts'
 import { type Policy } from '../scripts/a11y/policyChecks.ts'
 import { POLICY_PATHS, readPolicy } from '../scripts/policies.ts'
-import { bundlePathsOf } from '../scripts/routes.ts'
+import { routePathsOf } from '../scripts/routes.ts'
 import { AxeBuilder } from '@axe-core/playwright'
 import { expect, test } from '@playwright/test'
 import assert from 'node:assert'
@@ -10,7 +10,7 @@ import { mkdirSync, writeFileSync } from 'node:fs'
 import { dirname } from 'node:path'
 
 const policy = readPolicy<Policy>(POLICY_PATHS.a11y)
-const paths = bundlePathsOf()
+const paths = routePathsOf()
 const routes: Record<string, AxeRoute> = {}
 
 assert(policy.axe.tags.length > 0)

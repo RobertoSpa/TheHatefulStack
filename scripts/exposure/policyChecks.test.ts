@@ -315,7 +315,7 @@ describe('routeRecordProblems', () => {
       ['/'],
       [
         'record 0 has the path settings, and a path starts with /. Do: Set the path of record 0 to /settings. Rule ROUTE-01.',
-        'the route / has a record in bundle/policy.yaml and no record in routes. Do: Add a record for / with its audience to exposure/routes.yaml. Rule ROUTE-01.',
+        'the route / is in route-list.yaml and has no record in routes. Do: Add a record for / with its audience to exposure/routes.yaml. Rule ROUTE-01.',
       ],
     ],
     [
@@ -349,9 +349,9 @@ describe('routeRecordProblems', () => {
         'record 0 has the method get, and a method is uppercase. Do: Set the method of record 0 to GET. Rule ROUTE-01.',
       ],
     ],
-  ])('names the defects of %j', (records, bundlePaths, lines) => {
+  ])('names the defects of %j', (records, routePaths, lines) => {
     expect(
-      routeRecordProblems(records, bundlePaths, POLICY.routes, 'none'),
+      routeRecordProblems(records, routePaths, POLICY.routes, 'none'),
     ).toStrictEqual(lines)
   })
 })

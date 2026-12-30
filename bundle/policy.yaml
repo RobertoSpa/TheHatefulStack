@@ -156,7 +156,7 @@ growth:
   # In percent of the free space of a route.
   review_percent: 20
 
-# One record per route. Rules STG-01 and STG-02.
+# The byte limits of each path of route-list.yaml. Rules STG-01 and STG-02.
 # page is the folder of src/pages/ that renders the route. The route / of the
 # template has no page, and it loads the shell only. It is an estimate, because
 # a stage does not move back (Rule STG-03) and a clone needs the space.

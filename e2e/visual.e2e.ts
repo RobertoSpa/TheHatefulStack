@@ -1,8 +1,6 @@
 import visualConfig from '../playwright.visual.config.ts'
 import { baselineNameOf } from '../scripts/baselines.ts'
-import { type Policy } from '../scripts/bundle/shared.ts'
-import { POLICY_PATHS, readPolicy } from '../scripts/policies.ts'
-import { readRecords } from '../scripts/routes.ts'
+import { readRecords, routePathsOf } from '../scripts/routes.ts'
 import {
   routeStatesOf,
   STATES_PATH,
@@ -19,21 +17,18 @@ const SPARE_PORT = '4181'
 const CONTAINER_STOP_MS_MAX = 10_000
 const SCREENSHOT = { animations: 'disabled', fullPage: true } as const
 
-const policy = readPolicy<Policy>(POLICY_PATHS.bundle)
-const states = routeStatesOf(
-  readRecords<StatesRecord>(STATES_PATH),
-  policy.routes.map((route) => route.path),
-)
+const paths = routePathsOf()
+const states = routeStatesOf(readRecords<StatesRecord>(STATES_PATH), paths)
 
-assert(policy.routes.length > 0)
-assert(policy.routes.length <= ROUTES_MAX)
+assert(paths.length > 0)
+assert(paths.length <= ROUTES_MAX)
 
-for (const route of policy.routes) {
-  test(`the route ${route.path} renders as its baseline`, async ({ page }) => {
+for (const path of paths) {
+  test(`the route ${path} renders as its baseline`, async ({ page }) => {
     await freezeClock(page)
-    await page.goto(route.path)
+    await page.goto(path)
 
-    await expect(page).toHaveScreenshot(baselineNameOf(route.path), SCREENSHOT)
+    await expect(page).toHaveScreenshot(baselineNameOf(path), SCREENSHOT)
   })
 }
 

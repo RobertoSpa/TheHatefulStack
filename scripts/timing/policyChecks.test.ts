@@ -47,7 +47,7 @@ describe('numberProblems', () => {
 })
 
 describe('routeRecordProblems', () => {
-  it('gives no problem when each bundle route has a record', () => {
+  it('gives no problem when each route of the list has a record', () => {
     expect(
       routeRecordProblems([{ control: 'Save', path: '/' }], ['/']),
     ).toStrictEqual([])
@@ -59,7 +59,7 @@ describe('routeRecordProblems', () => {
       ['/'],
       [
         'record 0 has the path settings, and a path starts with /. Do: Start the path of record 0 with /. Rule LAB-02.',
-        'the route / has a record in bundle/policy.yaml and no record in routes. Do: Add a record for / to routes.file. Rule LAB-02.',
+        'the route / is in route-list.yaml and has no record in routes. Do: Add a record for / to routes.file. Rule LAB-02.',
       ],
     ],
     [
@@ -76,8 +76,8 @@ describe('routeRecordProblems', () => {
         'record 0 has an empty control. Do: Remove the control of record 0, or set it to the visible text of the control. Rule LAB-03.',
       ],
     ],
-  ])('names the defects of %j', (records, bundlePaths, problems) => {
-    expect(routeRecordProblems(records, bundlePaths)).toStrictEqual(problems)
+  ])('names the defects of %j', (records, routePaths, problems) => {
+    expect(routeRecordProblems(records, routePaths)).toStrictEqual(problems)
   })
 })
 

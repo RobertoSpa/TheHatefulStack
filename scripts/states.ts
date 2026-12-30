@@ -1,3 +1,4 @@
+import { ROUTE_LIST_PATH } from './routes.ts'
 import assert from 'node:assert'
 
 export type RouteState = { path: string; state: State }
@@ -42,15 +43,15 @@ const assertState = (path: string, state: State): void => {
 // A state of an unknown route gets no test, so it is refused and not skipped.
 export const routeStatesOf = (
   records: StatesRecord[],
-  bundlePaths: string[],
+  routePaths: string[],
 ): RouteState[] => {
   const seen = new Set<string>()
   const found: RouteState[] = []
 
   for (const { path, states } of records) {
     assert(
-      bundlePaths.includes(path),
-      `${path} of ${STATES_PATH} is not a route of bundle/policy.yaml`,
+      routePaths.includes(path),
+      `${path} of ${STATES_PATH} is not a route of ${ROUTE_LIST_PATH}`,
     )
     assert(
       Array.isArray(states) && states.length > 0,

@@ -1,6 +1,7 @@
 import { readYaml } from './io.ts'
-import { POLICY_PATHS, readPolicy } from './policies.ts'
 import assert from 'node:assert'
+
+export const ROUTE_LIST_PATH = 'route-list.yaml'
 
 const RECORDS_MAX = 1_000
 
@@ -16,15 +17,21 @@ export const readRecords = <R>(path: string): R[] => {
   return records
 }
 
-// The routes of bundle/policy.yaml. Each pipeline with a routes file has one record per path.
-export const bundlePathsOf = (): string[] => {
-  const { routes } = readPolicy<{
-    gates: string[]
-    routes: Array<{ path: string }>
-  }>(POLICY_PATHS.bundle)
+// The one reader of the route list.
+export const routePathsOf = (): string[] => {
+  const paths = readRecords<{ path: string }>(ROUTE_LIST_PATH).map(
+    (record) => record.path,
+  )
 
-  assert(Array.isArray(routes))
-  assert(routes.every((route) => typeof route.path === 'string'))
+  assert(paths.length > 0, `${ROUTE_LIST_PATH} holds no route`)
+  assert(
+    paths.every((path) => typeof path === 'string' && path.startsWith('/')),
+    `each path of ${ROUTE_LIST_PATH} must start with /`,
+  )
+  assert(
+    new Set(paths).size === paths.length,
+    `${ROUTE_LIST_PATH} holds a path two times`,
+  )
 
-  return routes.map((route) => route.path)
+  return paths
 }

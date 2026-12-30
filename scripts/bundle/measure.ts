@@ -1,3 +1,4 @@
+import { HASH } from '../assetHash.ts'
 import { type Count, type FileGroup, problem } from './shared.ts'
 import assert from 'node:assert'
 import { brotliCompressSync, constants } from 'node:zlib'
@@ -15,7 +16,6 @@ type ManifestChunk = {
   src?: string
 }
 
-export const HASH = /-[\w-]{8}(\.[a-z\d]+)$/iu
 const STORE = '/node_modules/.pnpm/'
 const MODULES = '/node_modules/'
 const VIRTUAL = '\0'

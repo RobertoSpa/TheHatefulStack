@@ -1,6 +1,6 @@
 # DANGER: a record here says who may reach a route. A record with the audience
 # public opens the route to the whole internet.
-# One record per route of bundle/policy.yaml. Rule ROUTE-01 in docs/agents/exposure.md.
+# One record per route of route-list.yaml. Rule ROUTE-01 in docs/agents/exposure.md.
 #
 # A record has three fields.
 #   path: the route, as the router names it.

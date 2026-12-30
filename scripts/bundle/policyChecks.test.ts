@@ -155,15 +155,24 @@ describe('manifestProblems', () => {
 
 describe('routeRecordProblems', () => {
   it('passes a complete record inside the margin of its stage', () => {
-    expect(routeRecordProblems(policyWith(), [], [])).toStrictEqual([])
+    expect(routeRecordProblems(policyWith(), [], [], ['/'])).toStrictEqual([])
   })
 
   it('refuses a page and a resilience route with no record', () => {
     expect(
-      routeRecordProblems(policyWith(), ['home'], ['/settings']),
+      routeRecordProblems(policyWith(), ['home'], ['/settings'], ['/']),
     ).toStrictEqual([
       'src/pages/home has no record in routes. Do: Add a record for src/pages/home to routes. Rule STG-01.',
       '/settings of resilience/routes.yaml has no record in routes. Do: Add a record for /settings to routes. Rule STG-01.',
+    ])
+  })
+
+  it('refuses a path of the route list with no record, and a record with no path in the list', () => {
+    expect(
+      routeRecordProblems(policyWith(), [], [], ['/settings']),
+    ).toStrictEqual([
+      '/settings of route-list.yaml has no record in routes. Do: Add a record for /settings to routes. Rule STG-01.',
+      '/ has a record in routes and is not in route-list.yaml. Do: Add / to route-list.yaml, or remove its record from routes. Rule STG-01.',
     ])
   })
 
@@ -182,6 +191,7 @@ describe('routeRecordProblems', () => {
         }),
         [],
         [],
+        ['/'],
       ),
     ).toStrictEqual([
       '/ has a js budget of 501. The stage estimate permits 500. Do: Set the js budget of / to 500 or less. Rule STG-04.',
@@ -203,6 +213,7 @@ describe('routeRecordProblems', () => {
         }),
         [],
         [],
+        ['/'],
       ),
     ).toStrictEqual([
       '/ has no owner. Do: Add an owner to the record of /. Rule STG-02.',

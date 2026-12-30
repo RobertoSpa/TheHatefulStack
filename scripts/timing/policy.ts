@@ -9,7 +9,7 @@ import { type Outcome } from '../gates.ts'
 import { onMain } from '../git.ts'
 import { exists, readText, today } from '../io.ts'
 import { POLICY_PATHS } from '../policies.ts'
-import { bundlePathsOf, readRecords } from '../routes.ts'
+import { readRecords, routePathsOf } from '../routes.ts'
 import { parseRules, unparsedProblems } from '../rules.ts'
 import { workflowScheduleProblems } from '../schedule.ts'
 import {
@@ -89,7 +89,7 @@ export const checkPolicy = (policy: Policy, gateNames: string[]): Outcome => {
     ...(exists(policy.routes.file)
       ? routeRecordProblems(
           readRecords<RouteRecord>(policy.routes.file),
-          bundlePathsOf(),
+          routePathsOf(),
         )
       : []),
     ...(exists(WORKFLOW_PATH)
