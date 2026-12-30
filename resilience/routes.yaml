@@ -25,4 +25,10 @@
 #     dependencies:
 #       - httpClient
 #       - report
-[]
+- page: home
+  path: /
+  core: Starter page
+  safe_mode: static
+  dependencies:
+    - httpClient
+    - report

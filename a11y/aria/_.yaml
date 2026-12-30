@@ -1,0 +1,7 @@
+# The accessibility tree of the route /, in the YAML format of Playwright.
+- main:
+    - heading "Starter page" [level=1]
+    - paragraph: This page is a placeholder. Replace it with the first page of your project.
+    - paragraph:
+        - text: Edit
+        - code: src/pages/home/ui/homePage.tsx

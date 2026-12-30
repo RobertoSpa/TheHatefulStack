@@ -2,12 +2,20 @@ import {
   create as createReporter,
   listen,
 } from '../shared/infrastructure/report.ts'
-import { messageOf } from '../shared/lib/appError.ts'
+import { type AppError, messageOf } from '../shared/lib/appError.ts'
 import { assert } from '../shared/lib/assert.ts'
 import { parseEnvironment } from '../shared/parse/environment.ts'
 import { Boundary, RESETS_MAX } from '../shared/ui/boundary.tsx'
-import { StrictMode } from 'react'
+import 'virtual:tokens.css'
+import './styles.css'
+import { lazy, StrictMode, Suspense } from 'react'
 import { createRoot } from 'react-dom/client'
+
+const HomePage = lazy(async () => {
+  const { HomePage: page } = await import('@/pages/home/ui/homePage')
+
+  return { default: page }
+})
 
 const root = document.querySelector('#root')
 
@@ -17,6 +25,9 @@ const routeOf = () => window.location.pathname
 
 const mount = (release: string): void => {
   const reporter = createReporter(release)
+  const report = (error: AppError): void => {
+    reporter.report(error, routeOf())
+  }
 
   listen(reporter, window, routeOf)
 
@@ -24,12 +35,14 @@ const mount = (release: string): void => {
     <StrictMode>
       <Boundary
         level="root"
-        report={(error) => {
-          reporter.report(error, routeOf())
-        }}
+        report={report}
         resetsMax={RESETS_MAX}
       >
-        <main />
+        <main>
+          <Suspense fallback={null}>
+            <HomePage report={report} />
+          </Suspense>
+        </main>
       </Boundary>
     </StrictMode>,
   )

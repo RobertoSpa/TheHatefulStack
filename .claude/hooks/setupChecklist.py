@@ -73,18 +73,6 @@ def package_lacks(root, name):
     return f'"{name}"' not in text
 
 
-def routes_are_empty(root, file):
-    assert isinstance(root, Path)
-    assert file.endswith(".yaml")
-    path = root / file
-    if not path.is_file():
-        return False
-    lines = path.read_text(encoding="utf-8").splitlines()
-    body = [line for line in lines if line.strip() and not line.startswith("#")]
-    assert len(body) <= len(lines)
-    return body == ["[]"]
-
-
 def ui_primitives(root):
     assert isinstance(root, Path)
     directory = root / "src/shared/ui"
@@ -93,28 +81,6 @@ def ui_primitives(root):
     found = list(islice(directory.rglob("*.tsx"), SOURCE_FILES_MAX))
     assert len(found) <= SOURCE_FILES_MAX
     return found
-
-
-def page_files(root):
-    assert isinstance(root, Path)
-    directory = root / "src/pages"
-    if not directory.is_dir():
-        return []
-    found = list(islice(directory.rglob("*.tsx"), SOURCE_FILES_MAX))
-    assert len(found) <= SOURCE_FILES_MAX
-    return found
-
-
-def bundle_route_stages(root):
-    assert isinstance(root, Path)
-    path = root / "bundle/policy.yaml"
-    if not path.is_file():
-        return []
-    lines = path.read_text(encoding="utf-8").splitlines()
-    # A route record indents its stage by four spaces. The top-level block stage: has none.
-    stages = [line.split(":", 1)[1].strip().strip("'\"") for line in lines if line.startswith("    stage:")]
-    assert len(stages) <= len(lines)
-    return stages
 
 
 def deploy_target_exists(root):
@@ -185,15 +151,6 @@ def conditions(root):
         "apps-api": (root / "apps/api").is_dir(),
         "first-module-has-logic": stryker_floor_is_default(root)
         and len(sources) > 0,
-        "first-route-renders": routes_are_empty(root, "a11y/routes.yaml")
-        and len(page_files(root)) > 0,
-        "first-route-has-no-safe-mode": routes_are_empty(
-            root, "resilience/routes.yaml"
-        )
-        and len(page_files(root)) > 0,
-        "first-page-ships": len(bundle_route_stages(root)) > 0
-        and not any(stage in ("measured", "released") for stage in bundle_route_stages(root))
-        and len(page_files(root)) > 0,
         "deploy-target-exists": deploy_target_exists(root),
         "first-migration-exists": migration_exists(root) and data_kind_is_none(root),
         "first-interactive-component-exists": package_lacks(root, "axe-core")
@@ -205,7 +162,7 @@ def conditions(root):
         )
         and len(ui_primitives(root)) > 0,
     }
-    assert len(live) == 16
+    assert len(live) == 13
     return live
 
 

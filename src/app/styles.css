@@ -1,0 +1,56 @@
+body {
+  margin: 0;
+  background: var(--surface);
+  color: var(--text);
+  font:
+    1.25rem/1.6 system-ui,
+    sans-serif;
+}
+
+.centered {
+  box-sizing: border-box;
+  display: grid;
+  place-content: center;
+  justify-items: center;
+  min-height: 100dvh;
+  padding: 1.5rem;
+  text-align: center;
+}
+
+/* The bar of public/favicon.svg. */
+.centered::before {
+  width: 3.5rem;
+  height: 7rem;
+  margin-bottom: 3rem;
+  background: var(--text);
+  content: '';
+}
+
+.centered h1 {
+  margin: 0 0 1.5rem;
+  font-size: clamp(2.5rem, 7vw, 4.5rem);
+  font-weight: 650;
+  letter-spacing: -0.035em;
+  line-height: 1.05;
+  text-wrap: balance;
+}
+
+.centered p {
+  max-width: 34rem;
+  margin: 0;
+  color: var(--text-muted);
+  text-wrap: balance;
+}
+
+.centered p + p {
+  margin-top: 0.75rem;
+}
+
+.centered code {
+  color: var(--text);
+  font:
+    min(0.9em, 4.4vw) ui-monospace,
+    monospace;
+  overflow-wrap: anywhere;
+  user-select: all;
+}

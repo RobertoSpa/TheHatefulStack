@@ -1,3 +1,4 @@
+import { tokensModule } from './scripts/a11y/tokensCss.ts'
 import { bundleBuild, bundleModules } from './scripts/bundle/viteBuild.ts'
 import { exposurePreview } from './scripts/exposure/previewAdapter.ts'
 import { secretNameOf } from './src/shared/parse/environment.ts'
@@ -38,6 +39,7 @@ export default defineConfig({
         }),
       ],
     }),
+    tokensModule(),
     bundleModules(),
     refuseShippedSecret(),
     exposurePreview(),

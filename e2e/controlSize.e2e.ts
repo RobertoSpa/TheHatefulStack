@@ -29,7 +29,7 @@ for (const { size, tag } of [
       { tag },
       async ({ page }) => {
         await freezeClock(page)
-        await page.goto(path)
+        await page.goto(path, { waitUntil: 'networkidle' })
 
         expect(await narrowControlsOf(page)).toEqual([])
       },

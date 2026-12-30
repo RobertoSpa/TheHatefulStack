@@ -26,7 +26,7 @@ assert(paths.length <= ROUTES_MAX)
 for (const path of paths) {
   test(`the route ${path} renders as its baseline`, async ({ page }) => {
     await freezeClock(page)
-    await page.goto(path)
+    await page.goto(path, { waitUntil: 'networkidle' })
 
     await expect(page).toHaveScreenshot(baselineNameOf(path), SCREENSHOT)
   })
