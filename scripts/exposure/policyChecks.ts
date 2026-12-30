@@ -69,6 +69,27 @@ export const gateListOf = (liveUrl: string, names: string[]): GateList => {
   }
 }
 
+// A host that deploys this repository has a URL, and the live gate probes it. Rule PROBE-03.
+export const deployProblems = (
+  deployFiles: string[],
+  liveUrl: string,
+): string[] => {
+  assert(deployFiles.length <= RECORDS_MAX)
+  assert(typeof liveUrl === 'string')
+
+  if (liveUrl.length > 0) {
+    return []
+  }
+
+  return deployFiles.map((path) =>
+    problem(
+      `${path} is a deploy file, and live.url is empty`,
+      'Set live.url to the deployed URL',
+      'PROBE-03',
+    ),
+  )
+}
+
 export const numberProblems = (policy: Policy): string[] => {
   assert(SAFE_NUMBERS.length > 0)
   assert(policy.version >= 1)

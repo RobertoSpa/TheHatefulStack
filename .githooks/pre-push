@@ -56,7 +56,7 @@ for push in "${pushes[@]}"; do
   fi
   for sha in $(git rev-list --max-count="$COMMITS_MAX" "$range"); do
     if ! git verify-commit "$sha" >/dev/null 2>&1; then
-      fail "REPO-03: commit $sha is not signed. Do the signing step of the setup list in README.md."
+      fail "REPO-03: commit $sha is not signed. Do step 2 of the section 'On each new machine' in README.md."
     fi
   done
   if ! node scripts/security/policyIsolation.ts "$base" "$local_sha"; then

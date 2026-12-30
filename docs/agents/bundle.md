@@ -107,7 +107,7 @@ Rules DEP-01 and DEP-15 of `docs/agents/security.md` give the record and the fix
 - **ASSET-02 (R, proven).** An image is AVIF, WebP, or SVG. Only the files of `files.image.allowed_other` can have a different format. Cause: the other formats send more bytes for the same picture. Test: `pnpm bundle:size` gives a BYTE-02 refusal for a different format, because no group of `files` holds its extension.
 - **ASSET-03 (A, attested).** The text uses the system font stack. A web font is WOFF2, and it holds only the characters that the pages use. Cause: a font blocks the text until it loads. Test: the user reads the diff. Record: merge.
 - **MAP-01 (M, proven).** The value of `build.sourcemap` of Vite is `hidden`. Each JavaScript file of the output has a map. No JavaScript file names its map. Cause: a map that the server sends is a copy of the source for each user. Test: `pnpm bundle:size`.
-- **MAP-02 (M, attested).** The upload to a host holds no `.map` file and no file of `.vite/`. The folder `.vite/` holds the manifest and the list of modules, with the paths of this computer. Cause: the host sends each file that it holds. Test: the user reads the deploy step, which the setup list of `README.md` adds. Record: watched.
+- **MAP-02 (M, attested).** The upload to a host holds no `.map` file and no file of `.vite/`. The folder `.vite/` holds the manifest and the list of modules, with the paths of this computer. Cause: the host sends each file that it holds. Test: the user reads the upload command of the host. Record: watched.
 
 ## 11 Failure behavior
 

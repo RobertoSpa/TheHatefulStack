@@ -21,6 +21,7 @@ import {
 import { headerProblems, nonceProblems } from './headerChecks.ts'
 import { keyProblems } from './keyChecks.ts'
 import {
+  deployProblems,
   gateListOf,
   handlerProblems,
   limitsOf,
@@ -35,6 +36,14 @@ import { join } from 'node:path'
 import { parse as parseYaml } from 'yaml'
 
 const WORKFLOW_PATH = '.github/workflows/exposure.yml'
+const DEPLOY_FILES = [
+  '.vercel',
+  'fly.toml',
+  'netlify.toml',
+  'vercel.json',
+  'wrangler.jsonc',
+  'wrangler.toml',
+]
 const FILES_MAX = 1_000
 // JSON holds no comment. The gate adapters guards vercel.json. Rule ESOT-06.
 const JSON_EXTENSION = '.json'
@@ -204,6 +213,10 @@ export const checkPolicy = (policy: Policy, gateNames: string[]): Outcome => {
     ...unparsedProblems(rulesText, rules, 'DOC-01'),
     ...causeProblems(rulesText),
     ...gateProblems(policy.gates, gates.names, gates.ruleOf, problem),
+    ...deployProblems(
+      DEPLOY_FILES.filter((path) => exists(path)),
+      policy.live.url,
+    ),
     ...numberProblems(policy),
     ...headerProblems(policy.headers),
     ...nonceProblems(policy.headers.csp, policy.server.kind),

@@ -125,16 +125,3 @@ The rules are in `docs/agents/exposure.md`. The numbers are in `exposure/policy.
 ### Timing pipeline
 
 The rules are in `docs/agents/timing.md`. The numbers are in `timing/policy.yaml`. The rules put a limit on the LCP and the INP of each route, from the median of 5 lab loads. Each route of `route-list.yaml` has a record in `timing/routes.yaml`. A record names the visible text of the control to press in `control`. A record with no control gets the Tab key and a click.
-
-<important if="a step in the setup list of README.md has no check">
-
-`README.md` holds the setup list of this project. Each step is a checkbox, and
-that checkbox is the record of the step. This file holds no copy of the list.
-
-A step with no check has a condition. Read the condition and test it against
-the repo. If the condition is true, do the step, or make an issue for it.
-Then write the check. If the condition is false, keep the step with no check.
-
-A `SessionStart` hook runs `.claude/hooks/setupChecklist.py` and prints each
-step that applies at this time.
-</important>
