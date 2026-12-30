@@ -33,6 +33,10 @@ work that no person did on that machine.
    `pnpm test:visual`, and that command starts the browser in the Playwright
    Docker image. Rule REPO-06.
 
+When the project has its own GitHub repository, turn on the Dependabot alerts
+in the repository settings. Then turn on the Dependabot security updates. No
+tool gives a reminder for these two settings.
+
 ## Get the template changes
 
 The first `pnpm install` of a new project writes `templateCommit` in
@@ -55,31 +59,3 @@ A `SessionStart` hook runs this command and prints the same lines for the
 agent. If there are no template changes, the hook prints nothing. If the
 command fails or continues for more than 10 seconds, the hook prints one
 warning line. Then the session starts.
-
-## Setup list
-
-Code or a domain is necessary for these steps. Each step is a milestone of
-this project, and it occurs one time. Each step has a condition before it. Do
-a step when its condition is true, then write its check. A `SessionStart` hook
-prints the steps that apply at this time.
-
-Each step starts with a key, such as `walking-skeleton`. The key is the name of the condition
-in `.claude/hooks/setupChecklist.py`. You can change the words of a step. Do not
-change its key. If a step has no key, the hook prints the step with a warning.
-
-A step that the template itself completes is not a milestone of a project.
-Delete that step with its condition in `.claude/hooks/setupChecklist.py`. A
-clone of the template inherits the work, and a check that travels with the
-clone reports work that no person did in that project.
-
-- [ ] `github-security-updates`: The project has its own GitHub repository: turn on the Dependabot alerts in the repository settings. Then turn on the Dependabot security updates.
-- [ ] `walking-skeleton`: The walking skeleton shows a name: write that name at the top of this file. It replaces `# Project name`. Then write one sentence below it.
-- [ ] `domain-has-a-name`: The domain has a name: run the `domain-modeling` skill, which writes `CONTEXT.md` and `docs/adr/`.
-- [ ] `first-feature-has-code`: The first feature has code: do the `graphify` setup.
-- [ ] `first-feature-has-spec`: The first feature has code: copy `docs/spec-skeleton.md` to `docs/spec.md`, and write each section. The test in `scripts/spec.test.ts` names each missing heading and each section above its budget.
-- [ ] `first-screen-renders`: The first screen renders: do the `impeccable` setup.
-- [ ] `deploy-target-exists`: A deploy target exists: make the host send the Brotli files at the quality of `measure.brotli_quality` in `bundle/policy.yaml`. Rule BYTE-01 measures that quality. Keep each `.map` file and the folder `dist/.vite/` out of the upload. Rule MAP-02. Then do the four exposure steps. Copy the adapter of the host from `exposure/adapters/` to the place that the host reads. Upload the files of `reports/exposure/manifest.json` and nothing else. Write `public/.well-known/security.txt` with a `Contact` line and an `Expires` line. Set `live.url` in `exposure/policy.yaml`, add `live` to `gates`, and add the host of that URL with `:443` to `allowed-endpoints` in `.github/workflows/exposure.yml`. Then send the domain to hstspreload.org. Rules OUT-07, OUT-08, PROBE-03, and HDR-04.
-- [ ] `apps-api`: The folder `apps/api` exists: add `dependency-cruiser` with the Clean Architecture layers. Then set `server.kind` in `exposure/policy.yaml`, write the one module `server.authorize`, and give each non-public route its audience in `exposure/routes.yaml`. Read each record in the review, and read the query of each handler with a parameter. Rules ROUTE-05, ROUTE-06, and ROUTE-08.
-- [ ] `first-migration-exists`: The first migration exists: set `data.kind` in `exposure/policy.yaml`. Then list each table that the role `anon` reads in `data.postgres.anon_readable`. Run the tests of the data layer on the real engine before each release. Read `docs/agents/exposure.md` first. Rules DATA-01 and DATA-08.
-
-Note: `pnpm test:mutation` stops with an error while `src/` has no module to mutate. The CI job finds this condition and does not run Stryker.

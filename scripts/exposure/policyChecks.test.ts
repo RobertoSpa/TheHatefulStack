@@ -7,6 +7,7 @@ import {
 import { headerProblems, nonceProblems } from './headerChecks.ts'
 import { keyProblems } from './keyChecks.ts'
 import {
+  deployProblems,
   gateListOf,
   handlerProblems,
   limitsOf,
@@ -353,6 +354,23 @@ describe('routeRecordProblems', () => {
     expect(
       routeRecordProblems(records, routePaths, POLICY.routes, 'none'),
     ).toStrictEqual(lines)
+  })
+})
+
+describe('deployProblems', () => {
+  it.each([
+    ['no deploy file and no live url', [], ''],
+    ['no deploy file and a live url', [], 'https://app.example'],
+    ['a deploy file and a live url', ['vercel.json'], 'https://app.example'],
+  ])('gives no problem for %s', (_name, deployFiles, liveUrl) => {
+    expect(deployProblems(deployFiles, liveUrl)).toStrictEqual([])
+  })
+
+  it('refuses each deploy file while the live url is empty', () => {
+    expect(deployProblems(['fly.toml', 'vercel.json'], '')).toStrictEqual([
+      'fly.toml is a deploy file, and live.url is empty. Do: Set live.url to the deployed URL. Rule PROBE-03.',
+      'vercel.json is a deploy file, and live.url is empty. Do: Set live.url to the deployed URL. Rule PROBE-03.',
+    ])
   })
 })
 
