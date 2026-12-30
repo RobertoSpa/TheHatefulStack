@@ -125,12 +125,14 @@ server:
   # The folder of the handler files.
   handlers: apps/api/src/routes
 
-# Rules DATA-01 to DATA-08.
+# Rules DATA-01 to DATA-12.
 data:
-  # none, postgres, or firestore. A package of the other kinds is refused.
+  # none, postgres, firestore, or convex. A package of the other kinds is refused.
   kind: none
   # The packages that tell which data layer a project added. Rule DATA-01.
   packages:
+    convex:
+      - convex
     postgres:
       - '@neondatabase/serverless'
       - '@supabase/supabase-js'
@@ -145,12 +147,15 @@ data:
       - firebase-admin
     # A package with no rules in this pipeline. Rule DATA-01 refuses it.
     unsupported:
-      - convex
       - mongodb
       - mongoose
   # A host name in the served set that tells which data layer a project calls
   # over plain fetch. Rule DATA-01.
   hosts:
+    # .convex.cloud serves the functions, and .convex.site serves the routes of http.ts.
+    convex:
+      - .convex.cloud
+      - .convex.site
     postgres:
       - .neon.tech
       - .supabase.co
@@ -159,8 +164,15 @@ data:
       - firestore.googleapis.com
     # A host of a data layer with no rules in this pipeline. Rule DATA-01 refuses it.
     unsupported:
-      - .convex.cloud
       - mongodb.net
+  convex:
+    # The folder that convex.json names, or convex. Rule DATA-09.
+    functions: convex
+    # The one file that refuses a caller. Each public function calls it. Rule DATA-10.
+    guard: convex/access.ts
+    # Each function that any visitor may call with no guard, such as messages:list
+    # or GET /files/*. A longer list is the unsafe direction. Rule DATA-09.
+    anon_callable: []
   postgres:
     migrations: supabase/migrations
     tests: supabase/tests
