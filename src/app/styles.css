@@ -48,8 +48,26 @@ body {
   text-wrap: balance;
 }
 
-.centered p + p {
+.centered p + * {
   margin-top: 0.75rem;
+}
+
+.centered a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  color: var(--accent);
+  text-decoration-thickness: 1px;
+  text-underline-offset: 0.25em;
+}
+
+.centered a:hover {
+  text-decoration-thickness: 2px;
+}
+
+.centered a:focus-visible {
+  outline: 3px solid var(--focus);
+  outline-offset: 4px;
 }
 
 .centered code {

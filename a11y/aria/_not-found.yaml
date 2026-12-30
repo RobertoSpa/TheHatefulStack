@@ -1,0 +1,6 @@
+# The accessibility tree of the route /not-found, in the YAML format of Playwright.
+- main:
+    - heading "Page not found" [level=1]
+    - paragraph: No page has this address.
+    - link "Go to the home page":
+        - /url: /

@@ -32,3 +32,9 @@
   dependencies:
     - httpClient
     - report
+- page: notFound
+  path: /not-found
+  core: Page not found
+  safe_mode: static
+  dependencies:
+    - report

@@ -10,3 +10,4 @@
 #   - path: /checkout
 #     control: Pay now
 - path: /
+- path: /not-found

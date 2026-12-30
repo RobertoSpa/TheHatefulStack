@@ -11,11 +11,25 @@ import './styles.css'
 import { StrictMode } from 'react'
 import { createRoot } from 'react-dom/client'
 
+const HOME_PATHS = ['/', '/index.html']
+
 const root = document.querySelector('#root')
 
 assert(root !== null, 'index.html has an element with the id root')
 
 const routeOf = () => window.location.pathname
+
+const loadHome = async () => {
+  const { HomePage } = await import('@/pages/home/ui/homePage')
+
+  return HomePage
+}
+
+const loadNotFound = async () => {
+  const { NotFoundPage } = await import('@/pages/notFound/ui/notFoundPage')
+
+  return NotFoundPage
+}
 
 const mount = async (release: string): Promise<void> => {
   const reporter = createReporter(release)
@@ -25,8 +39,14 @@ const mount = async (release: string): Promise<void> => {
 
   listen(reporter, window, routeOf)
 
+  const isHome = HOME_PATHS.includes(routeOf())
+
+  if (!isHome) {
+    document.title = `Page not found - ${document.title}`
+  }
+
   // The static fallback of index.html stays on the screen if this file does not load.
-  const { HomePage } = await import('@/pages/home/ui/homePage')
+  const Page = await (isHome ? loadHome() : loadNotFound())
 
   createRoot(root).render(
     <StrictMode>
@@ -36,7 +56,7 @@ const mount = async (release: string): Promise<void> => {
         resetsMax={RESETS_MAX}
       >
         <main>
-          <HomePage report={report} />
+          <Page report={report} />
         </main>
       </Boundary>
     </StrictMode>,
