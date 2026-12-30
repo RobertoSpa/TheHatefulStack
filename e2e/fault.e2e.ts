@@ -59,6 +59,25 @@ test('the root shows the static fallback when no script loads', async ({
   })
 })
 
+test('the root reports the error and shows the static fallback when the file of the page does not load', async ({
+  page,
+}) => {
+  const reports: string[] = []
+
+  page.on('console', (message) => {
+    reports.push(message.text())
+  })
+  await page.route('**/homePage-*.js', async (route) => {
+    await route.abort('failed')
+  })
+  await page.goto('/')
+
+  await expect(page.getByText(policy.boundary.fallback_text)).toBeVisible({
+    timeout: policy.boundary.fallback_delay_ms + SETTLE_MS,
+  })
+  expect(reports.join('\n')).toContain('"route":"/"')
+})
+
 test('the root replaces the static fallback when the script runs', async ({
   page,
 }) => {

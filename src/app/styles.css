@@ -7,6 +7,12 @@ body {
     sans-serif;
 }
 
+/* A margin here moves the body, and the page then shifts when it replaces the text. */
+.fallback {
+  margin: 0;
+  padding: 1.5rem;
+}
+
 .centered {
   box-sizing: border-box;
   display: grid;
