@@ -15,9 +15,9 @@ no checkbox on purpose. A checkbox here travels to the next machine and reports
 work that no person did on that machine.
 
 1. Install `mise` with the package manager of the machine. Run `mise trust`,
-   then `mise install`, which gets the six tools of `mise.toml`. Add
-   `mise activate` to the shell configuration, so that `pnpm security` and
-   `pnpm exposure` find the tools. The git hooks call `mise exec` and work without the activation.
+   then `mise install`, which gets the seven tools of `mise.toml`. Add
+   `mise activate` to the shell configuration, so that `pnpm limits`,
+   `pnpm security`, and `pnpm exposure` find the tools. The git hooks call `mise exec` and work without the activation.
 2. Turn on commit signing with an SSH key. Run the four commands below. Then
    write one line with your email, a space, and the public key in
    `~/.ssh/allowed_signers`. The pre-push hook refuses an unsigned commit.

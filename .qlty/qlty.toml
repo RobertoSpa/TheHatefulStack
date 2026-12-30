@@ -1,0 +1,33 @@
+config_version = "0"
+
+# qlty refuses a value that is equal to its threshold, so each threshold is the limit plus 1.
+# The length limit and the cyclomatic limit are in scripts/limits.ts, because qlty has no smell for them.
+[smells]
+mode = "block"
+
+# Cognitive complexity: 15 at most.
+[smells.function_complexity]
+threshold = 16
+
+# Parameters of one function: 5 at most.
+[smells.function_parameters]
+threshold = 6
+
+# Nesting depth: 4 at most.
+[smells.nested_control_flow]
+threshold = 5
+
+[smells.boolean_logic]
+enabled = false
+
+[smells.file_complexity]
+enabled = false
+
+[smells.identical_code]
+enabled = false
+
+[smells.return_statements]
+enabled = false
+
+[smells.similar_code]
+enabled = false

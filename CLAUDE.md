@@ -19,13 +19,14 @@ The folder `src/` obeys Feature-Sliced Design (FSD). The command `pnpm lint:fsd`
 | `pnpm lint` | Does the Prettier test and the ESLint test. |
 | `pnpm lint:fsd` | Does the FSD test on `src/`. |
 | `pnpm check` | Does the TypeScript test. |
+| `pnpm limits` | Measures the 5 limits on the shape of each function. CI runs it on each pull request. |
 | `pnpm verify` | Runs `pnpm lint`, `pnpm lint:fsd`, `pnpm check`, the hook tests, and the unit tests. Run it after each change. |
 | `pnpm test` | Does the unit tests and the end-to-end tests. |
 | `pnpm test:integration` | Does the narrow tests against the real services. |
 | `pnpm test:mutation` | Does the Stryker mutation run. |
 | `pnpm gate:flaky` | Runs the changed tests 10 times, in a random sequence. |
 | `pnpm gates` | Runs the accessibility, security, resilience, bundle, and timing pipelines. Run it before each merge. |
-| `pnpm --silent prepr` | Runs `pnpm bundle:write`, `pnpm build:dist`, the gates that start no browser, `pnpm test:visual`, and `pnpm test:mutation`. Stops at the first failure. The push hook runs it on each push, and a failure stops the push. |
+| `pnpm --silent prepr` | Runs `pnpm bundle:write`, `pnpm build:dist`, `pnpm limits`, the gates that start no browser, `pnpm test:visual`, and `pnpm test:mutation`. Stops at the first failure. The push hook runs it on each push, and a failure stops the push. |
 | `pnpm bundle` | Does the bundle pipeline. |
 | `pnpm timing` | Does the timing pipeline. The gate `lab` builds and starts a browser. |
 | `pnpm bundle:write` | Writes each smaller budget. Moves the first route with a page to the stage `measured`. |
@@ -91,6 +92,18 @@ after the last write to `src/`.
 
 The git hooks are in `.githooks/`. The `prepare` script of `package.json`
 points git at that directory.
+
+## Tiger Style
+
+Read `.claude/skills/tiger-style/SKILL.md` before the first code of a task. The
+hook `.claude/hooks/tigerStyleGate.py` refuses a write to a code file until the
+`tiger-style` skill is loaded. After a code write,
+`.claude/hooks/tigerStyleChecklist.py` shows the checklist of the skill.
+
+The command `pnpm limits` runs `qlty` and refuses a function that breaks one of
+the 5 limits. The limits are a cognitive complexity of 15, a cyclomatic
+complexity of 15, 5 parameters, a nesting depth of 4, and 70 lines. If a
+function breaks a limit, divide the function. Do not increase the limit.
 
 ## Agent skills
 

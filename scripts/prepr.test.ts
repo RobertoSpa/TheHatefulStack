@@ -18,6 +18,7 @@ const LIMITS = 'bundle/policy.yaml'
 const COMMANDS = [
   'pnpm bundle:write',
   'pnpm build:dist',
+  'mise exec -- pnpm limits',
   'mise exec -- pnpm security',
   'pnpm a11y',
   'pnpm resilience policy routes',
@@ -144,7 +145,7 @@ describe('prepr', () => {
 esac`,
     )
 
-    expect(run.commands).toStrictEqual(COMMANDS.slice(0, 4))
+    expect(run.commands).toStrictEqual(COMMANDS.slice(0, 5))
     expect(run.lines.at(-2)).toMatch(
       /^no-go pnpm a11y exited with 3 \(\d+\.\d s\)$/u,
     )
