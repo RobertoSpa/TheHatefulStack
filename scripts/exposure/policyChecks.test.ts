@@ -413,7 +413,31 @@ describe('keyProblems', () => {
     ).toStrictEqual([])
   })
 
+  it('gives no problem for the Convex data layer', () => {
+    const raw = {
+      ...POLICY,
+      data: {
+        ...POLICY.data,
+        convex: {
+          anon_callable: [],
+          functions: 'convex',
+          guard: 'convex/access.ts',
+        },
+        hosts: { convex: ['.convex.cloud'] },
+        packages: { convex: ['convex'] },
+      },
+    }
+
+    expect(
+      keyProblems(raw as unknown as Record<string, unknown>),
+    ).toStrictEqual([])
+  })
+
   it.each([
+    [
+      { ...POLICY, data: { ...POLICY.data, convex: { folder: 'convex' } } },
+      'data.convex.folder is not a key of the policy file. Do: Remove data.convex.folder from exposure/policy.yaml. Rule ESOT-01.',
+    ],
     [
       {
         ...POLICY,

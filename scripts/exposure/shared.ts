@@ -5,6 +5,7 @@ import assert from 'node:assert'
 export type ManifestEntry = { bytes: number; path: string; sha256: string }
 export type Policy = {
   data: {
+    convex?: { anon_callable: string[]; functions: string; guard: string }
     firestore: { rules: string; tests: string }
     hosts: Record<string, string[]>
     kind: string

@@ -135,6 +135,15 @@ Read this file before you change a rule. Read it also when you must know if the 
 - [Supabase, the API keys](https://supabase.com/docs/guides/api/api-keys). The secret key skips each policy and does not go to a browser. Rule DATA-07.
 - [Firebase, the unit tests of the security rules](https://firebase.google.com/docs/rules/unit-tests). `unauthenticatedContext` and `assertFails`. Rule DATA-06.
 - [Malwarebytes, 19 million passwords in open Firebase instances, 2024](https://www.malwarebytes.com/blog/privacy/2024/03/19-million-plaintext-passwords-exposed-by-incorrectly-configured-firebase-instances). The scan found 125 million records. Rule DATA-06.
+- [Convex, Best Practices](https://docs.convex.dev/understanding/best-practices/). Access control for each public function, from `ctx.auth` and not from an argument. Rules DATA-09 and DATA-10.
+- [Convex, Linting](https://docs.convex.dev/linting/overview). The rule `require-access-control`, its call shape, and its limits. Rule DATA-09.
+- [Convex, server.js](https://docs.convex.dev/generated-api/server). The constructors that make a public function and an internal function. Rule DATA-09.
+- [Convex, HTTP Actions](https://docs.convex.dev/functions/http-actions). The routes of `http.ts` on the host `.convex.site`. Rules DATA-01 and DATA-09.
+- [Convex, convex.json](https://docs.convex.dev/production/project-configuration). The field `functions` names the folder of the functions. Rule DATA-09.
+- [Convex, Auth in Functions](https://docs.convex.dev/auth/functions-auth) and [the server module of Convex Auth](https://docs.convex.dev/convex-auth-api/server). `getUserIdentity` and `getAuthUserId`. Rule DATA-10.
+- [Convex, convex-test](https://docs.convex.dev/testing/convex-test). `convexTest`, `withIdentity`, and `t.fetch`, with the limits of the mock. Rules DATA-11 and DATA-12.
+- [Convex, Testing Local Backend](https://docs.convex.dev/testing/convex-backend). The tests on the real backend. Rule DATA-12.
+- [Convex, Deploy Keys](https://docs.convex.dev/cli/deploy-key-types). The shape of each key. Rule DATA-07.
 - [OWASP WSTG-CONF-04, backup files and unreferenced files](https://owasp.org/www-project-web-security-testing-guide/latest/4-Web_Application_Security_Testing/02-Configuration_and_Deployment_Management_Testing/04-Review_Old_Backup_and_Unreferenced_Files_for_Sensitive_Information). Rule OUT-01.
 - [git-dumper](https://github.com/arthaud/git-dumper) and [the scan of 26 million domains for `.env` files](https://hackernoon.com/scanning-26-million-domains-for-exposed-env-files). Rule OUT-02.
 - [Vite, environment variables and modes](https://vite.dev/guide/env-and-mode). Each `VITE_` variable goes into the bundle. Rules OUT-05 and OUT-09.

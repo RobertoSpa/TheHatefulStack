@@ -134,6 +134,23 @@ describe('servedProblems', () => {
         'assets/a-BZxIwzb4.js holds a URL with a password. Do: Remove the secret from assets/a-BZxIwzb4.js and rotate it. Rule DATA-07.',
       ],
     ],
+    ...[
+      'prod:qualified-jaguar-123|eyJ2MiI6ImFiY2Qi0=',
+      'dev:joyful-jaguar-123|eyJ2MiI6ImFiY2Qi0=',
+      'preview:team-slug:project-slug|eyJ2MiI6ImFiY2Qi0=',
+      'project:team-slug:project-slug|eyJ2MiI6ImFiY2Qi0=',
+      `bold-hyena-681|01${'c2'.repeat(28)}`,
+      `convex-self-hosted|01${'c2'.repeat(28)}`,
+    ].map((key): [OutputFile, string[]] => [
+      file('assets/a-BZxIwzb4.js', `const k = "${key}"`),
+      [
+        'assets/a-BZxIwzb4.js holds a Convex deploy key. Do: Remove the secret from assets/a-BZxIwzb4.js and rotate it. Rule DATA-07.',
+      ],
+    ]),
+    [
+      file('assets/a-BZxIwzb4.js', '"https://happy-otter-123.convex.cloud"'),
+      [],
+    ],
     [
       file('assets/a-BZxIwzb4.js', '-----BEGIN RSA PRIVATE KEY-----'),
       [

@@ -22,6 +22,11 @@ const MS_PER_DAY = 86_400_000
 // A JSON web token is three base64url parts. The payload is the second.
 const JWT = /\beyJ[\w-]{8,}\.([\w-]{8,})\.[\w-]{8,}/gu
 const SECRET_PATTERNS: Array<[string, RegExp]> = [
+  // The key types of docs.convex.dev/cli/deploy-key-types. An admin key encrypts 29 bytes or more.
+  [
+    'a Convex deploy key',
+    /\b(?:(?:dev|preview|prod|project):[\w:-]+\|eyJ[\w+/=-]{8,}|[a-z][\w-]*\|[\da-f]{58,})/u,
+  ],
   ['a Supabase secret key', /\bsb_secret_[\w-]{8,}/u],
   ['a private key block', /-----BEGIN [A-Z ]*PRIVATE KEY-----/u],
   ['a URL with a password', /\b[a-z][a-z0-9+.-]*:\/\/[^\s/:@]+:[^\s/@]+@/iu],
