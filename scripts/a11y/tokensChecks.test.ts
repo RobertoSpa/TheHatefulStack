@@ -1,4 +1,5 @@
 import {
+  apcaNotes,
   contrastRatio,
   minimumFor,
   pairProblems,
@@ -15,6 +16,32 @@ const tokensWith = (foreground: string, kind: string): Tokens => ({
   space: { '1': 4 },
   target: { comfortable: 48, minimum: 44 },
   themes: { light: { ink: foreground, surface: '#ffffff' } },
+})
+
+describe('apcaNotes', () => {
+  // The two values are the reference values that the README of apca-w3 publishes.
+  it.each([
+    { background: '#ffffff', foreground: '#888888', want: '63.1' },
+    { background: '#888888', foreground: '#ffffff', want: '68.5' },
+  ])(
+    'gives $want for $foreground on $background',
+    ({ background, foreground, want }) => {
+      const tokens = tokensWith(foreground, 'text')
+
+      expect(
+        apcaNotes({
+          ...tokens,
+          themes: { light: { ink: foreground, surface: background } },
+        }),
+      ).toStrictEqual([`light ink on surface has the APCA value ${want}`])
+    },
+  )
+
+  it('gives no note for a pair whose token is not in the themes', () => {
+    expect(
+      apcaNotes({ ...tokensWith('#888888', 'text'), themes: {} }),
+    ).toStrictEqual([])
+  })
 })
 
 describe('contrastRatio', () => {

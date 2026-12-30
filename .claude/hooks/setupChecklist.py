@@ -42,16 +42,6 @@ def source_files(root):
     return files
 
 
-def stryker_floor_is_default(root):
-    assert isinstance(root, Path)
-    config = root / "stryker.config.mjs"
-    if not config.is_file():
-        return False
-    text = config.read_text(encoding="utf-8")
-    assert len(text) > 0
-    return re.search(r"\bbreak:\s*60\b", text) is not None
-
-
 def readme_title_is_default(root):
     assert isinstance(root, Path)
     readme = root / "README.md"
@@ -60,27 +50,6 @@ def readme_title_is_default(root):
     text = readme.read_text(encoding="utf-8")
     assert len(text) >= 0
     return text.startswith("# Project name")
-
-
-def package_lacks(root, name):
-    assert isinstance(root, Path)
-    assert len(name) > 0
-    package = root / "package.json"
-    if not package.is_file():
-        return True
-    text = package.read_text(encoding="utf-8")
-    assert len(text) > 0
-    return f'"{name}"' not in text
-
-
-def ui_primitives(root):
-    assert isinstance(root, Path)
-    directory = root / "src/shared/ui"
-    if not directory.is_dir():
-        return []
-    found = list(islice(directory.rglob("*.tsx"), SOURCE_FILES_MAX))
-    assert len(found) <= SOURCE_FILES_MAX
-    return found
 
 
 def deploy_target_exists(root):
@@ -149,20 +118,10 @@ def conditions(root):
         "first-screen-renders": not (root / "DESIGN.md").is_file()
         and len(screens) > 0,
         "apps-api": (root / "apps/api").is_dir(),
-        "first-module-has-logic": stryker_floor_is_default(root)
-        and len(sources) > 0,
         "deploy-target-exists": deploy_target_exists(root),
         "first-migration-exists": migration_exists(root) and data_kind_is_none(root),
-        "first-interactive-component-exists": package_lacks(root, "axe-core")
-        and len(ui_primitives(root)) > 0,
-        "palette-is-complete": package_lacks(root, "apca-w3")
-        and (root / "DESIGN.md").is_file(),
-        "ui-holds-a-primitive": package_lacks(
-            root, "@guidepup/virtual-screen-reader"
-        )
-        and len(ui_primitives(root)) > 0,
     }
-    assert len(live) == 13
+    assert len(live) == 9
     return live
 
 

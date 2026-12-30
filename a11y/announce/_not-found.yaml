@@ -1,0 +1,10 @@
+# What @guidepup/virtual-screen-reader says on the route /not-found. It is not a real screen reader. Rule EV-07.
+- document
+- main
+- heading, Page not found, level 1
+- paragraph
+- No page has this address.
+- end of paragraph
+- link, Go to the home page
+- end of main
+- end of document

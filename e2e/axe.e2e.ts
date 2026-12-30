@@ -5,6 +5,7 @@ import { POLICY_PATHS, readPolicy } from '../scripts/policies.ts'
 import { routePathsOf } from '../scripts/routes.ts'
 import { AxeBuilder } from '@axe-core/playwright'
 import { expect, test } from '@playwright/test'
+import axe from 'axe-core'
 import assert from 'node:assert'
 import { mkdirSync, writeFileSync } from 'node:fs'
 import { dirname } from 'node:path'
@@ -23,7 +24,7 @@ for (const path of paths) {
 
     await page.goto(path, { waitUntil: 'networkidle' })
 
-    const result = await new AxeBuilder({ page })
+    const result = await new AxeBuilder({ axeSource: axe.source, page })
       .withTags(policy.axe.tags)
       .disableRules(policy.axe.rules_disabled)
       .analyze()

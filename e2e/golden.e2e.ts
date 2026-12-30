@@ -1,3 +1,4 @@
+import { announcementOf } from '../scripts/a11y/announce.ts'
 import {
   openRoute,
   stopNameOf,
@@ -24,7 +25,7 @@ assert(policy.golden.aria_directory.length > 0)
 assert(policy.golden.focus_directory.length > 0)
 
 for (const path of treePathsOf(policy.criticality.file)) {
-  test(`the suite reads the accessibility tree, the focus order, and the browser rules of ${path}`, async ({
+  test(`the suite reads the accessibility tree, the focus order, the announcement, and the browser rules of ${path}`, async ({
     browser,
   }) => {
     test.setTimeout(RUN_MS_MAX)
@@ -35,11 +36,14 @@ for (const path of treePathsOf(policy.criticality.file)) {
     })
     const focusPage = await openRoute(await context.newPage(), path)
     const aria = await focusPage.page.locator('body').ariaSnapshot()
+    const markup = await focusPage.page.content()
     const names: string[] = []
 
     await walkFocus(focusPage, 'Tab', async () => {
       names.push(await stopNameOf(focusPage.page))
     })
+
+    const announce = await announcementOf(await context.newPage(), path)
 
     await context.close()
 
@@ -47,7 +51,13 @@ for (const path of treePathsOf(policy.criticality.file)) {
       browser.newContext(options),
     )
 
-    routes[path] = { ...reading, aria, focus: stringify(names) }
+    routes[path] = {
+      ...reading,
+      announce: stringify(announce),
+      aria,
+      focus: stringify(names),
+      markup,
+    }
 
     expect(names.length).toBeLessThan(STOPS_MAX)
   })

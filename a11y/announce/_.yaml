@@ -1,0 +1,15 @@
+# What @guidepup/virtual-screen-reader says on the route /. It is not a real screen reader. Rule EV-07.
+- document
+- main
+- heading, Starter page, level 1
+- paragraph
+- This page is a placeholder. Replace it with the first page of your project.
+- end of paragraph
+- paragraph
+- Edit
+- code
+- src/pages/home/ui/homePage.tsx
+- end of code
+- end of paragraph
+- end of main
+- end of document

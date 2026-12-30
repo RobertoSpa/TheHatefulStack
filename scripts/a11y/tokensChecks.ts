@@ -1,3 +1,4 @@
+import Color from 'colorjs.io'
 import assert from 'node:assert'
 
 export type Minimums = {
@@ -29,6 +30,7 @@ const GREEN_WEIGHT = 0.715_2
 const BLUE_WEIGHT = 0.072_2
 const CONTRAST_OFFSET = 0.05
 const RATIO_DECIMALS = 2
+const APCA_DECIMALS = 1
 
 const isHexColor = (value: string): boolean => {
   assert(typeof value === 'string')
@@ -152,6 +154,31 @@ export const pairProblems = (tokens: Tokens, minimums: Minimums): string[] => {
   }
 
   return problems
+}
+
+// The APCA value is negative for light text on a dark background, and the note gives its size only.
+export const apcaNotes = (tokens: Tokens): string[] => {
+  assert(Array.isArray(tokens.pairs))
+
+  const notes = tokens.pairs.flatMap((pair) => {
+    const foreground = colorOf(tokens, pair.theme, pair.foreground)
+    const background = colorOf(tokens, pair.theme, pair.background)
+
+    // pairProblems refuses this pair.
+    if (!isHexColor(foreground) || !isHexColor(background)) {
+      return []
+    }
+
+    const value = Math.abs(new Color(background).contrastAPCA(foreground))
+
+    return [
+      `${pair.theme} ${pair.foreground} on ${pair.background} has the APCA value ${value.toFixed(APCA_DECIMALS)}`,
+    ]
+  })
+
+  assert(notes.length <= tokens.pairs.length)
+
+  return notes
 }
 
 export const targetProblems = (

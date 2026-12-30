@@ -48,6 +48,7 @@ describe('the proven rules that name pnpm a11y:tree', () => {
       .map((line) => line.split(' ')[1]?.replace('**', ''))
 
     expect(named).toStrictEqual([
+      'UI-07',
       'NAME-04',
       'NAME-07',
       'FOC-01',
@@ -65,6 +66,7 @@ describe('the proven rules that name pnpm a11y:tree', () => {
       'NAV-03',
       'NAV-07',
       'FORM-10',
+      'EV-07',
     ])
   })
 })

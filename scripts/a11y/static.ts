@@ -1,10 +1,13 @@
 import { type Outcome } from '../gates.ts'
 import { exists, readText } from '../io.ts'
+import { markupProblems } from './markupChecks.ts'
 import { type Policy } from './policyChecks.ts'
 import assert from 'node:assert'
+import { globSync } from 'node:fs'
 
 const INDEX_PATH = 'index.html'
 const BUILD_DIRECTORY = 'dist'
+const BUILT_PAGES = `${BUILD_DIRECTORY}/**/*.html`
 const ZOOM_BLOCKERS = ['user-scalable=no', 'user-scalable=0', 'maximum-scale']
 
 const zoomProblems = (html: string): string[] => {
@@ -26,7 +29,42 @@ const zoomProblems = (html: string): string[] => {
   return problems
 }
 
-export const checkStatic = (policy: Policy): Outcome => {
+const builtMarkupOutcome = async (rules: string[]): Promise<Outcome> => {
+  assert(rules.length > 0)
+
+  if (!exists(BUILD_DIRECTORY)) {
+    return {
+      notes: [
+        `${BUILD_DIRECTORY} is missing, so html-validate did not run. Run pnpm build first.`,
+      ],
+      problems: [],
+    }
+  }
+
+  const files = globSync(BUILT_PAGES).toSorted()
+
+  if (files.length === 0) {
+    return {
+      notes: [],
+      problems: [`${BUILD_DIRECTORY} holds no HTML file. Rule UI-07.`],
+    }
+  }
+
+  const problems = await Promise.all(
+    files.map((file) => markupProblems(file, readText(file), rules)),
+  )
+
+  assert(problems.length === files.length)
+
+  return {
+    notes: [
+      `html-validate read ${files.join(', ')} with ${rules.length} rules`,
+    ],
+    problems: problems.flat(),
+  }
+}
+
+export const checkStatic = async (policy: Policy): Promise<Outcome> => {
   assert(policy.eslint_jsx_a11y.length > 0)
   assert(Array.isArray(policy.gates))
 
@@ -34,18 +72,13 @@ export const checkStatic = (policy: Policy): Outcome => {
     return { notes: [], problems: [`${INDEX_PATH} is missing.`] }
   }
 
-  const problems = zoomProblems(readText(INDEX_PATH))
-  const notes = [
-    `${policy.eslint_jsx_a11y.length} jsx-a11y rules run in pnpm lint`,
-  ]
+  const markup = await builtMarkupOutcome(policy.markup.rules_required)
 
-  if (!exists(BUILD_DIRECTORY)) {
-    notes.push(
-      `${BUILD_DIRECTORY} is missing, so html-validate did not run. Run pnpm build first.`,
-    )
+  return {
+    notes: [
+      `${policy.eslint_jsx_a11y.length} jsx-a11y rules run in pnpm lint`,
+      ...markup.notes,
+    ],
+    problems: [...zoomProblems(readText(INDEX_PATH)), ...markup.problems],
   }
-
-  assert(notes.length >= 1)
-
-  return { notes, problems }
 }

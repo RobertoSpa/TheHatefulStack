@@ -1,7 +1,12 @@
 import { type Outcome } from '../gates.ts'
 import { exists, readYaml } from '../io.ts'
 import { type Policy } from './policyChecks.ts'
-import { pairProblems, targetProblems, type Tokens } from './tokensChecks.ts'
+import {
+  apcaNotes,
+  pairProblems,
+  targetProblems,
+  type Tokens,
+} from './tokensChecks.ts'
 import assert from 'node:assert'
 
 export const checkTokens = (policy: Policy): Outcome => {
@@ -29,7 +34,7 @@ export const checkTokens = (policy: Policy): Outcome => {
   return {
     notes: [
       `${tokens.pairs.length} pairs in ${themes} themes, proved at ${policy.contrast.text_min} to 1 for text`,
-      'the APCA value is missing until apca-w3 is installed. Rule COLOR-07 is advisory.',
+      ...apcaNotes(tokens),
     ],
     problems,
   }
