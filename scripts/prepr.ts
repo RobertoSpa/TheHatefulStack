@@ -3,8 +3,8 @@ import { POLICY_PATHS } from './policies.ts'
 import assert from 'node:assert'
 import { spawnSync } from 'node:child_process'
 
-// The write goes first, because the bundle gate reads the limits that it writes.
 const STEPS = [
+  // The write goes first, because the bundle gate reads the limits that it writes.
   'pnpm bundle:write',
   'pnpm build:dist',
   'mise exec -- pnpm limits',
@@ -62,28 +62,29 @@ const passes = (step: string): boolean => {
 }
 
 // A push sends commits only, so a smaller limit with no commit is still a red push.
-const limitsChanged = (): boolean => {
-  const { output, status } = execute('git', [
-    'status',
-    '--porcelain',
-    '--',
-    POLICY_PATHS.bundle,
-  ])
+const changedPolicies = (): string[] =>
+  Object.values(POLICY_PATHS).filter((path) => {
+    const { output, status } = execute('git', [
+      'status',
+      '--porcelain',
+      '--',
+      path,
+    ])
 
-  assert(status === 0, `git status failed: ${output}`)
+    assert(status === 0, `git status failed: ${output}`)
 
-  return output.trim().length > 0
-}
+    return output.trim().length > 0
+  })
 
 assert(process.argv.length === 2, 'usage: pnpm prepr')
 
 const passed = STEPS.every(passes)
-const changed = limitsChanged()
+const changed = changedPolicies().join(', ')
 
 console.log(
-  changed
-    ? `${POLICY_PATHS.bundle} changed. Do: Commit ${POLICY_PATHS.bundle}.`
-    : `${POLICY_PATHS.bundle} did not change`,
+  changed.length > 0
+    ? `${changed} changed. Do: Commit ${changed}.`
+    : 'no policy file changed',
 )
 
-process.exitCode = passed && !changed ? 0 : 1
+process.exitCode = passed && changed.length === 0 ? 0 : 1

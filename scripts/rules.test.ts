@@ -260,16 +260,12 @@ describe('uncausedNumberProblems', () => {
     expect(uncausedNumberProblems(policyOf('top:', line))).toStrictEqual([])
   })
 
-  it.each([
-    POLICY_PATHS.a11y,
-    POLICY_PATHS.bundle,
-    POLICY_PATHS.exposure,
-    POLICY_PATHS.resilience,
-    POLICY_PATHS.security,
-    POLICY_PATHS.timing,
-  ])('finds a cause above each number of %s', (file) => {
-    expect(
-      uncausedNumberProblems({ file, text: readText(file) }),
-    ).toStrictEqual([])
-  })
+  it.each(Object.values(POLICY_PATHS))(
+    'finds a cause above each number of %s',
+    (file) => {
+      expect(
+        uncausedNumberProblems({ file, text: readText(file) }),
+      ).toStrictEqual([])
+    },
+  )
 })

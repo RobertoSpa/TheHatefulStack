@@ -41,6 +41,7 @@
     "lint": "prettier --check . && eslint . --max-warnings 0",
     "lint:fsd": "steiger ./src",
     "mutation:budget": "node scripts/mutationBudget.ts",
+    "pipeline:remove": "node scripts/removePipeline.ts",
     "prepare": "git config core.hooksPath .githooks && node scripts/template.ts stamp && playwright install chromium",
     "prepr": "node scripts/prepr.ts",
     "preview": "vite preview",

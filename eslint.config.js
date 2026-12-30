@@ -1,18 +1,13 @@
 import {
-  a11yPluginRules,
+  a11yBlocks,
   a11yPrimitiveSinks,
   a11ySinks,
 } from './eslint-rules/accessibilityConfig.js'
 import { bundleBlocks } from './eslint-rules/bundleConfig.js'
-import noFlagGroup from './eslint-rules/noFlagGroup.js'
 import {
   bannedEverywhere,
   bannedInTests,
   bannedProperties,
-  environmentBlocks,
-  htmlSinks,
-  parseSinks,
-  typeHoles,
 } from './eslint-rules/pennoConfig.js'
 import requireCreateNull from './eslint-rules/requireCreateNull.js'
 import {
@@ -22,12 +17,10 @@ import {
   resilienceSinks,
   signInLibraries,
 } from './eslint-rules/resilienceConfig.js'
+import { securityBlocks, securitySinks } from './eslint-rules/securityConfig.js'
 import vitest from '@vitest/eslint-plugin'
 import auto from 'eslint-config-canonical/auto'
 import { createTypeScriptImportResolver } from 'eslint-import-resolver-typescript'
-import jsxA11y from 'eslint-plugin-jsx-a11y'
-import noUnsanitized from 'eslint-plugin-no-unsanitized'
-import security from 'eslint-plugin-security'
 import globals from 'globals'
 import ts from 'typescript-eslint'
 
@@ -84,16 +77,7 @@ const blocks = ts.config(
       'import/no-deprecated': 'off',
     },
   },
-  {
-    files: ['**/*.{js,cjs,mjs,ts,tsx}'],
-    plugins: { 'no-unsanitized': noUnsanitized, security },
-    rules: {
-      ...security.configs.recommended.rules,
-      'no-unsanitized/method': 'error',
-      'no-unsanitized/property': 'error',
-      'security/detect-object-injection': 'off',
-    },
-  },
+  ...securityBlocks,
   {
     files: ['**/*.{ts,tsx}'],
     rules: {
@@ -130,8 +114,6 @@ const blocks = ts.config(
     rules: {
       'no-console': 'off',
       'no-template-curly-in-string': 'off',
-      'security/detect-non-literal-fs-filename': 'off',
-      'security/detect-non-literal-regexp': 'off',
     },
   },
   {
@@ -186,11 +168,7 @@ const blocks = ts.config(
       'no-restricted-syntax': ['error', ...bannedEverywhere],
     },
   },
-  {
-    files: ['**/*.{jsx,tsx}'],
-    plugins: { 'jsx-a11y': jsxA11y },
-    rules: a11yPluginRules,
-  },
+  ...a11yBlocks,
   {
     files: ['src/**/*.{ts,tsx}'],
     ignores: ['**/*.{test,spec,e2e}.{ts,tsx}'],
@@ -198,9 +176,7 @@ const blocks = ts.config(
       'no-restricted-syntax': [
         'error',
         ...bannedEverywhere,
-        ...parseSinks,
-        ...htmlSinks,
-        ...typeHoles,
+        ...securitySinks,
         ...a11ySinks,
         ...resilienceSinks,
       ],
@@ -209,11 +185,7 @@ const blocks = ts.config(
   {
     files: ['src/**/*.{ts,tsx}'],
     ignores: ['**/*.{test,spec,integration}.{ts,tsx}'],
-    plugins: { state: { rules: { 'no-flag-group': noFlagGroup } } },
-    rules: {
-      'eslint-comments/require-description': 'error',
-      'state/no-flag-group': 'error',
-    },
+    rules: { 'eslint-comments/require-description': 'error' },
   },
   {
     files: ['src/shared/parse/**/*.ts', 'src/shared/sanitize/**/*.ts'],
@@ -234,9 +206,7 @@ const blocks = ts.config(
       'no-restricted-syntax': [
         'error',
         ...bannedEverywhere,
-        ...parseSinks,
-        ...htmlSinks,
-        ...typeHoles,
+        ...securitySinks,
         ...a11yPrimitiveSinks,
         ...resilienceSinks,
       ],
@@ -275,7 +245,6 @@ const blocks = ts.config(
   },
   ...resilienceBlocks,
   ...bundleBlocks,
-  ...environmentBlocks,
   {
     files: ['**/*.{test,spec}.{ts,tsx}'],
     plugins: { vitest },

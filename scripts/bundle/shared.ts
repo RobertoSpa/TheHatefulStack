@@ -1,8 +1,6 @@
 import { type AttestationPolicy } from '../attestChecks.ts'
-import { POLICY_PATHS } from '../policies.ts'
 import { type Schedule } from '../schedule.ts'
 import assert from 'node:assert'
-import { join } from 'node:path'
 
 export type Budget = { css: number; js: number; loaded: number; total: number }
 export type Count = { raw: number; wire: number }
@@ -84,10 +82,3 @@ export const problem = (
 
   return line
 }
-
-// The gates run from the repository root. Only the Vite config needs an absolute path.
-export const ABSOLUTE_POLICY_PATH = join(
-  import.meta.dirname,
-  '../..',
-  POLICY_PATHS.bundle,
-)

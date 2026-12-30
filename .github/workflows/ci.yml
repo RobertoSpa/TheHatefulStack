@@ -58,3 +58,67 @@ jobs:
         env:
           BASE: ${{ github.base_ref || github.ref_name }}
       - run: pnpm test:e2e
+
+  pipeline-remove:
+    name: Remove ${{ matrix.pipeline }}
+    # A project made from the template keeps the command, and does not pay for these six runs.
+    if: ${{ github.repository == 'RobertoSpa/TheHatefulStack' }}
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    strategy:
+      fail-fast: false
+      matrix:
+        pipeline:
+          - a11y
+          - bundle
+          - exposure
+          - resilience
+          - security
+          - timing
+    env:
+      PIPELINE: ${{ matrix.pipeline }}
+    steps:
+      - uses: step-security/harden-runner@a0aec960f8e7f7f2a0335a089fb53d28a4bedeab # v2.24.0
+        with:
+          egress-policy: block
+          allowed-endpoints: >
+            api.github.com:443
+            cdn.playwright.dev:443
+            github.com:443
+            mise.jdx.dev:443
+            mise-versions.jdx.dev:443
+            nodejs.org:443
+            objects.githubusercontent.com:443
+            playwright.download.prss.microsoft.com:443
+            raw.githubusercontent.com:443
+            registry.npmjs.org:443
+            release-assets.githubusercontent.com:443
+            storage.googleapis.com:443
+            tuf-repo-cdn.sigstore.dev:443
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: jdx/mise-action@409a78585f16b1cb5a75497118d8054c35839b01 # v5.6.2
+        with:
+          install_args: node aqua:gitleaks/gitleaks github:qltysh/qlty
+      - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          cache: pnpm
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: '3.14'
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm pipeline:remove "$PIPELINE"
+      - run: test ! -e "$PIPELINE"
+      - run: pnpm verify
+      - name: Run the policy gate of each pipeline that stays
+        run: |
+          git add --all
+          git -c user.name=ci -c user.email=ci@example.com \
+            commit --quiet --no-verify --message "remove $PIPELINE"
+          for path in */policy.yaml; do
+            pnpm "${path%/policy.yaml}" policy
+          done

@@ -1,13 +1,9 @@
 import { a11yPrimitiveSinks, a11ySinks } from './accessibilityConfig.js'
 import mustUseResult from './mustUseResult.js'
-import {
-  bannedEverywhere,
-  htmlSinks,
-  parseSinks,
-  typeHoles,
-} from './pennoConfig.js'
+import { bannedEverywhere } from './pennoConfig.js'
 import requireBoundary from './requireBoundary.js'
 import requireFetchTimeout from './requireFetchTimeout.js'
+import { securitySinks } from './securityConfig.js'
 import assert from 'node:assert'
 import { readFileSync } from 'node:fs'
 import { parse as parseYaml } from 'yaml'
@@ -133,9 +129,7 @@ export const resilienceBlocks = [
       'no-restricted-syntax': [
         'error',
         ...bannedEverywhere,
-        ...parseSinks,
-        ...htmlSinks,
-        ...typeHoles,
+        ...securitySinks,
         ...a11ySinks,
         ...resilienceSinksWithThrow,
       ],
@@ -147,9 +141,7 @@ export const resilienceBlocks = [
       'no-restricted-syntax': [
         'error',
         ...bannedEverywhere,
-        ...parseSinks,
-        ...htmlSinks,
-        ...typeHoles,
+        ...securitySinks,
         ...a11yPrimitiveSinks,
         ...resilienceSinksWithThrow,
       ],

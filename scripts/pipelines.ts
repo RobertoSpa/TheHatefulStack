@@ -1,17 +1,11 @@
 import { type Gate, runGates } from './gates.ts'
 import { execute } from './io.ts'
+import { POLICY_PATHS } from './policies.ts'
 import assert from 'node:assert'
 
 type Policy = { gates: string[] }
 
-const PIPELINES = [
-  'a11y',
-  'security',
-  'resilience',
-  'bundle',
-  'timing',
-  'exposure',
-]
+const PIPELINES = Object.keys(POLICY_PATHS)
 
 const pipeline =
   (name: string): Gate<Policy> =>

@@ -1,36 +1,4 @@
 const SKILL = 'See .claude/skills/penno/SKILL.md'
-const SECURITY = 'See docs/agents/security.md'
-
-export const parseSinks = [
-  {
-    message: `Input is parsed in one place. Move this call to src/shared/parse/ and return a typed value. Rule CODE-01. ${SECURITY}`,
-    selector:
-      'CallExpression[callee.object.name="JSON"][callee.property.name="parse"]',
-  },
-  {
-    message: `Input is parsed in one place. Move this call to src/shared/parse/ and return a typed value. Rule CODE-01. ${SECURITY}`,
-    selector: 'NewExpression[callee.name="URLSearchParams"]',
-  },
-  {
-    message: `A response is parsed in one place. Move this call to src/shared/parse/ and return a typed value. Rule CODE-01. ${SECURITY}`,
-    selector:
-      'CallExpression[callee.property.name=/^(json|text|formData)$/][callee.object.type!="Identifier"]',
-  },
-]
-
-export const htmlSinks = [
-  {
-    message: `dangerouslySetInnerHTML takes only the value of the sanitize function in src/shared/sanitize/. Rule CODE-03. ${SECURITY}`,
-    selector: 'JSXAttribute[name.name="dangerouslySetInnerHTML"]',
-  },
-]
-
-export const typeHoles = [
-  {
-    message: `unknown is a hole in the type proof. Parse the value into a named type. Rule CODE-05. ${SECURITY}`,
-    selector: 'TSUnknownKeyword',
-  },
-]
 
 export const bannedInTests = [
   {
@@ -74,52 +42,5 @@ export const bannedProperties = [
     message: `A random number is infrastructure, and it makes a flaky test. Take it from a wrapper in src/shared/infrastructure/. ${SKILL}`,
     object: 'Math',
     property: 'random',
-  },
-]
-
-// A rule of its own, so no list of no-restricted-syntax can drop it.
-const ENVIRONMENT = 'env'
-
-// import.meta.url and import.meta.glob stay. An alias or a destructure hides the read, so it is one too.
-const readsEnvironment = (parent) => {
-  if (parent.type !== 'MemberExpression') {
-    return true
-  }
-
-  if (parent.computed) {
-    return (
-      parent.property.type !== 'Literal' ||
-      parent.property.value === ENVIRONMENT
-    )
-  }
-
-  return parent.property.name === ENVIRONMENT
-}
-
-const noImportMetaEnvironment = {
-  create: (context) => ({
-    'MetaProperty[meta.name="import"][property.name="meta"]': (node) => {
-      if (readsEnvironment(node.parent)) {
-        context.report({ messageId: 'read', node })
-      }
-    },
-  }),
-  meta: {
-    messages: {
-      read: `Vite gives each variable as an unchecked string. Read import.meta.env one time in src/shared/parse/ and use the typed value. Rule CODE-01. ${SECURITY}`,
-    },
-    schema: [],
-    type: 'problem',
-  },
-}
-
-export const environmentBlocks = [
-  {
-    files: ['src/**/*.{js,jsx,ts,tsx}'],
-    ignores: ['src/shared/parse/**'],
-    plugins: {
-      parse: { rules: { 'no-import-meta-env': noImportMetaEnvironment } },
-    },
-    rules: { 'parse/no-import-meta-env': 'error' },
   },
 ]

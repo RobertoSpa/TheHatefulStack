@@ -1,3 +1,4 @@
+import jsxA11y from 'eslint-plugin-jsx-a11y'
 import { readFileSync } from 'node:fs'
 import { parse as parseYaml } from 'yaml'
 
@@ -8,9 +9,15 @@ const policy = parseYaml(
   readFileSync(new URL(`../${POLICY_PATH}`, import.meta.url), 'utf8'),
 )
 
-export const a11yPluginRules = Object.fromEntries(
-  policy.eslint_jsx_a11y.map((name) => [`jsx-a11y/${name}`, 'error']),
-)
+export const a11yBlocks = [
+  {
+    files: ['**/*.{jsx,tsx}'],
+    plugins: { 'jsx-a11y': jsxA11y },
+    rules: Object.fromEntries(
+      policy.eslint_jsx_a11y.map((name) => [`jsx-a11y/${name}`, 'error']),
+    ),
+  },
+]
 
 const colorSinks = [
   {

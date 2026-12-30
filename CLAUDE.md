@@ -25,7 +25,8 @@ The folder `src/` obeys Feature-Sliced Design (FSD). The command `pnpm lint:fsd`
 | `pnpm test:integration` | Does the narrow tests against the real services. |
 | `pnpm test:mutation` | Does the Stryker mutation run. |
 | `pnpm gate:flaky` | Runs the changed tests 10 times, in a random sequence. |
-| `pnpm gates` | Runs the accessibility, security, resilience, bundle, and timing pipelines. Run it before each merge. |
+| `pnpm gates` | Runs each pipeline of `scripts/policies.ts`. Run it before each merge. |
+| `pnpm pipeline:remove <name>` | Removes one pipeline. The table of its files is in `scripts/pipelineFiles.ts`. When you add a file to a pipeline, add its path there. |
 | `pnpm --silent prepr` | Runs `pnpm bundle:write`, `pnpm build:dist`, `pnpm limits`, the gates that start no browser, `pnpm test:visual`, and `pnpm test:mutation`. Stops at the first failure. The push hook runs it on each push, and a failure stops the push. |
 | `pnpm bundle` | Does the bundle pipeline. |
 | `pnpm timing` | Does the timing pipeline. The gate `lab` builds and starts a browser. |

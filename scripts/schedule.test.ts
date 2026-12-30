@@ -51,8 +51,8 @@ describe('scheduleProblems', () => {
   })
 
   it('refuses an empty workflow', () => {
-    expect(scheduleProblems(MONDAY, '', 'TSOT-01')).toStrictEqual([
-      'the workflow has 0 cron lines, and it must have 1. Rule TSOT-01.',
+    expect(scheduleProblems(MONDAY, '', 'SOT-01')).toStrictEqual([
+      'the workflow has 0 cron lines, and it must have 1. Rule SOT-01.',
     ])
   })
 
@@ -68,9 +68,9 @@ describe('scheduleProblems', () => {
 
   it('refuses a cron on tuesday when the policy says monday', () => {
     expect(
-      scheduleProblems(MONDAY, workflowOf('0 6 * * 2'), 'BSOT-01'),
+      scheduleProblems(MONDAY, workflowOf('0 6 * * 2'), 'SOT-01'),
     ).toStrictEqual([
-      "the workflow cron is '0 6 * * 2', and the policy schedule wants '0 6 * * 1'. Rule BSOT-01.",
+      "the workflow cron is '0 6 * * 2', and the policy schedule wants '0 6 * * 1'. Rule SOT-01.",
     ])
   })
 
@@ -84,9 +84,9 @@ describe('scheduleProblems', () => {
 
   it('refuses a policy with no schedule keys', () => {
     expect(
-      scheduleProblems(undefined, workflowOf('0 6 * * 1'), 'RSOT-01'),
+      scheduleProblems(undefined, workflowOf('0 6 * * 1'), 'SOT-01'),
     ).toStrictEqual([
-      'the policy has no schedule.weekly_day and schedule.weekly_time_utc. Rule RSOT-01.',
+      'the policy has no schedule.weekly_day and schedule.weekly_time_utc. Rule SOT-01.',
     ])
   })
 
@@ -118,9 +118,9 @@ describe('scheduleProblems', () => {
 
   it('refuses a workflow with no cron line', () => {
     expect(
-      scheduleProblems(MONDAY, 'on:\n  pull_request:\n', 'TSOT-01'),
+      scheduleProblems(MONDAY, 'on:\n  pull_request:\n', 'SOT-01'),
     ).toStrictEqual([
-      'the workflow has 0 cron lines, and it must have 1. Rule TSOT-01.',
+      'the workflow has 0 cron lines, and it must have 1. Rule SOT-01.',
     ])
   })
 
@@ -128,8 +128,8 @@ describe('scheduleProblems', () => {
     const text =
       "on:\n  schedule:\n    - cron: '0 6 * * 1'\n    - cron: '0 7 * * 1'\n"
 
-    expect(scheduleProblems(MONDAY, text, 'ASOT-01')).toStrictEqual([
-      'the workflow has 2 cron lines, and it must have 1. Rule ASOT-01.',
+    expect(scheduleProblems(MONDAY, text, 'SOT-01')).toStrictEqual([
+      'the workflow has 2 cron lines, and it must have 1. Rule SOT-01.',
     ])
   })
 })

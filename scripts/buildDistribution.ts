@@ -1,7 +1,7 @@
 import { bundleBuildEnvironment, viteBuild } from './build.ts'
 import assert from 'node:assert'
 
-// The one build of dist for a human and for the webServer of playwright.config.ts. Rule BLD-02.
+// The one build of dist for a human and for the webServer of playwright.config.ts.
 const DIST = 'dist'
 
 const run = viteBuild(process.cwd(), DIST, bundleBuildEnvironment())

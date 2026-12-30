@@ -59,7 +59,7 @@ for push in "${pushes[@]}"; do
       fail "REPO-03: commit $sha is not signed. Do step 2 of the section 'On each new machine' in README.md."
     fi
   done
-  if ! node scripts/security/policyIsolation.ts "$base" "$local_sha"; then
+  if ! node scripts/policyIsolation.ts "$base" "$local_sha"; then
     fail 'a policy file changes with other files. Read the rule above, and move the other files to a second branch.'
   fi
 done

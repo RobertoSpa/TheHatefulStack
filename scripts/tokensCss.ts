@@ -1,14 +1,15 @@
-import { readYaml } from '../io.ts'
-import { type Tokens } from './tokensChecks.ts'
+import { readYaml } from './io.ts'
 import assert from 'node:assert'
 import { isAbsolute, resolve } from 'node:path'
 import { type Plugin } from 'vite'
+
+type Themes = Record<string, Record<string, string>>
 
 const TOKENS_FILE = 'a11y/tokens.yaml'
 const MODULE_ID = 'virtual:tokens.css'
 const RESOLVED_ID = `\0${MODULE_ID}`
 
-const declarationsOf = (themes: Tokens['themes'], name: string): string => {
+const declarationsOf = (themes: Themes, name: string): string => {
   const theme = themes[name]
 
   assert(theme !== undefined, `${TOKENS_FILE} has no ${name} theme`)
@@ -18,8 +19,8 @@ const declarationsOf = (themes: Tokens['themes'], name: string): string => {
     .join(';')
 }
 
-// Rule COLOR-01. Each color gets to the CSS from the token file, and no CSS file holds a literal.
-export const tokensCss = (themes: Tokens['themes']): string =>
+// Each color gets to the CSS from the token file, and no CSS file holds a literal.
+export const tokensCss = (themes: Themes): string =>
   `:root{color-scheme:light dark;${declarationsOf(themes, 'light')}}\n` +
   `@media (prefers-color-scheme:dark){:root{${declarationsOf(themes, 'dark')}}}\n`
 
@@ -36,7 +37,7 @@ export const tokensModule = (): Plugin => {
       if (id === RESOLVED_ID) {
         this.addWatchFile(tokensPath)
 
-        return tokensCss(readYaml<Tokens>(tokensPath).themes)
+        return tokensCss(readYaml<{ themes: Themes }>(tokensPath).themes)
       }
 
       return null
