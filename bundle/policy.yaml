@@ -157,22 +157,21 @@ growth:
   review_percent: 20
 
 # The byte limits of each path of route-list.yaml. Rules STG-01 and STG-02.
-# page is the folder of src/pages/ that renders the route. The route / of the
-# template has no page, and it loads the shell only. It is an estimate, because
-# a stage does not move back (Rule STG-03) and a clone needs the space.
+# page is the folder of src/pages/ that renders the route.
 routes:
   - path: /
-    stage: estimate
+    page: home
+    stage: measured
     owner: RobertoSpa
     budget:
-      # The ceiling of 307,200 bytes less the margin of 50%.
-      js: 153600
+      # The build size plus stage.slack_bytes, from pnpm bundle:write.
+      js: 76774
       # The ceiling of 20,480 bytes less the margin of 50%.
       css: 10240
-      # The ceiling of 1,258,291 bytes less the margin of 50%, rounded down.
-      total: 629145
-      # The ceiling of 1,258,291 bytes less the margin of 50%, rounded down.
-      loaded: 629145
+      # The build size plus stage.slack_bytes, from pnpm bundle:write.
+      total: 77594
+      # The build size plus stage.slack_bytes, from pnpm bundle:write.
+      loaded: 77594
 
 # The record of each dependency lives in security/dependencies.yaml, and each
 # version is fixed. Rules DEP-01 and DEP-15 of docs/agents/security.md.

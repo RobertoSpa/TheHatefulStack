@@ -116,6 +116,10 @@ const blocks = ts.config(
           requireDefaultForNonUnion: false,
         },
       ],
+      'import/no-unassigned-import': [
+        'error',
+        { allow: ['**/*.css', 'virtual:tokens.css'] },
+      ],
     },
   },
   {

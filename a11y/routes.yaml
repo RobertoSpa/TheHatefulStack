@@ -17,4 +17,8 @@
 #     exposure: common
 #     escape: none
 #     cause: the user cannot buy the product a different way.
-[]
+- path: /
+  harm: degraded
+  exposure: every_session
+  escape: none
+  cause: the starter page is the one page, and each session opens it.
