@@ -100,7 +100,7 @@ Issues live in the GitHub Issues of this repo, through the `gh` CLI. See `docs/a
 
 ### Triage labels
 
-The five default labels, each label string equal to its role name. See `docs/agents/triage-labels.md`.
+The five default labels, each label string equal to its role name. See the file `triage-labels.md` in `docs/agents/`.
 
 ### Domain docs
 
@@ -116,7 +116,7 @@ The rules are in `docs/agents/resilience.md`. The numbers are in `resilience/pol
 
 ### Bundle pipeline
 
-The rules are in `docs/agents/bundle.md`. The numbers are in `bundle/policy.yaml`. The rules put a byte limit on each route, each file, and each branch. The branch that adds a page also adds its path in `route-list.yaml` and its record in `routes`. Only `pnpm bundle:write` makes a budget smaller. Git holds no size file, because the gate builds the base commit of the branch and measures it. If a rule of that file and the skills `vercel-react-best-practices` or `impeccable` disagree about bundle size, the rule wins.
+The rules are in `docs/agents/bundle.md`. The numbers are in `bundle/policy.yaml`. The rules put a byte limit on each route, each file, and each branch. The branch that adds a page also adds its path in `route-list.yaml` and its record in `routes`. Only `pnpm bundle:write` makes a budget smaller. Git holds no size file, because the gate builds the base commit of the branch and measures it. If advice about bundle size from a source external to this repository disagrees with a rule of that file, the rule wins.
 
 ### Exposure pipeline
 

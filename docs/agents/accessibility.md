@@ -8,16 +8,13 @@ Deque measured the ceiling of the tools. The key `conformance.automation_ceiling
 
 ## What this file does not own
 
-Five skills and one file own the shape of other things. This file names what must exist. It does not say how to word it.
+Two skills and one file own the shape of other things. This file names what must exist. It does not say how to word it.
 
 - `penno` owns the tests.
 - `tiger-style` owns the shape of the code.
-- `bulletproof-pr` owns the text of a commit and a pull request.
-- `bulletproof-issue` owns the text of an issue.
-- `impeccable` owns the design. It picks the color, the type, the layout, and the motion.
 - `docs/agents/security.md` owns the gates of the supply chain, the behavior of the agent, the postmortem, and the deviation machinery.
 
-If a rule here and one of these disagree, the other one wins. Then correct the rule here. A number does not obey that sequence. This file holds the floor of each number, and a design that goes below that floor does not ship. The `impeccable` skill gives 4.5 to 1 for the contrast of body text, and rule COLOR-02 gives `contrast.text_min`, which is higher. The higher number wins.
+If a rule here and one of these disagree, the other one wins. Then correct the rule here. A number does not obey that sequence. This file holds the floor of each number, and a design that goes below that floor does not ship. If a different source gives a lower number, the number of this file wins.
 
 ## How to read a rule
 
@@ -172,7 +169,7 @@ The time-out before the merge is the command `pnpm gates`, which runs this pipel
 
 - **MOT-01 (M, pending, WCAG 2.3.3).** Each animation reads `prefers-reduced-motion`. Cause: the user with a vestibular disorder gets symptoms from motion that the user did not start. Test: `stylelint` rule `a11y/media-prefers-reduced-motion`, and `pnpm a11y:tree`. Waits for: the selection of a styling tool, which adds `stylelint`.
 - **MOT-02 (M, proven, WCAG 2.3.3).** In the reduced run, no animation moves an element in space. The key `motion.reduced_motion_spatial_allowed` is false. Cause: the symptom comes from the movement and not from the animation. Test: `pnpm a11y:tree` opens each route two times and compares the two runs.
-- **MOT-03 (M, proven, WCAG 2.3.3).** In the reduced run, an opacity change and a color change stay. Their duration is `motion.reduced_motion_duration_ms_max` or less. Cause: a run that turns each animation off hides the state change from each user. The `impeccable` skill refuses that run. Test: `pnpm a11y:tree`.
+- **MOT-03 (M, proven, WCAG 2.3.3).** In the reduced run, an opacity change and a color change stay. Their duration is `motion.reduced_motion_duration_ms_max` or less. Cause: a run that turns each animation off hides the state change from each user. Test: `pnpm a11y:tree`.
 - **MOT-04 (M, proven, WCAG 1.4.2 + 2.2.2).** No media and no motion starts by itself. The key `motion.autoplay_allowed` is false. Cause: audio that starts by itself hides the voice of the screen reader. Test: `pnpm a11y:static` and `eslint-plugin-jsx-a11y` rule `no-distracting-elements`.
 - **MOT-05 (M, pending, WCAG 2.2.2).** Content that moves, blinks, or updates by itself has a control that pauses it. Cause: the user that reads slowly cannot read the text below the movement. Test: `pnpm a11y:tree`. Waits for: content that moves by itself, a selection of the project.
 - **MOT-06 (M, pending, WCAG 2.3.1 + 2.3.2).** No content flashes more than `motion.flashes_per_second_max` times in one second. Cause: a flash in this band starts a seizure. WCAG 2.3.2 removes the exemption of 2.3.1, and this project uses 2.3.2. Test: `pnpm a11y:tree` records the route and counts the changes of luminance. Waits for: content that moves by itself, a selection of the project.

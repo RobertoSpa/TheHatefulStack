@@ -8,10 +8,8 @@ The pipeline runs on a private repository with a free GitHub plan. Each gate is 
 
 ## What this file does not own
 
-Four skills own the shape of other things. This file names what must exist. It does not say how to word it.
+Two skills own the shape of other things. This file names what must exist. It does not say how to word it.
 
-- `bulletproof-pr` owns the text of a commit message and a pull request.
-- `bulletproof-issue` owns the text of an issue and an issue comment.
 - `tiger-style` owns the shape of the code.
 - `penno` owns the tests.
 
@@ -73,7 +71,7 @@ The time-out before the merge is the command `pnpm gates`, which runs each pipel
 ## 2 Repository and branch
 
 - **REPO-01 (M, proven).** No push goes to `main`. Each change goes through a branch and a pull request. Cause: a private repository on a free plan has no ruleset, so the hook is the ruleset. Test: `.githooks/pre-push` refuses a push with the target `main`.
-- **REPO-02 (M, proven).** The agent merges only when the user writes the word "merge" in the same turn. The merge command is the one that `bulletproof-pr` gives. Cause: the two-person concept of nuclear surety. One person makes the change, and a different person lets it in. Test: `.claude/hooks/mergeGate.py` refuses `gh pr merge` when a check on the pull request head failed. It also refuses when a check is not complete. The user reads the diff before the word.
+- **REPO-02 (M, proven).** The agent merges only when the user writes the word "merge" in the same turn. The merge command is `gh pr merge <number> --squash`. Cause: the two-person concept of nuclear surety. One person makes the change, and a different person lets it in. Test: `.claude/hooks/mergeGate.py` refuses `gh pr merge` when a check on the pull request head failed. It also refuses when a check is not complete. The user reads the diff before the word.
 - **REPO-03 (M, proven).** Each commit is signed. Cause: an impostor commit in a tag was the vector of the `tj-actions` and the Trivy compromises. Test: `commit.gpgsign` is on in the git configuration, and `.githooks/pre-push` runs `git verify-commit` on each new commit. The step `Pull request rules` of `.github/workflows/security.yml` reads the `verification` field of each commit of the pull request from the GitHub API. Step 2 of the section "On each new machine" in `README.md` turns signing on.
 - **REPO-04 (M, proven).** The repository does not hold a binary artifact. Cause: Scorecard `Binary-Artifacts`. A binary has no readable diff. Test: `pnpm security` lists each file with an extension of `repository.binary_extensions` and refuses one that is not in `repository.binary_allowlist`. The test also accepts the baseline image that `e2e/visual.e2e.ts` gives to each route of `bundle/policy.yaml` and to each state of `e2e/states.yaml`. The function `baselinePathOf` in `scripts/baselines.ts` gives the path of each image.
 - **REPO-05 (A, pending, public only).** When the repository becomes public, turn on secret scanning, push protection, and private vulnerability reporting. Turn on immutable releases and a ruleset on `main`. Write `SECURITY.md` with the deadlines of `vulnerability.deadline_days`. Cause: these are free on a public repository and paid on a private one. Test: `gh api` in the weekly `Security` run, when the repository is public. Waits for: a public repository, a selection of the project.
@@ -143,14 +141,14 @@ This section applies when the project ships an artifact or a deploy. A private r
 
 ## 8 Vulnerability response
 
-- **VULN-01 (M, proven).** Each finding gets a severity S1 to S4, as `bulletproof-issue` rule B25b defines it. The severity gives the deadline from `vulnerability.deadline_days`. The clock starts at the finding. Cause: the MEL repair categories A, B, C, and D. Test: `pnpm security:policy` refuses an entry of `osv-scanner.toml` past its deadline.
-- **VULN-02 (M, proven).** A finding with no fix before its deadline gets a `security` ticket, in the shape that `bulletproof-issue` gives. Cause: a finding with no ticket has no owner. Test: `pnpm security:deps` refuses an entry of `osv-scanner.toml` that no open issue with the label `security` names.
+- **VULN-01 (M, proven).** Each finding gets a severity S1 to S4. S1 is remote code execution, data exfiltration, or privilege escalation, with no user interaction. S2 is one of those three with user interaction or with local access. S3 is information disclosure on an unencrypted path, spoofing, or denial of service. S4 is a temporary effect that gives no person access to data. The severity gives the deadline from `vulnerability.deadline_days`. The clock starts at the finding. Cause: the MEL repair categories A, B, C, and D. Test: `pnpm security:policy` refuses an entry of `osv-scanner.toml` past its deadline.
+- **VULN-02 (M, proven).** A finding with no fix before its deadline gets a ticket with the label `security`. Cause: a finding with no ticket has no owner. Test: `pnpm security:deps` refuses an entry of `osv-scanner.toml` that no open issue with the label `security` names.
 - **VULN-03 (M, proven).** The one file that accepts a finding is `osv-scanner.toml`, the key `vulnerability.accept_file`. No other ignore file exists. Cause: two ignore files are two places to look. Test: `pnpm security:policy` refuses each of these files. `.trivyignore`, `.snyk`, `.grype.yaml`, `.gitleaksignore`, and `.semgrepignore`.
 - **VULN-04 (M, proven).** An entry in the accept file has an `id`, an `ignoreUntil` date, and a `reason`. The reason starts with `S1`, `S2`, `S3`, or `S4`. Cause: the deviation record of MISRA. Test: `pnpm security:policy` reads the file.
 
 ## 9 Change control
 
-The text of a pull request is the domain of `bulletproof-pr`. That skill already gives one problem per commit and the proof paragraph. These rules are the ones that it does not have.
+Each commit holds the change for one problem. The rules of this file name two paragraphs of a pull request. The cause paragraph says why the change is necessary. The proof paragraph holds the output of the commands that tested the change.
 
 - **CHG-01 (M, attested).** No regression. If a behavior worked for a user and a change breaks it, the fix is a revert, and the rethink comes after. Cause: the first rule of the Linux kernel. Test: a failed test on `main` is a revert in `change.revert_hours` or fewer. Record: incident.
 - **CHG-02 (M, attested).** An API change is not atomic. The change adds the new API, moves each caller in small pull requests, then deletes the previous API. Cause: Titus Winters on non-atomic refactoring. Test: code review. Record: merge.
@@ -173,7 +171,7 @@ These are the human performance tools of the nuclear industry, applied to the ag
 
 ## 11 Incidents and never-events
 
-A never-event is reportable regardless of the outcome. The list is `incident.never_events`. Each one opens an incident on the same day. The incident is a `bug` or a `security` ticket, in the shape that `bulletproof-issue` gives.
+A never-event is reportable regardless of the outcome. The list is `incident.never_events`. Each one opens an incident on the same day. The incident is a ticket with the label `bug` or the label `security`.
 
 - **INC-01 (M, attested).** Each never-event and each production failure gets a postmortem in `incident.postmortem_days` or fewer. The postmortem is a file in `incident.postmortems`, with the name `YYYY-MM-DD-<slug>.md`. It has a timeline with timestamps, the impact in numbers, the five whys, and the action items with an owner and a date. It ends with two lines. How the team detected it. How the team must detect it the next time. Cause: the Amazon correction of error format. Test: the ticket closes with a link to the file. Record: incident.
 - **INC-02 (M, attested).** A postmortem names no person. It names a cause. Cause: the Google blameless postmortem. Test: the user reads the file. Record: incident.

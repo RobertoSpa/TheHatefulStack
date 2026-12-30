@@ -10,7 +10,6 @@ The pipeline controls two times of a route. The time until the route paints its 
 - `docs/agents/accessibility.md` owns the test of the words of each rule file. It also owns the layout shift of a route, Rule SIZE-08, and the answer to a keystroke, Rule MOT-08.
 - `route-list.yaml` holds the list of the routes. No pipeline owns that file. Each route of the list has a record in this pipeline.
 - `docs/agents/resilience.md` owns the core text of each route, which its fault suite asserts.
-- `bulletproof-pr` owns the text of a commit message and a pull request. `bulletproof-issue` owns the text of an issue.
 - `tiger-style` owns the shape of the code. `penno` owns the tests.
 
 If a rule here and one of these files disagree, the other file wins. Then correct the rule here.
