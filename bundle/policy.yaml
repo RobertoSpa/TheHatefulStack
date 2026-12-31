@@ -112,6 +112,23 @@ files:
     max_wire: 10240
     # No source gives this value for the data file limit.
     max_raw: 10240
+  text:
+    extensions: [.txt, .webmanifest, .xml]
+    rule: BUD-06
+    compress: true
+    # No source gives this value. It is the same as the data file limit.
+    max_wire: 10240
+    # No source gives this value. It is the same as the data file limit.
+    max_raw: 10240
+  # Rule ASSET-02. A browser can request /favicon.ico when a page names no icon.
+  icon:
+    extensions: [.ico]
+    rule: BUD-06
+    compress: false
+    # No source gives this value. It is the same as the image file limit.
+    max_wire: 102400
+    # No source gives this value. It is the same as the image file limit.
+    max_raw: 102400
 
 # Rule BUD-01. Alex Russell, 2026, a 3 second load on the P75 phone.
 # JavaScript: 0.3 MiB of the JS-light class. Total: 1.2 MiB of the JS-heavy class.
