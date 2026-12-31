@@ -282,7 +282,7 @@ eslint_jsx_a11y:
 markup:
   validator: html-validate
   rules_required:
-    - duplicate-id
+    - no-dup-id
     - unique-landmark
     - no-redundant-role
     - element-permitted-content
