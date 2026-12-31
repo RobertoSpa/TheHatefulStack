@@ -116,6 +116,8 @@ jobs:
       - run: pnpm verify
       - name: Run the policy gate of each pipeline that stays
         run: |
+          # The gates compare with origin/main, and only the removal is under test here.
+          git update-ref refs/remotes/origin/main HEAD
           git add --all
           git -c user.name=ci -c user.email=ci@example.com \
             commit --quiet --no-verify --message "remove $PIPELINE"
