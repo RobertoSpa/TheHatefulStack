@@ -22,7 +22,7 @@ export const egressProblems = (
     : [
         problem(
           `the exposure workflow lets no traffic out to ${host}`,
-          `Add ${host}:443 to allowed-endpoints in .github/workflows/exposure.yml`,
+          `Add ${host}:443 to actions.egress_allowed in security/policy.yaml and to allowed-endpoints in .github/workflows/exposure.yml`,
           'PROBE-03',
         ),
       ]
