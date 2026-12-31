@@ -62,6 +62,50 @@ class VerdictTest(unittest.TestCase):
         ):
             self.assertEqual(verdict("Bash", {"command": command}, "/none"), REASON_ADAPTER, command)
 
+    def test_a_copy_out_of_the_adapter_folder_is_allowed(self) -> None:
+        for command in (
+            "cp exposure/adapters/vercel.json vercel.json",
+            "cp -f /repo/exposure/adapters/_headers /repo/public/_headers",
+            "cp exposure/adapters/nginx.conf exposure/adapters/Caddyfile deploy/",
+            "cp exposure/adapters/vercel.json vercel.json && diff exposure/adapters/vercel.json vercel.json",
+        ):
+            self.assertEqual(verdict("Bash", {"command": command}, "/none"), "", command)
+
+    def test_a_copy_that_can_write_an_adapter_is_refused(self) -> None:
+        for command in (
+            "cp exposure/adapters/_headers exposure/adapters/nginx.conf",
+            "cp exposure/adapters/_headers exposure/adapters",
+            "cp exposure/adapters/_headers exposure/./x/..//adapters/nginx.conf",
+            "cp -t exposure/adapters/ x y",
+            "cp --target-directory=exposure/adapters/ x y",
+            "cp -l exposure/adapters/_headers out",
+            "cp exposure/adapters/_headers $TARGET",
+            "cp exposure/adapters/_headers exposure/adapter*",
+            "cp x exposure/adapters/_headers # out",
+            "cp exposure/adapters/_headers out\nrm exposure/adapters/_headers\necho out",
+            "cp exposure/adapters/_headers out & rm exposure/adapters/_headers",
+            "cp exposure/adapters/_headers",
+            "cp x exposure/adapters/_headers && cp exposure/adapters/_headers out",
+            "mv exposure/adapters/_headers out",
+        ):
+            self.assertEqual(verdict("Bash", {"command": command}, "/none"), REASON_ADAPTER, command)
+
+    def test_a_copy_that_reaches_an_adapter_from_its_working_folder_is_refused(self) -> None:
+        for folder, destination in (("/repo/exposure", "adapters/nginx.conf"), ("/repo/exposure/adapters", "nginx.conf")):
+            payload = {
+                "tool_name": "Bash",
+                "tool_input": {"command": f"cp /repo/exposure/adapters/_headers {destination}"},
+                "cwd": folder,
+            }
+            self.assertEqual(decide(payload), REASON_ADAPTER, folder)
+            self.assertEqual(decide({**payload, "cwd": "/repo"}), "", destination)
+
+    def test_a_copy_to_a_link_into_the_adapter_folder_is_refused(self) -> None:
+        with tempfile.TemporaryDirectory() as folder:
+            (Path(folder) / "out").symlink_to("exposure/adapters/nginx.conf")
+            payload = {"tool_name": "Bash", "tool_input": {"command": "cp exposure/adapters/_headers out"}, "cwd": folder}
+            self.assertEqual(decide(payload), REASON_ADAPTER)
+
     def test_a_payload_that_is_not_an_object_denies(self) -> None:
         self.assertEqual(decide(["Edit"]), REASON_CLOSED)
         self.assertEqual(decide("x"), REASON_CLOSED)

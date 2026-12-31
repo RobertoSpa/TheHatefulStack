@@ -9,6 +9,7 @@ after the last one and name a rule of that no-go output.
 
 Rule RED-02. A write to exposure/adapters/ is refused, through a write tool or
 through a Bash command. `pnpm exposure write` is the one writer of the adapters.
+A `cp` out of the folder is allowed, because the host reads its adapter elsewhere.
 
 The gate fails closed. A missing transcript, an unreadable transcript, a
 transcript over the byte limit, and a payload that is not JSON each deny.
@@ -17,6 +18,7 @@ Exit 0 = allowed or not a gated write. Exit 0 with a deny payload = blocked.
 """
 
 import json
+import os
 import re
 import sys
 from datetime import datetime
@@ -30,9 +32,11 @@ POLICY_FILES = re.compile(r"(?:^|/)exposure/(?:policy|routes|deviations)\.yaml$"
 ADAPTER_FILES = re.compile(r"(?:^|/)exposure/adapters/")
 ADAPTER_COMMANDS = re.compile(r"\bexposure/adapters/")
 # The commands that only read. Each segment of a command that names the adapters
-# starts with one of these, and no segment redirects or edits in place.
+# starts with one of these or is a copy out, and no segment redirects or edits in place.
 READ_ONLY = ("cat", "diff", "grep", "head", "less", "ls", "sed", "stat", "tail", "wc")
 SEGMENT_SPLIT = re.compile(r"\|\||&&|;|\|")
+# Plain paths only: a quote, a variable, a glob, or a link flag can hide a write to an adapter.
+COPY = re.compile(r"cp(?: +-[finpuv]+)*(?: +[\w./@+][\w./@+-]*){2,}")
 IN_PLACE = re.compile(r"\bsed\b.*\s-i\b")
 WRITE_TOOLS = ("Write", "Edit", "NotebookEdit")
 TOOL_USE = "tool_use"
@@ -230,8 +234,21 @@ def deny(reason: str) -> None:
     )
 
 
-def reads_only(command: str) -> bool:
-    """True when each segment of the command starts with a read command and nothing writes."""
+def copies_out(segment: str, cwd: str) -> bool:
+    """True when the segment is a plain cp whose destination is not in the adapter folder."""
+    assert isinstance(segment, str)
+    assert segment != ""
+
+    if not COPY.fullmatch(segment):
+        return False
+
+    destination = os.path.realpath(os.path.join(cwd, segment.split()[-1]))
+
+    return not ADAPTER_FILES.search(destination + "/")
+
+
+def leaves_adapters(command: str, cwd: str) -> bool:
+    """True when each segment of the command reads or copies out, and nothing writes an adapter."""
     assert isinstance(command, str)
     assert len(READ_ONLY) > 0
 
@@ -244,17 +261,17 @@ def reads_only(command: str) -> bool:
     if not segments:
         return False
 
-    return all(segment.split()[0] in READ_ONLY for segment in segments)
+    return all(segment.split()[0] in READ_ONLY or copies_out(segment, cwd) for segment in segments)
 
 
-def verdict(tool_name: str, tool_input: dict, transcript_path: str) -> str:
+def verdict(tool_name: str, tool_input: dict, transcript_path: str, cwd: str = "") -> str:
     """The deny reason for this call, or "" when the call is allowed."""
     assert isinstance(tool_name, str)
     assert isinstance(tool_input, dict)
 
     if tool_name == "Bash":
         command = str(tool_input.get("command", ""))
-        if ADAPTER_COMMANDS.search(command) and not reads_only(command):
+        if ADAPTER_COMMANDS.search(command) and not leaves_adapters(command, cwd):
             return REASON_ADAPTER
         return ""
 
@@ -289,6 +306,7 @@ def decide(payload: object) -> str:
         str(payload.get("tool_name", "")),
         tool_input if isinstance(tool_input, dict) else {},
         str(payload.get("transcript_path", "")),
+        str(payload.get("cwd", "")),
     )
 
 
