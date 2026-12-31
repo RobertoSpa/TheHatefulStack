@@ -9,7 +9,7 @@ describe('markupProblems', () => {
     expect(
       await markupProblems('dist/index.html', pageWith('<main></main>'), [
         'wcag/h37',
-        'duplicate-id',
+        'no-dup-id',
       ]),
     ).toStrictEqual([])
   })
@@ -34,12 +34,12 @@ describe('markupProblems', () => {
     ])
   })
 
-  it('refuses two elements with one identifier for the policy name duplicate-id', async () => {
+  it('refuses two elements with one identifier', async () => {
     expect(
       await markupProblems(
         'dist/index.html',
         pageWith('<p id="a"></p><p id="a"></p>'),
-        ['duplicate-id'],
+        ['no-dup-id'],
       ),
     ).toStrictEqual([
       'dist/index.html:2 breaks the html-validate rule no-dup-id: Duplicate ID "a". Rule UI-07.',

@@ -72,7 +72,7 @@ describe('limitsOf', () => {
     layer: { names: ['proven'] },
     layout: { cumulative_layout_shift_max: 0 },
     line_length: { max_characters: 80, max_characters_cjk: 40 },
-    markup: { rules_required: ['duplicate-id'] },
+    markup: { rules_required: ['no-dup-id'] },
     motion: MOTION,
     patterns: {
       dual_model: ['tabs'],
