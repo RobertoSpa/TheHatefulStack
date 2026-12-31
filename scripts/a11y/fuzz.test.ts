@@ -303,7 +303,7 @@ describe.concurrent('fuzzRoute', { timeout: RUN_MS_MAX }, () => {
     ],
     [
       'a route that opens with no key',
-      '<button>Buy</button><script>if (location.pathname === "/") setInterval(() => { history.pushState({}, "", "/other") }, 700)</script>',
+      '<button>Buy</button><script>let n = 0; if (location.pathname === "/") setInterval(() => { n += 1; history.pushState({}, "", "/other-" + n) }, 700)</script>',
       '- button "Buy"',
       'CON-05',
     ],
