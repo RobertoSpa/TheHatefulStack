@@ -92,7 +92,7 @@ headers:
   # Rule HDR-11.
   html_content_type: text/html; charset=utf-8
 
-# Rules ROUTE-01 to ROUTE-07. One record per route of bundle/policy.yaml.
+# Rules ROUTE-01 to ROUTE-07. One record per route of route-list.yaml.
 routes:
   file: exposure/routes.yaml
   # The audiences that a record may name. public is the only one that a
