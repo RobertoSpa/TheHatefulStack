@@ -30,7 +30,7 @@ limits:
   # web.dev calls an INP of 200 ms or less good.
   inp_ms: 200
 
-# One record per route of bundle/policy.yaml, in this file. Rule LAB-02.
+# One record per route of route-list.yaml, in this file. Rule LAB-02.
 routes:
   file: timing/routes.yaml
 
