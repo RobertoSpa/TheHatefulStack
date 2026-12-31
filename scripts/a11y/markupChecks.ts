@@ -1,9 +1,6 @@
 import { HtmlValidate, StaticConfigLoader } from 'html-validate'
 import assert from 'node:assert'
 
-// shortcut: a11y/policy.yaml names one rule by its old name, drop this map when the policy says no-dup-id.
-const RENAMED_RULES = new Map([['duplicate-id', 'no-dup-id']])
-
 // The source is a built file, or a route that a browser rendered.
 export const markupProblems = async (
   source: string,
@@ -17,9 +14,7 @@ export const markupProblems = async (
     new StaticConfigLoader({
       elements: ['html5'],
       root: true,
-      rules: Object.fromEntries(
-        rules.map((rule) => [RENAMED_RULES.get(rule) ?? rule, 'error']),
-      ),
+      rules: Object.fromEntries(rules.map((rule) => [rule, 'error'])),
     }),
   )
   const report = await validator.validateString(html, source)
