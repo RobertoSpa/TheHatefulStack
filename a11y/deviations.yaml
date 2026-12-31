@@ -10,4 +10,14 @@
 #   expiry: the last date that the record is live, as YYYY-MM-DD.
 #
 # A mandatory rule takes no record. A route of the class C1 takes no record.
-[]
+- rule: ASOT-05
+  place: markup.rules_required
+  rationale: >-
+    The validator html-validate has no rule with the name duplicate-id. It gives
+    the name no-dup-id to the same rule, so the policy takes that name.
+  risk: >-
+    Until the expiry, a pull request can remove a markup rule with no new record.
+    A screen reader user can then get a page with broken markup and lose a task on it.
+  approver: RobertoSpa
+  date: '2026-12-30'
+  expiry: '2027-01-29'
