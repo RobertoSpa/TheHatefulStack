@@ -22,6 +22,8 @@ RED = [
     ("Vitest per-file", "FAIL  src/app/main.test.tsx > shows the name"),
     ("Playwright summary", "  1 failed\\n    e2e/siteName.e2e.ts:3:1 › shows the name"),
     ("Playwright summary, real newline", "  1 failed\n    e2e/siteName.e2e.ts:3:1"),
+    ("Playwright summary, project name", "  1 failed\n    [desktop] › e2e/home.e2e.ts:4:3 › shows the name"),
+    ("Playwright summary, project name with a space", "  1 failed\n    [Mobile Safari] › e2e/home.e2e.ts:4:3"),
     ("tsc error", "src/app/main.tsx(7,26): error TS2877: x"),
     ("ESLint summary", "\\n✖ 1 problem (1 error, 0 warnings)\\n"),
     ("ESLint summary, plural", "\\n✖ 2 problems (2 errors, 0 warnings)\\n"),
@@ -41,7 +43,7 @@ GREEN = [
 
 class FailedRunTest(unittest.TestCase):
     def test_red_output_matches(self) -> None:
-        assert len(RED) == 8
+        assert len(RED) == 10
 
         for name, line in RED:
             with self.subTest(name):
