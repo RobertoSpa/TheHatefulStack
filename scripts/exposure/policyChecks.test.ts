@@ -390,7 +390,7 @@ describe('egressProblems', () => {
 
   it('refuses a workflow that keeps the runner in', () => {
     expect(egressProblems(WORKFLOW, 'https://app.example')).toStrictEqual([
-      'the exposure workflow lets no traffic out to app.example. Do: Add app.example:443 to allowed-endpoints in .github/workflows/exposure.yml. Rule PROBE-03.',
+      'the exposure workflow lets no traffic out to app.example. Do: Add app.example:443 to actions.egress_allowed in security/policy.yaml and to allowed-endpoints in .github/workflows/exposure.yml. Rule PROBE-03.',
     ])
   })
 })
